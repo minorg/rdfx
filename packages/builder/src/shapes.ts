@@ -1750,7 +1750,7 @@ export type shaclmate_Service = {
   /**
    * Identifier-safe name of the service
    */
-  readonly name: Maybe<string>;
+  readonly name: string;
 
   /**
    * Set of operations associated with the service
@@ -1782,9 +1782,7 @@ export namespace shaclmate_Service {
     );
     parameters.resource.add(
       shaclmate_Service.schema.properties.name.path,
-      parameters.object.name
-        .toList()
-        .flatMap((value) => [$literalFactory.string(value)]),
+      [$literalFactory.string(parameters.object.name)],
       parameters.graph,
     );
     parameters.resource.add(
@@ -1811,10 +1809,10 @@ export namespace shaclmate_Service {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_Service.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, shaclmate_Service.Discriminated> = (parameters = {}) =>
+    parameters: shaclmate_Service.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, shaclmate_Service.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("shaclmate_Service" as const),
@@ -1834,14 +1832,7 @@ export namespace shaclmate_Service {
           value,
         ),
       ),
-      name: $convertToMaybe($identityConversionFunction)(parameters.name, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_Service.schema.properties.name.type,
-          value,
-        ),
-      ),
+      name: Either.of(parameters.name),
       operations: $convertToScalarSet($identityConversionFunction)(
         parameters.operations,
         {
@@ -1861,11 +1852,10 @@ export namespace shaclmate_Service {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => shaclmate_Service.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly comment?:
       | bigint
       | boolean
@@ -1882,14 +1872,14 @@ export namespace shaclmate_Service {
       | Date
       | Literal
       | readonly (bigint | boolean | number | string | Date | Literal)[];
-    readonly name?: string | Maybe<string>;
+    readonly name: string;
     readonly operations?: shaclmate_Operation | readonly shaclmate_Operation[];
   };
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_Service.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_Service.CreateParameters<$DefaultNamespaceT>,
   ) => shaclmate_Service.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -1897,9 +1887,9 @@ export namespace shaclmate_Service {
     readonly termType: "shaclmate_Service";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isshaclmate_Service: $ObjectTypeGuardFunction<
@@ -1912,7 +1902,7 @@ export namespace shaclmate_Service {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       $rdfType: {
         fromRdfType: dataFactory.namedNode(
@@ -1938,10 +1928,7 @@ export namespace shaclmate_Service {
       name: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://purl.org/shaclmate/ontology#name"),
-        type: {
-          itemType: { datatype: $xsd_string, kind: "String" } as const,
-          kind: "Option",
-        } as const,
+        type: { datatype: $xsd_string, kind: "String" } as const,
       } as const,
       operations: {
         kind: "Shacl",
@@ -1972,7 +1959,7 @@ export namespace shaclmate_Service {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_Service,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     shaclmate_Service.toRdfResource(value, {
       graph: options.graph,
@@ -1989,7 +1976,7 @@ export namespace shaclmate_Service {
         _shaclmateService.label.length > 0
           ? `[${_shaclmateService.label.map((item) => item.toString())}]`
           : undefined,
-      name: _shaclmateService.name.map((item) => item.toString()).extract(),
+      name: _shaclmateService.name.toString(),
     });
 }
 
@@ -2045,12 +2032,12 @@ export namespace shaclmate_OperationOutputHttpBinding {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_OperationOutputHttpBinding.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_OperationOutputHttpBinding.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, shaclmate_OperationOutputHttpBinding.Discriminated> = (
-    parameters = {},
+    parameters,
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("shaclmate_OperationOutputHttpBinding" as const),
@@ -2076,11 +2063,10 @@ export namespace shaclmate_OperationOutputHttpBinding {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => shaclmate_OperationOutputHttpBinding.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly contentType?:
       | shaclmate_OperationOutputHttpBindingContentType
       | Maybe<shaclmate_OperationOutputHttpBindingContentType>;
@@ -2089,7 +2075,7 @@ export namespace shaclmate_OperationOutputHttpBinding {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_OperationOutputHttpBinding.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_OperationOutputHttpBinding.CreateParameters<$DefaultNamespaceT>,
   ) => shaclmate_OperationOutputHttpBinding.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -2097,9 +2083,9 @@ export namespace shaclmate_OperationOutputHttpBinding {
     readonly termType: "shaclmate_OperationOutputHttpBinding";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isshaclmate_OperationOutputHttpBinding: $ObjectTypeGuardFunction<
@@ -2112,7 +2098,7 @@ export namespace shaclmate_OperationOutputHttpBinding {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       contentType: {
         kind: "Shacl",
@@ -2141,7 +2127,7 @@ export namespace shaclmate_OperationOutputHttpBinding {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_OperationOutputHttpBinding,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     shaclmate_OperationOutputHttpBinding.toRdfResource(value, {
       graph: options.graph,
@@ -2204,11 +2190,11 @@ export namespace ShaclmateOperationOutputSpecificProperties {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationOutputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
+    parameters: ShaclmateOperationOutputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, ShaclmateOperationOutputSpecificProperties.Discriminated> =
-    (parameters = {}) =>
+    (parameters) =>
       $sequenceRecord({
-        $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+        $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
           defaultNamespace: parameters.$defaultNamespace,
         }),
         termType: Right("ShaclmateOperationOutputSpecificProperties" as const),
@@ -2234,11 +2220,10 @@ export namespace ShaclmateOperationOutputSpecificProperties {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => ShaclmateOperationOutputSpecificProperties.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly httpBinding?:
       | shaclmate_OperationOutputHttpBinding
       | Maybe<shaclmate_OperationOutputHttpBinding>;
@@ -2247,7 +2232,7 @@ export namespace ShaclmateOperationOutputSpecificProperties {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationOutputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
+    parameters: ShaclmateOperationOutputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
   ) => ShaclmateOperationOutputSpecificProperties.Discriminated = (
     parameters,
   ) => create(parameters).unsafeCoerce();
@@ -2256,9 +2241,9 @@ export namespace ShaclmateOperationOutputSpecificProperties {
     readonly termType: "ShaclmateOperationOutputSpecificProperties";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isShaclmateOperationOutputSpecificProperties: $ObjectTypeGuardFunction<
@@ -2273,7 +2258,7 @@ export namespace ShaclmateOperationOutputSpecificProperties {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       httpBinding: {
         kind: "Shacl",
@@ -2304,7 +2289,7 @@ export namespace ShaclmateOperationOutputSpecificProperties {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     ShaclmateOperationOutputSpecificProperties,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     ShaclmateOperationOutputSpecificProperties.toRdfResource(value, {
       graph: options.graph,
@@ -4976,12 +4961,12 @@ export namespace shaclmate_OperationInputHttpBinding {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_OperationInputHttpBinding.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_OperationInputHttpBinding.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, shaclmate_OperationInputHttpBinding.Discriminated> = (
-    parameters = {},
+    parameters,
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("shaclmate_OperationInputHttpBinding" as const),
@@ -5007,11 +4992,10 @@ export namespace shaclmate_OperationInputHttpBinding {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => shaclmate_OperationInputHttpBinding.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly contentType?:
       | shaclmate_OperationInputHttpBindingContentType
       | Maybe<shaclmate_OperationInputHttpBindingContentType>;
@@ -5020,7 +5004,7 @@ export namespace shaclmate_OperationInputHttpBinding {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_OperationInputHttpBinding.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_OperationInputHttpBinding.CreateParameters<$DefaultNamespaceT>,
   ) => shaclmate_OperationInputHttpBinding.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -5028,9 +5012,9 @@ export namespace shaclmate_OperationInputHttpBinding {
     readonly termType: "shaclmate_OperationInputHttpBinding";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isshaclmate_OperationInputHttpBinding: $ObjectTypeGuardFunction<
@@ -5043,7 +5027,7 @@ export namespace shaclmate_OperationInputHttpBinding {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       contentType: {
         kind: "Shacl",
@@ -5072,7 +5056,7 @@ export namespace shaclmate_OperationInputHttpBinding {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_OperationInputHttpBinding,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     shaclmate_OperationInputHttpBinding.toRdfResource(value, {
       graph: options.graph,
@@ -5133,11 +5117,11 @@ export namespace ShaclmateOperationInputSpecificProperties {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationInputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
+    parameters: ShaclmateOperationInputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, ShaclmateOperationInputSpecificProperties.Discriminated> =
-    (parameters = {}) =>
+    (parameters) =>
       $sequenceRecord({
-        $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+        $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
           defaultNamespace: parameters.$defaultNamespace,
         }),
         termType: Right("ShaclmateOperationInputSpecificProperties" as const),
@@ -5163,11 +5147,10 @@ export namespace ShaclmateOperationInputSpecificProperties {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => ShaclmateOperationInputSpecificProperties.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly httpBinding?:
       | shaclmate_OperationInputHttpBinding
       | Maybe<shaclmate_OperationInputHttpBinding>;
@@ -5176,7 +5159,7 @@ export namespace ShaclmateOperationInputSpecificProperties {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationInputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
+    parameters: ShaclmateOperationInputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
   ) => ShaclmateOperationInputSpecificProperties.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -5184,9 +5167,9 @@ export namespace ShaclmateOperationInputSpecificProperties {
     readonly termType: "ShaclmateOperationInputSpecificProperties";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isShaclmateOperationInputSpecificProperties: $ObjectTypeGuardFunction<
@@ -5201,7 +5184,7 @@ export namespace ShaclmateOperationInputSpecificProperties {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       httpBinding: {
         kind: "Shacl",
@@ -5232,7 +5215,7 @@ export namespace ShaclmateOperationInputSpecificProperties {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     ShaclmateOperationInputSpecificProperties,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     ShaclmateOperationInputSpecificProperties.toRdfResource(value, {
       graph: options.graph,
@@ -5856,7 +5839,7 @@ export namespace shaclmate_OperationInput {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_OperationInput.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_OperationInput.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, shaclmate_OperationInput.Discriminated> = (parameters) =>
     sh_NodeShape
       .create(parameters)
@@ -5883,7 +5866,7 @@ export namespace shaclmate_OperationInput {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_OperationInput.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_OperationInput.CreateParameters<$DefaultNamespaceT>,
   ) => shaclmate_OperationInput.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -5996,7 +5979,7 @@ export namespace shaclmate_OperationHttpBinding {
     parameters,
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("shaclmate_OperationHttpBinding" as const),
@@ -6030,11 +6013,10 @@ export namespace shaclmate_OperationHttpBinding {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => shaclmate_OperationHttpBinding.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly method?: HttpMethod | Maybe<HttpMethod>;
     readonly statusCode?: HttpSuccessStatusCode | Maybe<HttpSuccessStatusCode>;
     readonly urlTemplate: string;
@@ -6051,9 +6033,9 @@ export namespace shaclmate_OperationHttpBinding {
     readonly termType: "shaclmate_OperationHttpBinding";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isshaclmate_OperationHttpBinding: $ObjectTypeGuardFunction<
@@ -6066,7 +6048,7 @@ export namespace shaclmate_OperationHttpBinding {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       method: {
         kind: "Shacl",
@@ -6114,7 +6096,7 @@ export namespace shaclmate_OperationHttpBinding {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_OperationHttpBinding,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     shaclmate_OperationHttpBinding.toRdfResource(value, {
       graph: options.graph,
@@ -6172,7 +6154,7 @@ export namespace shaclmate_OperationErrorHttpBinding {
     parameters,
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("shaclmate_OperationErrorHttpBinding" as const),
@@ -6187,11 +6169,10 @@ export namespace shaclmate_OperationErrorHttpBinding {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => shaclmate_OperationErrorHttpBinding.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly statusCode: HttpErrorStatusCode;
   };
 
@@ -6206,9 +6187,9 @@ export namespace shaclmate_OperationErrorHttpBinding {
     readonly termType: "shaclmate_OperationErrorHttpBinding";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isshaclmate_OperationErrorHttpBinding: $ObjectTypeGuardFunction<
@@ -6221,7 +6202,7 @@ export namespace shaclmate_OperationErrorHttpBinding {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       statusCode: {
         kind: "Shacl",
@@ -6247,7 +6228,7 @@ export namespace shaclmate_OperationErrorHttpBinding {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_OperationErrorHttpBinding,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     shaclmate_OperationErrorHttpBinding.toRdfResource(value, {
       graph: options.graph,
@@ -6308,11 +6289,11 @@ export namespace ShaclmateOperationErrorSpecificProperties {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationErrorSpecificProperties.CreateParameters<$DefaultNamespaceT>,
+    parameters: ShaclmateOperationErrorSpecificProperties.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, ShaclmateOperationErrorSpecificProperties.Discriminated> =
-    (parameters = {}) =>
+    (parameters) =>
       $sequenceRecord({
-        $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+        $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
           defaultNamespace: parameters.$defaultNamespace,
         }),
         termType: Right("ShaclmateOperationErrorSpecificProperties" as const),
@@ -6338,11 +6319,10 @@ export namespace ShaclmateOperationErrorSpecificProperties {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => ShaclmateOperationErrorSpecificProperties.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly httpBinding?:
       | shaclmate_OperationErrorHttpBinding
       | Maybe<shaclmate_OperationErrorHttpBinding>;
@@ -6351,7 +6331,7 @@ export namespace ShaclmateOperationErrorSpecificProperties {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationErrorSpecificProperties.CreateParameters<$DefaultNamespaceT>,
+    parameters: ShaclmateOperationErrorSpecificProperties.CreateParameters<$DefaultNamespaceT>,
   ) => ShaclmateOperationErrorSpecificProperties.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -6359,9 +6339,9 @@ export namespace ShaclmateOperationErrorSpecificProperties {
     readonly termType: "ShaclmateOperationErrorSpecificProperties";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isShaclmateOperationErrorSpecificProperties: $ObjectTypeGuardFunction<
@@ -6376,7 +6356,7 @@ export namespace ShaclmateOperationErrorSpecificProperties {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       httpBinding: {
         kind: "Shacl",
@@ -6407,7 +6387,7 @@ export namespace ShaclmateOperationErrorSpecificProperties {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     ShaclmateOperationErrorSpecificProperties,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     ShaclmateOperationErrorSpecificProperties.toRdfResource(value, {
       graph: options.graph,
@@ -6451,7 +6431,7 @@ export namespace shaclmate_OperationError {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_OperationError.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_OperationError.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, shaclmate_OperationError.Discriminated> = (parameters) =>
     sh_NodeShape
       .create(parameters)
@@ -6478,7 +6458,7 @@ export namespace shaclmate_OperationError {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_OperationError.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_OperationError.CreateParameters<$DefaultNamespaceT>,
   ) => shaclmate_OperationError.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -6646,10 +6626,10 @@ export namespace shaclmate_Operation {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, shaclmate_Operation.Discriminated> = (parameters = {}) =>
+    parameters: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, shaclmate_Operation.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("shaclmate_Operation" as const),
@@ -6723,11 +6703,10 @@ export namespace shaclmate_Operation {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
+    readonly $identifier:
       | (() => shaclmate_Operation.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
     readonly comment?:
       | bigint
       | boolean
@@ -6760,7 +6739,7 @@ export namespace shaclmate_Operation {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
   ) => shaclmate_Operation.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -6768,9 +6747,9 @@ export namespace shaclmate_Operation {
     readonly termType: "shaclmate_Operation";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $parseIri;
   }
 
   export const isshaclmate_Operation: $ObjectTypeGuardFunction<
@@ -6783,7 +6762,7 @@ export namespace shaclmate_Operation {
     properties: {
       $identifier: {
         kind: "Identifier",
-        type: { kind: "Identifier" } as const,
+        type: { kind: "Iri" } as const,
       } as const,
       comment: {
         kind: "Shacl",
@@ -6870,7 +6849,7 @@ export namespace shaclmate_Operation {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_Operation,
-    BlankNode | NamedNode
+    NamedNode
   > = (value, options) => [
     shaclmate_Operation.toRdfResource(value, {
       graph: options.graph,
