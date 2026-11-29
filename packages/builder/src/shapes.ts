@@ -62,6 +62,18 @@ namespace $BigInt {
   > = (value) => Either.encase(() => BigInt(value));
 }
 
+namespace $BlankNode {
+  export function parse(identifier: string): Either<Error, BlankNode> {
+    return $Identifier
+      .parse(identifier)
+      .chain((identifier) =>
+        identifier.termType === "BlankNode"
+          ? Right(identifier)
+          : Left(new Error("expected identifier to be BlankNode")),
+      ) as Either<Error, BlankNode>;
+  }
+}
+
 interface $CollectionSchema<ItemSchemaT> {
   readonly itemType: ItemSchemaT;
   readonly kind: "List" | "Set";
@@ -2010,8 +2022,6 @@ export namespace shaclmate_OperationOutputHttpBindingContentType {
  * HTTP binding for an operation output.
  */
 export type shaclmate_OperationOutputHttpBinding = {
-  readonly $identifier: () => shaclmate_OperationOutputHttpBinding.Identifier;
-
   /**
    * HTTP result response body content type. If not specified, it's inferred from the request method and content type.
    */
@@ -2033,9 +2043,9 @@ export namespace shaclmate_OperationOutputHttpBinding {
     return parameters.resource;
   };
 
-  export const $toString: $ToStringFunction<
-    Pick<shaclmate_OperationOutputHttpBinding, "$identifier">
-  > = (_shaclmateOperationOutputHttpBinding) =>
+  export const $toString: $ToStringFunction<object> = (
+    _shaclmateOperationOutputHttpBinding,
+  ) =>
     `shaclmate_OperationOutputHttpBinding(${JSON.stringify(
       shaclmate_OperationOutputHttpBinding.toStringRecord(
         _shaclmateOperationOutputHttpBinding,
@@ -2050,9 +2060,6 @@ export namespace shaclmate_OperationOutputHttpBinding {
     parameters = {},
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }),
       termType: Right("shaclmate_OperationOutputHttpBinding" as const),
       contentType: $convertToMaybe($identityConversionFunction)(
         parameters.contentType,
@@ -2076,11 +2083,6 @@ export namespace shaclmate_OperationOutputHttpBinding {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
-      | (() => shaclmate_OperationOutputHttpBinding.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
     readonly contentType?:
       | shaclmate_OperationOutputHttpBindingContentType
       | Maybe<shaclmate_OperationOutputHttpBindingContentType>;
@@ -2097,9 +2099,9 @@ export namespace shaclmate_OperationOutputHttpBinding {
     readonly termType: "shaclmate_OperationOutputHttpBinding";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = BlankNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $BlankNode.parse;
   }
 
   export const isshaclmate_OperationOutputHttpBinding: $ObjectTypeGuardFunction<
@@ -2110,10 +2112,6 @@ export namespace shaclmate_OperationOutputHttpBinding {
   export const schema = {
     kind: "Object",
     properties: {
-      $identifier: {
-        kind: "Identifier",
-        type: { kind: "Identifier" } as const,
-      } as const,
       contentType: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://schema.org/contentType"),
@@ -2141,7 +2139,7 @@ export namespace shaclmate_OperationOutputHttpBinding {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_OperationOutputHttpBinding,
-    BlankNode | NamedNode
+    BlankNode
   > = (value, options) => [
     shaclmate_OperationOutputHttpBinding.toRdfResource(value, {
       graph: options.graph,
@@ -2149,14 +2147,9 @@ export namespace shaclmate_OperationOutputHttpBinding {
     }).identifier,
   ];
 
-  export const toStringRecord: $ToStringRecordFunction<
-    Pick<shaclmate_OperationOutputHttpBinding, "$identifier">
-  > = (_shaclmateOperationOutputHttpBinding) =>
-    $compactRecord({
-      $identifier: _shaclmateOperationOutputHttpBinding
-        .$identifier()
-        .toString(),
-    });
+  export const toStringRecord: $ToStringRecordFunction<object> = (
+    _shaclmateOperationOutputHttpBinding,
+  ) => $compactRecord({});
 }
 
 export type ShaclmateOperationOutputSpecificProperties = {
@@ -4941,8 +4934,6 @@ export namespace shaclmate_OperationInputHttpBindingContentType {
  * HTTP binding for an operation input.
  */
 export type shaclmate_OperationInputHttpBinding = {
-  readonly $identifier: () => shaclmate_OperationInputHttpBinding.Identifier;
-
   /**
    * HTTP request body content type. This should be specified if the operation has parameters that are not bound to its request URI template. If it's not specified it defaults to JSON.
    */
@@ -4964,9 +4955,9 @@ export namespace shaclmate_OperationInputHttpBinding {
     return parameters.resource;
   };
 
-  export const $toString: $ToStringFunction<
-    Pick<shaclmate_OperationInputHttpBinding, "$identifier">
-  > = (_shaclmateOperationInputHttpBinding) =>
+  export const $toString: $ToStringFunction<object> = (
+    _shaclmateOperationInputHttpBinding,
+  ) =>
     `shaclmate_OperationInputHttpBinding(${JSON.stringify(
       shaclmate_OperationInputHttpBinding.toStringRecord(
         _shaclmateOperationInputHttpBinding,
@@ -4981,9 +4972,6 @@ export namespace shaclmate_OperationInputHttpBinding {
     parameters = {},
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }),
       termType: Right("shaclmate_OperationInputHttpBinding" as const),
       contentType: $convertToMaybe($identityConversionFunction)(
         parameters.contentType,
@@ -5007,11 +4995,6 @@ export namespace shaclmate_OperationInputHttpBinding {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
-      | (() => shaclmate_OperationInputHttpBinding.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
     readonly contentType?:
       | shaclmate_OperationInputHttpBindingContentType
       | Maybe<shaclmate_OperationInputHttpBindingContentType>;
@@ -5028,9 +5011,9 @@ export namespace shaclmate_OperationInputHttpBinding {
     readonly termType: "shaclmate_OperationInputHttpBinding";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = BlankNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $BlankNode.parse;
   }
 
   export const isshaclmate_OperationInputHttpBinding: $ObjectTypeGuardFunction<
@@ -5041,10 +5024,6 @@ export namespace shaclmate_OperationInputHttpBinding {
   export const schema = {
     kind: "Object",
     properties: {
-      $identifier: {
-        kind: "Identifier",
-        type: { kind: "Identifier" } as const,
-      } as const,
       contentType: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://schema.org/encodingType"),
@@ -5072,7 +5051,7 @@ export namespace shaclmate_OperationInputHttpBinding {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_OperationInputHttpBinding,
-    BlankNode | NamedNode
+    BlankNode
   > = (value, options) => [
     shaclmate_OperationInputHttpBinding.toRdfResource(value, {
       graph: options.graph,
@@ -5080,12 +5059,9 @@ export namespace shaclmate_OperationInputHttpBinding {
     }).identifier,
   ];
 
-  export const toStringRecord: $ToStringRecordFunction<
-    Pick<shaclmate_OperationInputHttpBinding, "$identifier">
-  > = (_shaclmateOperationInputHttpBinding) =>
-    $compactRecord({
-      $identifier: _shaclmateOperationInputHttpBinding.$identifier().toString(),
-    });
+  export const toStringRecord: $ToStringRecordFunction<object> = (
+    _shaclmateOperationInputHttpBinding,
+  ) => $compactRecord({});
 }
 
 export type ShaclmateOperationInputSpecificProperties = {
@@ -5934,8 +5910,6 @@ export namespace shaclmate_OperationInput {
  * HTTP binding for an operation.
  */
 export type shaclmate_OperationHttpBinding = {
-  readonly $identifier: () => shaclmate_OperationHttpBinding.Identifier;
-
   /**
    * HTTP request body method. If this is not specified, it's inferred from the existence of path, query, and/or body parameters.
    */
@@ -5979,9 +5953,9 @@ export namespace shaclmate_OperationHttpBinding {
     return parameters.resource;
   };
 
-  export const $toString: $ToStringFunction<
-    Pick<shaclmate_OperationHttpBinding, "$identifier">
-  > = (_shaclmateOperationHttpBinding) =>
+  export const $toString: $ToStringFunction<object> = (
+    _shaclmateOperationHttpBinding,
+  ) =>
     `shaclmate_OperationHttpBinding(${JSON.stringify(
       shaclmate_OperationHttpBinding.toStringRecord(
         _shaclmateOperationHttpBinding,
@@ -5996,9 +5970,6 @@ export namespace shaclmate_OperationHttpBinding {
     parameters,
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }),
       termType: Right("shaclmate_OperationHttpBinding" as const),
       method: $convertToMaybe($identityConversionFunction)(parameters.method, {
         defaultNamespace: parameters.$defaultNamespace,
@@ -6030,11 +6001,6 @@ export namespace shaclmate_OperationHttpBinding {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
-      | (() => shaclmate_OperationHttpBinding.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
     readonly method?: HttpMethod | Maybe<HttpMethod>;
     readonly statusCode?: HttpSuccessStatusCode | Maybe<HttpSuccessStatusCode>;
     readonly urlTemplate: string;
@@ -6051,9 +6017,9 @@ export namespace shaclmate_OperationHttpBinding {
     readonly termType: "shaclmate_OperationHttpBinding";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = BlankNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $BlankNode.parse;
   }
 
   export const isshaclmate_OperationHttpBinding: $ObjectTypeGuardFunction<
@@ -6064,10 +6030,6 @@ export namespace shaclmate_OperationHttpBinding {
   export const schema = {
     kind: "Object",
     properties: {
-      $identifier: {
-        kind: "Identifier",
-        type: { kind: "Identifier" } as const,
-      } as const,
       method: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://schema.org/httpMethod"),
@@ -6114,7 +6076,7 @@ export namespace shaclmate_OperationHttpBinding {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_OperationHttpBinding,
-    BlankNode | NamedNode
+    BlankNode
   > = (value, options) => [
     shaclmate_OperationHttpBinding.toRdfResource(value, {
       graph: options.graph,
@@ -6122,20 +6084,15 @@ export namespace shaclmate_OperationHttpBinding {
     }).identifier,
   ];
 
-  export const toStringRecord: $ToStringRecordFunction<
-    Pick<shaclmate_OperationHttpBinding, "$identifier">
-  > = (_shaclmateOperationHttpBinding) =>
-    $compactRecord({
-      $identifier: _shaclmateOperationHttpBinding.$identifier().toString(),
-    });
+  export const toStringRecord: $ToStringRecordFunction<object> = (
+    _shaclmateOperationHttpBinding,
+  ) => $compactRecord({});
 }
 
 /**
  * HTTP binding for an operation error.
  */
 export type shaclmate_OperationErrorHttpBinding = {
-  readonly $identifier: () => shaclmate_OperationErrorHttpBinding.Identifier;
-
   /**
    * HTTP client/server error code for the bound error.
    */
@@ -6155,9 +6112,9 @@ export namespace shaclmate_OperationErrorHttpBinding {
     return parameters.resource;
   };
 
-  export const $toString: $ToStringFunction<
-    Pick<shaclmate_OperationErrorHttpBinding, "$identifier">
-  > = (_shaclmateOperationErrorHttpBinding) =>
+  export const $toString: $ToStringFunction<object> = (
+    _shaclmateOperationErrorHttpBinding,
+  ) =>
     `shaclmate_OperationErrorHttpBinding(${JSON.stringify(
       shaclmate_OperationErrorHttpBinding.toStringRecord(
         _shaclmateOperationErrorHttpBinding,
@@ -6172,9 +6129,6 @@ export namespace shaclmate_OperationErrorHttpBinding {
     parameters,
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }),
       termType: Right("shaclmate_OperationErrorHttpBinding" as const),
       statusCode: Either.of(parameters.statusCode),
     }).map((object) =>
@@ -6187,11 +6141,6 @@ export namespace shaclmate_OperationErrorHttpBinding {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
-      | (() => shaclmate_OperationErrorHttpBinding.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
     readonly statusCode: HttpErrorStatusCode;
   };
 
@@ -6206,9 +6155,9 @@ export namespace shaclmate_OperationErrorHttpBinding {
     readonly termType: "shaclmate_OperationErrorHttpBinding";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = BlankNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $BlankNode.parse;
   }
 
   export const isshaclmate_OperationErrorHttpBinding: $ObjectTypeGuardFunction<
@@ -6219,10 +6168,6 @@ export namespace shaclmate_OperationErrorHttpBinding {
   export const schema = {
     kind: "Object",
     properties: {
-      $identifier: {
-        kind: "Identifier",
-        type: { kind: "Identifier" } as const,
-      } as const,
       statusCode: {
         kind: "Shacl",
         path: dataFactory.namedNode(
@@ -6247,7 +6192,7 @@ export namespace shaclmate_OperationErrorHttpBinding {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_OperationErrorHttpBinding,
-    BlankNode | NamedNode
+    BlankNode
   > = (value, options) => [
     shaclmate_OperationErrorHttpBinding.toRdfResource(value, {
       graph: options.graph,
@@ -6255,12 +6200,9 @@ export namespace shaclmate_OperationErrorHttpBinding {
     }).identifier,
   ];
 
-  export const toStringRecord: $ToStringRecordFunction<
-    Pick<shaclmate_OperationErrorHttpBinding, "$identifier">
-  > = (_shaclmateOperationErrorHttpBinding) =>
-    $compactRecord({
-      $identifier: _shaclmateOperationErrorHttpBinding.$identifier().toString(),
-    });
+  export const toStringRecord: $ToStringRecordFunction<object> = (
+    _shaclmateOperationErrorHttpBinding,
+  ) => $compactRecord({});
 }
 
 export type ShaclmateOperationErrorSpecificProperties = {
@@ -6529,8 +6471,6 @@ export namespace shaclmate_OperationError {
  * Service operation.
  */
 export type shaclmate_Operation = {
-  readonly $identifier: () => shaclmate_Operation.Identifier;
-
   readonly comment: readonly Literal[];
 
   /**
@@ -6639,7 +6579,7 @@ export namespace shaclmate_Operation {
   };
 
   export const $toString: $ToStringFunction<
-    Pick<shaclmate_Operation, "$identifier" | "label" | "name">
+    Pick<shaclmate_Operation, "label" | "name">
   > = (_shaclmateOperation) =>
     `shaclmate_Operation(${JSON.stringify(shaclmate_Operation.toStringRecord(_shaclmateOperation))})`;
 
@@ -6649,9 +6589,6 @@ export namespace shaclmate_Operation {
     parameters?: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, shaclmate_Operation.Discriminated> = (parameters = {}) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }),
       termType: Right("shaclmate_Operation" as const),
       comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
         defaultNamespace: parameters.$defaultNamespace,
@@ -6723,11 +6660,6 @@ export namespace shaclmate_Operation {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
-    readonly $identifier?:
-      | (() => shaclmate_Operation.Identifier)
-      | BlankNode
-      | NamedNode
-      | (keyof $DefaultNamespaceT & string);
     readonly comment?:
       | bigint
       | boolean
@@ -6768,9 +6700,9 @@ export namespace shaclmate_Operation {
     readonly termType: "shaclmate_Operation";
   };
 
-  export type Identifier = $Identifier;
+  export type Identifier = BlankNode;
   export namespace Identifier {
-    export const parse = $Identifier.parse;
+    export const parse = $BlankNode.parse;
   }
 
   export const isshaclmate_Operation: $ObjectTypeGuardFunction<
@@ -6781,10 +6713,6 @@ export namespace shaclmate_Operation {
   export const schema = {
     kind: "Object",
     properties: {
-      $identifier: {
-        kind: "Identifier",
-        type: { kind: "Identifier" } as const,
-      } as const,
       comment: {
         kind: "Shacl",
         path: $rdfs_comment,
@@ -6870,7 +6798,7 @@ export namespace shaclmate_Operation {
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
     shaclmate_Operation,
-    BlankNode | NamedNode
+    BlankNode
   > = (value, options) => [
     shaclmate_Operation.toRdfResource(value, {
       graph: options.graph,
@@ -6879,10 +6807,9 @@ export namespace shaclmate_Operation {
   ];
 
   export const toStringRecord: $ToStringRecordFunction<
-    Pick<shaclmate_Operation, "$identifier" | "label" | "name">
+    Pick<shaclmate_Operation, "label" | "name">
   > = (_shaclmateOperation) =>
     $compactRecord({
-      $identifier: _shaclmateOperation.$identifier().toString(),
       label:
         _shaclmateOperation.label.length > 0
           ? `[${_shaclmateOperation.label.map((item) => item.toString())}]`
