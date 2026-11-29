@@ -10,7 +10,6 @@
 rdfx:ShaclmateOperation
     a sh:NodeShape ;
     shaclmate:name "shaclmate_Operation" ;
-    sh:nodeKind sh:BlankNode ;
     rdfs:comment "Service operation." ;
     sh:property rdfx:ShaclmateOperation-error, rdfx:ShaclmateOperation-httpBinding, rdfx:ShaclmateOperation-input, rdfx:ShaclmateOperation-name, rdfx:ShaclmateOperation-output, rdfx:rdfsComment, rdfx:rdfsLabel .
 
@@ -67,7 +66,6 @@ rdfx:ShaclmateOperationError-httpBinding
 
 rdfx:ShaclmateOperationErrorHttpBinding
     a sh:NodeShape ;
-    sh:nodeKind sh:BlankNode ;
     shaclmate:name "shaclmate_OperationErrorHttpBinding" ;
     rdfs:comment "HTTP binding for an operation error." ;
     sh:property rdfx:ShaclmateOperationErrorHttpBinding-statusCode .
@@ -87,7 +85,6 @@ rdfx:ShaclmateOperationErrorSpecificProperties
 
 rdfx:ShaclmateOperationHttpBinding
     a sh:NodeShape ;
-    sh:nodeKind sh:BlankNode ;
     shaclmate:name "shaclmate_OperationHttpBinding" ;
     rdfs:comment "HTTP binding for an operation." ;
     sh:property rdfx:ShaclmateOperationHttpBinding-method, rdfx:ShaclmateOperationHttpBinding-statusCode, rdfx:ShaclmateOperationHttpBinding-urlTemplate .
@@ -131,7 +128,6 @@ rdfx:ShaclmateOperationInput-httpBinding
 
 rdfx:ShaclmateOperationInputHttpBinding
     a sh:NodeShape ;
-    sh:nodeKind sh:BlankNode ;
     shaclmate:name "shaclmate_OperationInputHttpBinding" ;
     rdfs:comment "HTTP binding for an operation input." ;
     sh:property rdfx:ShaclmateOperationInputHttpBinding-contentType .
@@ -171,7 +167,6 @@ rdfx:ShaclmateOperationOutput-httpBinding
 rdfx:ShaclmateOperationOutputHttpBinding
     a sh:NodeShape ;
     shaclmate:name "shaclmate_OperationOutputHttpBinding" ;
-    sh:nodeKind sh:BlankNode ;
     rdfs:comment "HTTP binding for an operation output." ;
     sh:property rdfx:ShaclmateOperationOutputHttpBinding-contentType .
 
