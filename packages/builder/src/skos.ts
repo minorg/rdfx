@@ -143,33 +143,32 @@ export function skos<DefaultNamespaceT extends NamespaceBuilder>({
           `${conceptSchemeIdentifier.value}_${conceptsRecordKey}`,
         );
 
-      const concepts: skos_Concept.Discriminated[] = [];
-      for (const [conceptsRecordKey, conceptsRecordValue] of Object.entries(
-        conceptsRecord ?? {},
-      ) as [ConceptsRecordKey, ConceptsRecordValue][]) {
-        concepts.push(
-          Concept(
-            conceptsRecordValue.$identifier
-              ? toIri(conceptsRecordValue.$identifier)
-              : conceptsRecordKeyToIri(conceptsRecordKey),
-            {
-              ...conceptsRecordValue,
-              broader: convertRelatedConcepts(
-                conceptsRecordValue.broader,
-                conceptsRecordKeyToIri,
-              ),
-              notation:
-                typeof conceptsRecordValue.notation === "boolean" &&
-                conceptsRecordValue.notation
-                  ? [dataFactory.literal(conceptsRecordKey)]
-                  : conceptsRecordValue.notation,
-              prefLabel:
-                conceptsRecordValue.prefLabel ??
-                sentenceCase(conceptsRecordKey),
-            },
-          ),
-        );
-      }
+      const concepts: skos_Concept.Discriminated[] = (
+        Object.entries(conceptsRecord ?? {}) as [
+          ConceptsRecordKey,
+          ConceptsRecordValue,
+        ][]
+      ).map(([conceptsRecordKey, conceptsRecordValue]) =>
+        Concept(
+          conceptsRecordValue.$identifier
+            ? toIri(conceptsRecordValue.$identifier)
+            : conceptsRecordKeyToIri(conceptsRecordKey),
+          {
+            ...conceptsRecordValue,
+            broader: convertRelatedConcepts(
+              conceptsRecordValue.broader,
+              conceptsRecordKeyToIri,
+            ),
+            notation:
+              typeof conceptsRecordValue.notation === "boolean" &&
+              conceptsRecordValue.notation
+                ? [dataFactory.literal(conceptsRecordKey)]
+                : conceptsRecordValue.notation,
+            prefLabel:
+              conceptsRecordValue.prefLabel ?? sentenceCase(conceptsRecordKey),
+          },
+        ),
+      );
 
       if (!prefLabel && typeof $identifier === "string") {
         prefLabel = sentenceCase($identifier);
