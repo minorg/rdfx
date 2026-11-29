@@ -6463,7 +6463,10 @@ export type shaclmate_Operation = {
   /**
    * Error types associated with the operation.
    */
-  readonly errors: readonly shaclmate_OperationError[];
+  readonly errors: readonly (
+    | NamedNode
+    | shaclmate_OperationError.Discriminated
+  )[];
 
   /**
    * HTTP binding for the operation.
@@ -6480,7 +6483,7 @@ export type shaclmate_Operation = {
   /**
    * Identifier-safe name of the operation, incorporated into generated code.
    */
-  readonly name: Maybe<string>;
+  readonly name: string;
 
   /**
    * Optional operation output type.
@@ -6501,7 +6504,21 @@ export namespace shaclmate_Operation {
     parameters.resource.add(
       shaclmate_Operation.schema.properties.errors.path,
       parameters.object.errors.flatMap((item) =>
-        shaclmate_OperationError.toRdfResourceValues(item, {
+        ((value, _options): (NamedNode | BlankNode)[] => {
+          if (value["termType"] === "NamedNode") {
+            return [value];
+          }
+          if (value["termType"] === "shaclmate_OperationError") {
+            return shaclmate_OperationError.toRdfResourceValues(value, {
+              graph: _options.graph,
+              propertyPath: _options.propertyPath,
+              resource: _options.resource,
+              resourceSet: _options.resourceSet,
+            });
+          }
+
+          throw new Error("unable to serialize to RDF");
+        })(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
@@ -6544,9 +6561,7 @@ export namespace shaclmate_Operation {
     );
     parameters.resource.add(
       shaclmate_Operation.schema.properties.name.path,
-      parameters.object.name
-        .toList()
-        .flatMap((value) => [$literalFactory.string(value)]),
+      [$literalFactory.string(parameters.object.name)],
       parameters.graph,
     );
     parameters.resource.add(
@@ -6573,8 +6588,8 @@ export namespace shaclmate_Operation {
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, shaclmate_Operation.Discriminated> = (parameters = {}) =>
+    parameters: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, shaclmate_Operation.Discriminated> = (parameters) =>
     $sequenceRecord({
       termType: Right("shaclmate_Operation" as const),
       comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
@@ -6585,12 +6600,30 @@ export namespace shaclmate_Operation {
           value,
         ),
       ),
-      errors: $convertToScalarSet($identityConversionFunction)(
-        parameters.errors,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
+      errors: $convertToScalarSet(
+        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+          value:
+            | NamedNode
+            | shaclmate_OperationError.Discriminated
+            | (keyof $DefaultNamespaceT & string),
+          options: { defaultNamespace: $DefaultNamespaceT | undefined },
+        ): Either<
+          Error,
+          NamedNode | shaclmate_OperationError.Discriminated
+        > => {
+          switch (typeof value) {
+            case "object":
+              return Either.of(value);
+            case "string":
+              return $convertToIri(value, options);
+            default:
+              value satisfies never;
+              throw new Error("should never reach this point");
+          }
         },
-      ).chain((value) =>
+      )(parameters.errors, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }).chain((value) =>
         $Array.validate($identityValidationFunction)(
           shaclmate_Operation.schema.properties.errors.type,
           value,
@@ -6623,14 +6656,7 @@ export namespace shaclmate_Operation {
           value,
         ),
       ),
-      name: $convertToMaybe($identityConversionFunction)(parameters.name, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_Operation.schema.properties.name.type,
-          value,
-        ),
-      ),
+      name: Either.of(parameters.name),
       output: $convertToMaybe($identityConversionFunction)(parameters.output, {
         defaultNamespace: parameters.$defaultNamespace,
       }).chain((value) =>
@@ -6656,8 +6682,14 @@ export namespace shaclmate_Operation {
       | Literal
       | readonly (bigint | boolean | number | string | Date | Literal)[];
     readonly errors?:
-      | shaclmate_OperationError
-      | readonly shaclmate_OperationError[];
+      | NamedNode
+      | shaclmate_OperationError.Discriminated
+      | (keyof $DefaultNamespaceT & string)
+      | readonly (
+          | NamedNode
+          | shaclmate_OperationError.Discriminated
+          | (keyof $DefaultNamespaceT & string)
+        )[];
     readonly httpBinding?:
       | shaclmate_OperationHttpBinding
       | Maybe<shaclmate_OperationHttpBinding>;
@@ -6670,7 +6702,7 @@ export namespace shaclmate_Operation {
       | Date
       | Literal
       | readonly (bigint | boolean | number | string | Date | Literal)[];
-    readonly name?: string | Maybe<string>;
+    readonly name: string;
     readonly output?:
       | shaclmate_OperationOutput
       | Maybe<shaclmate_OperationOutput>;
@@ -6679,7 +6711,7 @@ export namespace shaclmate_Operation {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
+    parameters: shaclmate_Operation.CreateParameters<$DefaultNamespaceT>,
   ) => shaclmate_Operation.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
@@ -6711,7 +6743,19 @@ export namespace shaclmate_Operation {
         get type() {
           return {
             get itemType() {
-              return shaclmate_OperationError.schema;
+              return {
+                kind: "DiscriminatedUnion",
+                members: {
+                  NamedNode: {
+                    discriminantValues: ["NamedNode"],
+                    type: { kind: "Iri" } as const,
+                  },
+                  shaclmate_OperationError: {
+                    discriminantValues: ["shaclmate_OperationError"],
+                    type: shaclmate_OperationError.schema,
+                  },
+                },
+              } as const;
             },
             kind: "Set",
           } as const;
@@ -6751,10 +6795,7 @@ export namespace shaclmate_Operation {
       name: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://purl.org/shaclmate/ontology#name"),
-        type: {
-          itemType: { datatype: $xsd_string, kind: "String" } as const,
-          kind: "Option",
-        } as const,
+        type: { datatype: $xsd_string, kind: "String" } as const,
       } as const,
       output: {
         kind: "Shacl",
@@ -6801,7 +6842,7 @@ export namespace shaclmate_Operation {
         _shaclmateOperation.label.length > 0
           ? `[${_shaclmateOperation.label.map((item) => item.toString())}]`
           : undefined,
-      name: _shaclmateOperation.name.map((item) => item.toString()).extract(),
+      name: _shaclmateOperation.name.toString(),
     });
 }
 

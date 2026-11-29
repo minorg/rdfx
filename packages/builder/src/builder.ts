@@ -7,6 +7,7 @@ import type { IriLike } from "./IriLike.js";
 import { rdf } from "./rdf.js";
 import { rdfs } from "./rdfs.js";
 import { sh } from "./sh.js";
+import { shaclmate } from "./shaclmate.js";
 import { skos } from "./skos.js";
 
 export function builder<
@@ -57,10 +58,16 @@ export function builder<
       },
     };
 
+  const shBuilder = sh<DefaultNamespaceT>(builderBuilderParameters);
+
   return {
     rdf: rdf<DefaultNamespaceT>(builderBuilderParameters),
     rdfs: rdfs<DefaultNamespaceT>(builderBuilderParameters),
-    sh: sh<DefaultNamespaceT>(builderBuilderParameters),
+    sh: shBuilder,
+    shaclmate: shaclmate<DefaultNamespaceT>({
+      ...builderBuilderParameters,
+      shBuilder,
+    }),
     skos: skos<DefaultNamespaceT>(builderBuilderParameters),
   };
 }
