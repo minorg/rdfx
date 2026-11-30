@@ -5,13 +5,13 @@ import path from "node:path";
 import url from "node:url";
 import type { CompilerOptions } from "typescript";
 
-const VERSION = "0.0.72";
+const VERSION = "0.0.73";
 
-const shaclmateVersion = "4.0.110";
+const shaclmateVersion = "4.0.115";
 const vitestVersion = "~4.1.5";
 
 const externalDependencies = {
-  "@biomejs/biome": "2.3.10",
+  "@biomejs/biome": "2.6.9",
   "@rdfjs/dataset": "~2.0.2",
   "@rdfjs/namespace": "~2.0.1",
   "@rdfjs/parser-jsonld": "~2.1.3",

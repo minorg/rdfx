@@ -1,15 +1,15 @@
 {
   "dependencies": {
-    "@rdfx/logger": "0.0.72",
-    "@rdfx/stream": "0.0.72",
+    "@rdfx/logger": "0.0.73",
+    "@rdfx/stream": "0.0.73",
     "@rdfjs/types": "~2.0.1",
     "purify-ts": "~2.1.4"
   },
   "description": "Graph store abstraction modeled on the SPARQL 1.1 Graph Store HTTP Protocol",
   "devDependencies": {
-    "@rdfx/collection": "0.0.72",
-    "@rdfx/data-factory": "0.0.72",
-    "@rdfx/testing": "0.0.72"
+    "@rdfx/collection": "0.0.73",
+    "@rdfx/data-factory": "0.0.73",
+    "@rdfx/testing": "0.0.73"
   },
   "files": [
     "LICENSE",
@@ -34,5 +34,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.72"
+  "version": "0.0.73"
 }

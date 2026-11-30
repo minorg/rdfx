@@ -16,9 +16,11 @@ export const exCbox = namespace("http://example.com/cbox/", {
 interface ExTbox {
   "": NamedNode<"http://example.com/tbox#">;
   Class: NamedNode<"http://example.com/tbox#Class">;
+  Error: NamedNode<"http://example.com/tbox#Error">;
   List: NamedNode<"http://example.com/tbox#List">;
   Property: NamedNode<"http://example.com/tbox#Property">;
   property: NamedNode<"http://example.com/tbox#property">;
+  Service: NamedNode<"http://example.com/tbox#Service">;
   Statement: NamedNode<"http://example.com/tbox#Statement">;
   XoneMember1: NamedNode<"http://example.com/tbox#XoneMember1">;
   XoneMember2: NamedNode<"http://example.com/tbox#XoneMember2">;
