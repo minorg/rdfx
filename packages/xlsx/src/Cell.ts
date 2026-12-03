@@ -4,6 +4,8 @@ import { Either, type Maybe } from "purify-ts";
 import { Memoize } from "typescript-memoize";
 
 import { CellAddress } from "./CellAddress.js";
+import type { ColumnWidth } from "./ColumnWidth.js";
+import type { RowHeight } from "./RowHeight.js";
 import type { Worksheet } from "./Worksheet.js";
 
 export class Cell {
@@ -18,14 +20,29 @@ export class Cell {
   readonly address: CellAddress;
 
   /**
+   * Width of the column this cell is on.
+   */
+  readonly columnWidth: Maybe<ColumnWidth>;
+
+  /**
    * Formula associated with this cell.
    */
   readonly formula: Maybe<string>;
 
   /**
+   * Is the cell hidden?
+   */
+  readonly hidden: boolean;
+
+  /**
    * Hyperlink attached to this cell.
    */
   readonly hyperlink: Maybe<Cell.Hyperlink>;
+
+  /**
+   * Height of the row this cell is on.
+   */
+  readonly rowHeight: Maybe<RowHeight>;
 
   /**
    * Value associated with this cell.
@@ -34,23 +51,32 @@ export class Cell {
 
   constructor({
     address,
+    columnWidth,
     depParser,
     formula,
+    hidden,
     hyperlink,
+    rowHeight,
     value,
     worksheet,
   }: {
     address: CellAddress;
+    columnWidth: Maybe<ColumnWidth>;
     depParser: DepParser;
     formula: Maybe<string>;
+    hidden: boolean;
     hyperlink: Maybe<Cell.Hyperlink>;
+    rowHeight: Maybe<RowHeight>;
     value: Maybe<Cell.Value>;
     worksheet: Worksheet;
   }) {
     this.address = address;
+    this.columnWidth = columnWidth;
     this.depParser = depParser;
     this.formula = formula;
+    this.hidden = hidden;
     this.hyperlink = hyperlink;
+    this.rowHeight = rowHeight;
     this.value = value;
     this.worksheet = worksheet;
   }

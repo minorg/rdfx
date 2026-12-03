@@ -8,7 +8,9 @@ import * as xlsx from "xlsx";
 
 import { Cell } from "./Cell.js";
 import { CellAddress } from "./CellAddress.js";
+import type { ColumnWidth } from "./ColumnWidth.js";
 import { Row } from "./Row.js";
+import type { RowHeight } from "./RowHeight.js";
 import type { Workbook } from "./Workbook.js";
 
 export class Worksheet {
@@ -114,9 +116,14 @@ export class Worksheet {
 
       const cell = new Cell({
         address: cellAddress,
+        columnWidth: this.columnWidth(cellAddress.columnIndex),
         depParser: this.depParser,
+        hidden:
+          this.isColumnHidden(cellAddress.columnIndex) ||
+          this.isRowHidden(cellAddress.rowIndex),
         hyperlink,
         formula,
+        rowHeight: this.rowHeight(cellAddress.rowIndex),
         value,
         worksheet: this,
       });
@@ -124,6 +131,31 @@ export class Worksheet {
       invariant(!cellsByAddress.has(cell.address.string), cell.address.string);
       cellsByAddress.set(cell.address.string, cell);
     }
+
+    // TODO: handle merge cells
+    // Code below handles merge cells by duplication.
+    // (this.delegate["!merges"] || []).forEach((mergeRange: xlsx.Range) => {
+    //   const startRowIndex: number = mergeRange.s.r;
+    //   const startColumnIndex: number = mergeRange.s.c;
+
+    //   const parentMergedCell = visibleGrid[startRowIndex]?.[startColumnIndex];
+    //   if (!parentMergedCell) {
+    //     return;
+    //   }
+
+    //   const endRowIndex: number = mergeRange.e.r;
+    //   const endColumnIndex: number = mergeRange.e.c;
+
+    //   for (let rowIndex = startRowIndex; rowIndex <= endRowIndex; rowIndex++) {
+    //     for (
+    //       let columnIndex = startColumnIndex;
+    //       columnIndex <= endColumnIndex;
+    //       columnIndex++
+    //     ) {
+    //       visibleGrid[rowIndex][columnIndex] = parentMergedCell;
+    //     }
+    //   }
+    // });
 
     return cellsByAddress;
   }
@@ -269,7 +301,14 @@ export class Worksheet {
         );
       }
       rows.push(
-        new Row({ cells, index: r, logger: this.logger, worksheet: this }),
+        new Row({
+          cells,
+          height: this.rowHeight(r),
+          hidden: this.isRowHidden(r),
+          index: r,
+          logger: this.logger,
+          worksheet: this,
+        }),
       );
     }
     return rows;
@@ -300,6 +339,66 @@ export class Worksheet {
   @Memoize()
   toString(): string {
     return `Worksheet(name=${this.name})`;
+  }
+
+  @Memoize()
+  private columnWidth(columnIndex: number): Maybe<ColumnWidth> {
+    if (this.delegate["!cols"] === undefined) {
+      return Maybe.empty();
+    }
+    const colInfo = this.delegate["!cols"][columnIndex];
+    if (colInfo === undefined) {
+      return Maybe.empty();
+    }
+    if (colInfo.wch === undefined && colInfo.wpx === undefined) {
+      return Maybe.empty();
+    }
+    return Maybe.of({
+      characters: Maybe.fromNullable(colInfo.wch),
+      px: Maybe.fromNullable(colInfo.wpx),
+    });
+  }
+
+  @Memoize()
+  private isColumnHidden(columnIndex: number): boolean {
+    if (this.delegate["!cols"] === undefined) {
+      return false;
+    }
+    const colInfo = this.delegate["!cols"][columnIndex];
+    if (colInfo === undefined) {
+      return false;
+    }
+    return !!colInfo.hidden;
+  }
+
+  @Memoize()
+  private isRowHidden(rowIndex: number): boolean {
+    if (this.delegate["!rows"] === undefined) {
+      return false;
+    }
+    const rowInfo = this.delegate["!rows"][rowIndex];
+    if (rowInfo === undefined) {
+      return false;
+    }
+    return !!rowInfo.hidden;
+  }
+
+  @Memoize()
+  private rowHeight(rowIndex: number): Maybe<RowHeight> {
+    if (this.delegate["!rows"] === undefined) {
+      return Maybe.empty();
+    }
+    const rowInfo = this.delegate["!rows"][rowIndex];
+    if (rowInfo === undefined) {
+      return Maybe.empty();
+    }
+    if (rowInfo.hpt === undefined && rowInfo.hpx === undefined) {
+      return Maybe.empty();
+    }
+    return Maybe.of({
+      pt: Maybe.fromNullable(rowInfo.hpt),
+      px: Maybe.fromNullable(rowInfo.hpx),
+    });
   }
 }
 
