@@ -50,6 +50,18 @@ describe("Cell", async () => {
     ).toStrictEqual("B2*C2");
   });
 
+  it("hidden", ({ expect }) => {
+    const cell = workbook.worksheets[0].cell("D2").unsafeCoerce();
+    expect(cell.hidden).toStrictEqual(false);
+  });
+
+  it("rowHeight", ({ expect }) => {
+    const cell = workbook.worksheets[0].cell("D2").unsafeCoerce();
+    expect(cell.rowHeight.extract()).toBeDefined();
+    expect(cell.rowHeight.extract()?.pt.extract()).toBeGreaterThan(0);
+    expect(cell.rowHeight.extract()?.px.extract()).toBeGreaterThan(0);
+  });
+
   describe("value", () => {
     it("empty", ({ expect }) => {
       const cell = workbook.worksheets[0].cell("D2").unsafeCoerce();

@@ -83,6 +83,7 @@ export class Workbook {
           cellDates: true,
           cellFormula: true,
           cellNF: true,
+          cellStyles: true,
           sheetStubs: true,
           WTF: true,
         }),
