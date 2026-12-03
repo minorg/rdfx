@@ -118,6 +118,7 @@ export class Worksheet {
         address: cellAddress,
         columnWidth: this.columnWidth(cellAddress.columnIndex),
         depParser: this.depParser,
+        displayValue: Maybe.fromNullable(cellObject.w),
         hidden:
           this.isColumnHidden(cellAddress.columnIndex) ||
           this.isRowHidden(cellAddress.rowIndex),

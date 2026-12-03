@@ -41,6 +41,12 @@ describe("Cell", async () => {
     }
   }, 30000);
 
+  it("displayValue", ({ expect }) => {
+    const cell = workbook.worksheets[0].cell("B2").unsafeCoerce();
+    expect(cell.value.extract()).toStrictEqual(2.5);
+    expect(cell.displayValue.extract()).toStrictEqual("2.5");
+  });
+
   it("formula", ({ expect }) => {
     expect(
       workbook.worksheets[0].cell("D1").unsafeCoerce().formula.extract(),

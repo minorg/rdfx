@@ -25,6 +25,11 @@ export class Cell {
   readonly columnWidth: Maybe<ColumnWidth>;
 
   /**
+   * Display(ed) value / formatted text.
+   */
+  readonly displayValue: Maybe<string>;
+
+  /**
    * Formula associated with this cell.
    */
   readonly formula: Maybe<string>;
@@ -53,6 +58,7 @@ export class Cell {
     address,
     columnWidth,
     depParser,
+    displayValue,
     formula,
     hidden,
     hyperlink,
@@ -63,6 +69,7 @@ export class Cell {
     address: CellAddress;
     columnWidth: Maybe<ColumnWidth>;
     depParser: DepParser;
+    displayValue: Maybe<string>;
     formula: Maybe<string>;
     hidden: boolean;
     hyperlink: Maybe<Cell.Hyperlink>;
@@ -73,6 +80,7 @@ export class Cell {
     this.address = address;
     this.columnWidth = columnWidth;
     this.depParser = depParser;
+    this.displayValue = displayValue;
     this.formula = formula;
     this.hidden = hidden;
     this.hyperlink = hyperlink;
