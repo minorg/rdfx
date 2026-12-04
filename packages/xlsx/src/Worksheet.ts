@@ -1,5 +1,5 @@
 import type { Logger } from "@rdfx/logger";
-import type { DepParser } from "fast-formula-parser";
+import FastFormulaParser from "fast-formula-parser";
 import { sha256 } from "js-sha256";
 import { Maybe } from "purify-ts";
 import { invariant } from "ts-invariant";
@@ -16,7 +16,7 @@ import type { Workbook } from "./Workbook.js";
 export class Worksheet {
   readonly #definedNames: readonly xlsx.DefinedName[];
   private readonly delegate: xlsx.WorkSheet;
-  private readonly depParser: DepParser;
+  private readonly depParser: FastFormulaParser.DepParser;
   private readonly index: number;
   private readonly logger: Logger;
 
@@ -36,7 +36,7 @@ export class Worksheet {
   }: {
     definedNames: readonly xlsx.DefinedName[];
     delegate: xlsx.WorkSheet;
-    depParser: DepParser;
+    depParser: FastFormulaParser.DepParser;
     hidden: boolean;
     index: number;
     logger: Logger;

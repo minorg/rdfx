@@ -5,12 +5,13 @@
   },
   "description": "Metadata about RDF formats such as Turtle and utilities for inferring formats from file names",
   "devDependencies": {
-    "@rdfx/testing": "0.0.74"
+    "@rdfx/testing": "0.0.75"
   },
   "files": [
     "LICENSE",
     "dist/*.d.ts",
-    "dist/*.js"
+    "dist/*.js",
+    "dist/*.js.map"
   ],
   "license": "Apache-2.0",
   "main": "./dist/index.js",
@@ -30,5 +31,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.74"
+  "version": "0.0.75"
 }

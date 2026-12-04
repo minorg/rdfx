@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@rdfx/string": "0.0.74",
+    "@rdfx/string": "0.0.75",
     "@rdfjs/types": "~2.0.1"
   },
   "description": "RDF/JS DataFactory implementation with .toJSON and .toString methods",
@@ -9,7 +9,8 @@
     "LICENSE",
     "README.md",
     "dist/*.d.ts",
-    "dist/*.js"
+    "dist/*.js",
+    "dist/*.js.map"
   ],
   "license": "Apache-2.0",
   "main": "./dist/index.js",
@@ -29,5 +30,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.74"
+  "version": "0.0.75"
 }

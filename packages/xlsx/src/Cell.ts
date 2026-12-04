@@ -1,4 +1,4 @@
-import { type DepParser, MAX_COLUMN, MAX_ROW } from "fast-formula-parser";
+import FastFormulaParser from "fast-formula-parser";
 import { sha256 } from "js-sha256";
 import { Either, type Maybe } from "purify-ts";
 import { Memoize } from "typescript-memoize";
@@ -9,7 +9,7 @@ import type { RowHeight } from "./RowHeight.js";
 import type { Worksheet } from "./Worksheet.js";
 
 export class Cell {
-  private readonly depParser: DepParser;
+  private readonly depParser: FastFormulaParser.DepParser;
   private readonly worksheet: Worksheet;
 
   #sha256: string | null = null;
@@ -75,7 +75,7 @@ export class Cell {
     address: CellAddress;
     columnWidth: Maybe<ColumnWidth>;
     comments: readonly Cell.Comment[];
-    depParser: DepParser;
+    depParser: FastFormulaParser.DepParser;
     displayValue: Maybe<string>;
     formula: Maybe<string>;
     hidden: boolean;
@@ -149,7 +149,10 @@ export class Cell {
             }
           }
         } else {
-          if (dep.col === MAX_COLUMN || dep.row === MAX_ROW) {
+          if (
+            dep.col === FastFormulaParser.MAX_COLUMN ||
+            dep.row === FastFormulaParser.MAX_ROW
+          ) {
             continue;
           }
 

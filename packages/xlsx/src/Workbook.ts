@@ -1,5 +1,5 @@
 import { type Logger, nopLogger } from "@rdfx/logger";
-import { DepParser } from "fast-formula-parser";
+import FastFormulaParser from "fast-formula-parser";
 import { sha256 } from "js-sha256";
 import { Either, Maybe } from "purify-ts";
 import { invariant } from "ts-invariant";
@@ -12,7 +12,7 @@ import { Worksheet } from "./Worksheet.js";
 
 export class Workbook {
   private readonly delegate: xlsx.WorkBook;
-  private readonly depParser = new DepParser();
+  private readonly depParser = new FastFormulaParser.DepParser();
 
   readonly logger: Logger;
 

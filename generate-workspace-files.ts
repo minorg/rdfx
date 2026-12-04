@@ -5,7 +5,7 @@ import path from "node:path";
 import url from "node:url";
 import type { CompilerOptions } from "typescript";
 
-const VERSION = "0.0.74";
+const VERSION = "0.0.75";
 
 const shaclmateVersion = "4.0.115";
 const vitestVersion = "~4.1.5";
@@ -472,7 +472,7 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
         if (!dirent.name.endsWith(".ts") || !dirent.isFile()) {
           continue;
         }
-        for (const fileNameGlob of ["*.js", "*.d.ts"]) {
+        for (const fileNameGlob of ["*.d.ts", "*.js", "*.js.map"]) {
           files.add(
             path.join(
               "dist",

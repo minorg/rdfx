@@ -1,20 +1,21 @@
 {
   "dependencies": {
-    "@rdfx/logger": "0.0.74",
-    "@rdfx/stream": "0.0.74",
+    "@rdfx/logger": "0.0.75",
+    "@rdfx/stream": "0.0.75",
     "@rdfjs/types": "~2.0.1",
     "purify-ts": "~2.1.4"
   },
   "description": "Graph store abstraction modeled on the SPARQL 1.1 Graph Store HTTP Protocol",
   "devDependencies": {
-    "@rdfx/collection": "0.0.74",
-    "@rdfx/data-factory": "0.0.74",
-    "@rdfx/testing": "0.0.74"
+    "@rdfx/collection": "0.0.75",
+    "@rdfx/data-factory": "0.0.75",
+    "@rdfx/testing": "0.0.75"
   },
   "files": [
     "LICENSE",
     "dist/*.d.ts",
-    "dist/*.js"
+    "dist/*.js",
+    "dist/*.js.map"
   ],
   "license": "Apache-2.0",
   "main": "./dist/index.js",
@@ -34,5 +35,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.74"
+  "version": "0.0.75"
 }
