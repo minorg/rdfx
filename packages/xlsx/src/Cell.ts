@@ -4,6 +4,8 @@ import { Either, type Maybe } from "purify-ts";
 import { Memoize } from "typescript-memoize";
 
 import { CellAddress } from "./CellAddress.js";
+import type { ColumnWidth } from "./ColumnWidth.js";
+import type { RowHeight } from "./RowHeight.js";
 import type { Worksheet } from "./Worksheet.js";
 
 export class Cell {
@@ -18,14 +20,39 @@ export class Cell {
   readonly address: CellAddress;
 
   /**
+   * Width of the column this cell is on.
+   */
+  readonly columnWidth: Maybe<ColumnWidth>;
+
+  /**
+   * Comments asosciated with this cell.
+   */
+  readonly comments: readonly Cell.Comment[];
+
+  /**
+   * Display(ed) value / formatted text.
+   */
+  readonly displayValue: Maybe<string>;
+
+  /**
    * Formula associated with this cell.
    */
   readonly formula: Maybe<string>;
 
   /**
+   * Is the cell hidden?
+   */
+  readonly hidden: boolean;
+
+  /**
    * Hyperlink attached to this cell.
    */
   readonly hyperlink: Maybe<Cell.Hyperlink>;
+
+  /**
+   * Height of the row this cell is on.
+   */
+  readonly rowHeight: Maybe<RowHeight>;
 
   /**
    * Value associated with this cell.
@@ -34,23 +61,38 @@ export class Cell {
 
   constructor({
     address,
+    columnWidth,
+    comments,
     depParser,
+    displayValue,
     formula,
+    hidden,
     hyperlink,
+    rowHeight,
     value,
     worksheet,
   }: {
     address: CellAddress;
+    columnWidth: Maybe<ColumnWidth>;
+    comments: readonly Cell.Comment[];
     depParser: DepParser;
+    displayValue: Maybe<string>;
     formula: Maybe<string>;
+    hidden: boolean;
     hyperlink: Maybe<Cell.Hyperlink>;
+    rowHeight: Maybe<RowHeight>;
     value: Maybe<Cell.Value>;
     worksheet: Worksheet;
   }) {
     this.address = address;
+    this.columnWidth = columnWidth;
+    this.comments = comments;
     this.depParser = depParser;
+    this.displayValue = displayValue;
     this.formula = formula;
+    this.hidden = hidden;
     this.hyperlink = hyperlink;
+    this.rowHeight = rowHeight;
     this.value = value;
     this.worksheet = worksheet;
   }
@@ -225,6 +267,13 @@ export class Cell {
 }
 
 export namespace Cell {
+  export interface Comment {
+    readonly author: Maybe<string>;
+    readonly hidden: boolean;
+    readonly text: string;
+    readonly threaded: boolean;
+  }
+
   // biome-ignore lint/suspicious/noShadowRestrictedNames: Only used here
   export class Error {
     constructor(readonly value: string) {}

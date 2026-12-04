@@ -1,7 +1,10 @@
 import type { Logger } from "@rdfx/logger";
 
+import type { Maybe } from "purify-ts";
 import { Memoize } from "typescript-memoize";
+
 import type { Cell } from "./Cell.js";
+import type { RowHeight } from "./RowHeight.js";
 import type { Worksheet } from "./Worksheet.js";
 
 export class Row implements Iterable<Cell | undefined> {
@@ -9,20 +12,28 @@ export class Row implements Iterable<Cell | undefined> {
   private readonly logger: Logger;
   private readonly worksheet: Worksheet;
 
+  readonly hidden: boolean;
+  readonly height: Maybe<RowHeight>;
   readonly index: number;
 
   constructor({
     cells,
+    height,
+    hidden,
     index,
     logger,
     worksheet,
   }: {
     cells: readonly (Cell | undefined)[];
+    height: Maybe<RowHeight>;
+    hidden: boolean;
     index: number;
     logger: Logger;
     worksheet: Worksheet;
   }) {
     this.cells = cells;
+    this.height = height;
+    this.hidden = hidden;
     this.index = index;
     this.logger = logger;
     this.worksheet = worksheet;

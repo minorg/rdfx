@@ -24,6 +24,7 @@ describe("Worksheet", async () => {
 
   it("cells", ({ expect }) => {
     const worksheet = formulasWorkbook.worksheets[0];
+    expect(worksheet.cells).toHaveLength(44);
     expect(
       worksheet.cells.filter(
         (cell) => cell.value.extract() instanceof Cell.Error,
@@ -33,7 +34,7 @@ describe("Worksheet", async () => {
       worksheet.cells.filter((cell) => cell.formula.isJust()),
     ).toHaveLength(18);
     expect(worksheet.cells.filter((cell) => cell.value.isJust())).toHaveLength(
-      26,
+      44,
     );
   });
 
@@ -73,7 +74,7 @@ describe("Worksheet", async () => {
   it("sha256", ({ expect }) => {
     expect(formulasWorkbook.worksheets).toHaveLength(3);
     expect(formulasWorkbook.worksheets[0].sha256).toStrictEqual(
-      "e1db92d8034a399de2b2b0ae99428ff70be1a30f8ce84d8adaa8952dfea20c1c",
+      "b497cd6ae1d1222518a052c4eb14bff50153e90345e9850eecd6ea36294e9fd5",
     );
     expect(formulasWorkbook.worksheets[1].sha256).toStrictEqual(
       "816df721e60c678d43db0d36bcaf65aa3e850ec463d328803b32d9cef07ea069",

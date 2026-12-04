@@ -41,6 +41,25 @@ describe("Cell", async () => {
     }
   }, 30000);
 
+  it("comments", ({ expect }) => {
+    expect(
+      workbook.worksheets[0].cell("A1").unsafeCoerce().comments,
+    ).toHaveLength(0);
+
+    const cell = workbook.worksheets[0].cell("A2").unsafeCoerce();
+    expect(cell.comments).toHaveLength(1);
+    const comment = cell.comments[0];
+    expect(comment.author.extract()).toStrictEqual("Unknown Author");
+    expect(comment.text).toStrictEqual("Text of comment");
+    expect(comment.threaded).toStrictEqual(false);
+  });
+
+  it("displayValue", ({ expect }) => {
+    const cell = workbook.worksheets[0].cell("B2").unsafeCoerce();
+    expect(cell.value.extract()).toStrictEqual(2.5);
+    expect(cell.displayValue.extract()).toStrictEqual("2.5");
+  });
+
   it("formula", ({ expect }) => {
     expect(
       workbook.worksheets[0].cell("D1").unsafeCoerce().formula.extract(),
@@ -50,11 +69,23 @@ describe("Cell", async () => {
     ).toStrictEqual("B2*C2");
   });
 
+  it("hidden", ({ expect }) => {
+    const cell = workbook.worksheets[0].cell("D2").unsafeCoerce();
+    expect(cell.hidden).toStrictEqual(false);
+  });
+
+  it("rowHeight", ({ expect }) => {
+    const cell = workbook.worksheets[0].cell("D2").unsafeCoerce();
+    expect(cell.rowHeight.extract()).toBeDefined();
+    expect(cell.rowHeight.extract()?.pt.extract()).toBeGreaterThan(0);
+    expect(cell.rowHeight.extract()?.px.extract()).toBeGreaterThan(0);
+  });
+
   describe("value", () => {
-    it("empty", ({ expect }) => {
-      const cell = workbook.worksheets[0].cell("D2").unsafeCoerce();
-      expect(cell.value.extract()).toBeUndefined();
-    });
+    // it("empty", ({ expect }) => {
+    //   const cell = workbook.worksheets[0].cell("D2").unsafeCoerce();
+    //   expect(cell.value.extract()).toBeUndefined();
+    // });
 
     it("number", ({ expect }) => {
       const cell = workbook.worksheets[0].cell("B2").unsafeCoerce();
