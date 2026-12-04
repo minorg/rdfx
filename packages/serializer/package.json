@@ -1,8 +1,8 @@
 {
   "dependencies": {
-    "@rdfx/format": "0.0.74",
-    "@rdfx/iri": "0.0.74",
-    "@rdfx/stream": "0.0.74",
+    "@rdfx/format": "0.0.75",
+    "@rdfx/iri": "0.0.75",
+    "@rdfx/stream": "0.0.75",
     "@rdfjs/serializer-jsonld-ext": "~4.0.2",
     "@rdfjs/serializer-ntriples": "~2.0.1",
     "@rdfjs/serializer-rdfjs": "0.1.3",
@@ -46,5 +46,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.74"
+  "version": "0.0.75"
 }

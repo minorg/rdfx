@@ -11,8 +11,8 @@
   },
   "description": "Utilities for working with IRIs",
   "devDependencies": {
-    "@rdfx/data-factory": "0.0.74",
-    "@rdfx/testing": "0.0.74"
+    "@rdfx/data-factory": "0.0.75",
+    "@rdfx/testing": "0.0.75"
   },
   "files": [
     "LICENSE",
@@ -38,5 +38,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.74"
+  "version": "0.0.75"
 }
