@@ -1,30 +1,27 @@
 declare module "fast-formula-parser" {
-  export interface Position {
-    sheet: string;
-    row: number;
-    col: number;
+  class FormulaParser {
+    static MAX_ROW: number;
+    static MAX_COLUMN: number;
   }
 
-  export type CellRef =
-    | {
-        sheet?: string;
-        row: number;
-        col: number;
-      }
-    | {
-        sheet?: string;
-        from: Position;
-        to: Position;
-      };
+  namespace FormulaParser {
+    interface Position {
+      sheet: string;
+      row: number;
+      col: number;
+    }
 
-  export class DepParser {
-    constructor(options?: {
-      onVariable?: (name: string) => CellRef | null;
-    });
+    type CellRef =
+      | { sheet?: string; row: number; col: number }
+      | { sheet?: string; from: Position; to: Position };
 
-    parse(formula: string, position: Position): CellRef[];
+    class DepParser {
+      constructor(options?: {
+        onVariable?: (name: string) => CellRef | null;
+      });
+      parse(formula: string, position: Position): CellRef[];
+    }
   }
 
-  export const MAX_ROW: number;
-  export const MAX_COLUMN: number;
+  export = FormulaParser;
 }
