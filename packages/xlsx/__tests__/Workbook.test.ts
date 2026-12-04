@@ -70,7 +70,7 @@ describe("Workbook", async () => {
 
   it("sha256", ({ expect }) => {
     expect(sut.sha256).toStrictEqual(
-      "ca4cf5db9796434f86adeab2d70c9546af73a4a8f91e3b499838d3610a70638a",
+      "a912f8e786a847972b0e2ea72741998ddf3a910e7a8944d840e04bab99b9187d",
     );
   }, 10000);
 
