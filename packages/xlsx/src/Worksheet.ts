@@ -119,6 +119,14 @@ export class Worksheet {
         columnWidth: this.columnWidth(cellAddress.columnIndex),
         depParser: this.depParser,
         displayValue: Maybe.fromNullable(cellObject.w),
+        comments: cellObject.c
+          ? [...cellObject.c].map((comment) => ({
+              author: Maybe.fromNullable(comment.a),
+              hidden: !!cellObject.c!.hidden,
+              text: comment.t,
+              threaded: !!comment.T,
+            }))
+          : [],
         hidden:
           this.isColumnHidden(cellAddress.columnIndex) ||
           this.isRowHidden(cellAddress.rowIndex),

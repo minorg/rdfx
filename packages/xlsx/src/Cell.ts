@@ -25,6 +25,11 @@ export class Cell {
   readonly columnWidth: Maybe<ColumnWidth>;
 
   /**
+   * Comments asosciated with this cell.
+   */
+  readonly comments: readonly Cell.Comment[];
+
+  /**
    * Display(ed) value / formatted text.
    */
   readonly displayValue: Maybe<string>;
@@ -57,6 +62,7 @@ export class Cell {
   constructor({
     address,
     columnWidth,
+    comments,
     depParser,
     displayValue,
     formula,
@@ -68,6 +74,7 @@ export class Cell {
   }: {
     address: CellAddress;
     columnWidth: Maybe<ColumnWidth>;
+    comments: readonly Cell.Comment[];
     depParser: DepParser;
     displayValue: Maybe<string>;
     formula: Maybe<string>;
@@ -79,6 +86,7 @@ export class Cell {
   }) {
     this.address = address;
     this.columnWidth = columnWidth;
+    this.comments = comments;
     this.depParser = depParser;
     this.displayValue = displayValue;
     this.formula = formula;
@@ -259,6 +267,13 @@ export class Cell {
 }
 
 export namespace Cell {
+  export interface Comment {
+    readonly author: Maybe<string>;
+    readonly hidden: boolean;
+    readonly text: string;
+    readonly threaded: boolean;
+  }
+
   // biome-ignore lint/suspicious/noShadowRestrictedNames: Only used here
   export class Error {
     constructor(readonly value: string) {}
