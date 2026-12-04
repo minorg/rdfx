@@ -12,7 +12,8 @@
     "LICENSE",
     "README.md",
     "dist/*.d.ts",
-    "dist/*.js"
+    "dist/*.js",
+    "dist/*.js.map"
   ],
   "license": "Apache-2.0",
   "main": "./dist/index.js",

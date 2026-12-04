@@ -472,7 +472,7 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
         if (!dirent.name.endsWith(".ts") || !dirent.isFile()) {
           continue;
         }
-        for (const fileNameGlob of ["*.js", "*.d.ts"]) {
+        for (const fileNameGlob of ["*.d.ts", "*.js", "*.js.map"]) {
           files.add(
             path.join(
               "dist",
