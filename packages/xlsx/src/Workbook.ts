@@ -75,18 +75,22 @@ export class Workbook {
 
   static read(
     data: Uint8Array,
-    options?: { logger?: Logger },
+    options?: {
+      logger?: Logger;
+      parsingOptions?: Omit<xlsx.ParsingOptions, "type">;
+    },
   ): Either<Error, Workbook> {
+    const parsingOptions = options?.parsingOptions ?? {
+      cellDates: true,
+      cellFormula: true,
+      cellNF: true,
+      cellStyles: true,
+      sheetStubs: true,
+    };
+
     return Either.encase(() => {
       return new Workbook({
-        delegate: xlsx.read(data, {
-          cellDates: true,
-          cellFormula: true,
-          cellNF: true,
-          cellStyles: true,
-          sheetStubs: true,
-          WTF: true,
-        }),
+        delegate: xlsx.read(data, parsingOptions),
         logger: options?.logger ?? nopLogger,
       });
     });
