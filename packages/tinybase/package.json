@@ -1,9 +1,9 @@
 {
   "dependencies": {
-    "@rdfx/graph-store": "0.0.75",
-    "@rdfx/logger": "0.0.75",
-    "@rdfx/stream": "0.0.75",
-    "@rdfx/string": "0.0.75",
+    "@rdfx/graph-store": "0.0.76",
+    "@rdfx/logger": "0.0.76",
+    "@rdfx/stream": "0.0.76",
+    "@rdfx/string": "0.0.76",
     "@rdfjs/types": "~2.0.1",
     "@types/n3": "~1.26.0",
     "n3": "~1.26.0",
@@ -12,8 +12,8 @@
   },
   "description": "TinyBase-backed @rdfx/graph-store implementation",
   "devDependencies": {
-    "@rdfx/collection": "0.0.75",
-    "@rdfx/data-factory": "0.0.75"
+    "@rdfx/collection": "0.0.76",
+    "@rdfx/data-factory": "0.0.76"
   },
   "files": [
     "LICENSE",
@@ -39,5 +39,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.75"
+  "version": "0.0.76"
 }

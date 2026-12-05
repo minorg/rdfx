@@ -6,7 +6,7 @@
   },
   "description": "SPARQL 1.1 client",
   "devDependencies": {
-    "@rdfx/testing": "0.0.75",
+    "@rdfx/testing": "0.0.76",
     "oxigraph": "0.5.8"
   },
   "files": [
@@ -33,5 +33,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.75"
+  "version": "0.0.76"
 }

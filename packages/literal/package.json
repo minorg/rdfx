@@ -6,8 +6,8 @@
   },
   "description": "Decoder and factory between RDF/JS Literals and TypeScript types",
   "devDependencies": {
-    "@rdfx/data-factory": "0.0.75",
-    "@rdfx/testing": "0.0.75",
+    "@rdfx/data-factory": "0.0.76",
+    "@rdfx/testing": "0.0.76",
     "@tpluscode/rdf-ns-builders": "~4.3.0"
   },
   "files": [
@@ -34,5 +34,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.75"
+  "version": "0.0.76"
 }

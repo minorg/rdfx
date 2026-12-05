@@ -5,7 +5,7 @@
   },
   "description": "Metadata about RDF formats such as Turtle and utilities for inferring formats from file names",
   "devDependencies": {
-    "@rdfx/testing": "0.0.75"
+    "@rdfx/testing": "0.0.76"
   },
   "files": [
     "LICENSE",
@@ -31,5 +31,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.75"
+  "version": "0.0.76"
 }
