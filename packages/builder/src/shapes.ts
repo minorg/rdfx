@@ -30,10 +30,20 @@ export type $_ToRdfResourceFunction<
 }) => void;
 
 namespace $Array {
+  export function is<ItemT>(
+    itemTypeGuard: $TypeGuardFunction<ItemT>,
+  ): $TypeGuardFunction<readonly ItemT[]> {
+    return (value): value is readonly ItemT[] =>
+      Array.isArray(value) &&
+      (value as readonly unknown[]).every(itemTypeGuard);
+  }
+}
+
+namespace $Array {
   export function validate<ItemSchemaT, ItemValueT>(
     validateItem: $ValidationFunction<ItemSchemaT, ItemValueT>,
   ): $ValidationFunction<
-    $CollectionSchema<ItemSchemaT>,
+    $Collection.Schema<ItemSchemaT>,
     readonly ItemValueT[]
   > {
     return (schema, valueArray) => {
@@ -56,10 +66,28 @@ namespace $Array {
 }
 
 namespace $BigInt {
-  export const convert: $ConversionFunction<
-    bigint | number | string,
-    bigint
-  > = (value) => Either.encase(() => BigInt(value));
+  export const fromJs: $FromJsFunction<bigint | number | string, bigint> = (
+    value,
+  ) => Either.encase(() => BigInt(value));
+}
+
+namespace $BigInt {
+  export const is: $TypeGuardFunction<bigint> = (value) =>
+    typeof value === "bigint";
+}
+
+namespace $BlankNode {
+  export const is: $TypeGuardFunction<BlankNode> = (
+    value,
+  ): value is BlankNode =>
+    typeof value === "object" &&
+    value !== null &&
+    "termType" in value &&
+    value["termType"] === "BlankNode" &&
+    "equals" in value &&
+    typeof value["equals"] === "function" &&
+    "value" in value &&
+    typeof value["value"] === "string";
 }
 
 namespace $BlankNode {
@@ -74,10 +102,17 @@ namespace $BlankNode {
   }
 }
 
-interface $CollectionSchema<ItemSchemaT> {
-  readonly itemType: ItemSchemaT;
-  readonly kind: "List" | "Set";
-  readonly minCount?: number;
+namespace $Boolean {
+  export const is: $TypeGuardFunction<boolean> = (value) =>
+    typeof value === "boolean";
+}
+
+namespace $Collection {
+  export interface Schema<ItemSchemaT> {
+    readonly itemType: ItemSchemaT;
+    readonly kind: "List" | "Set";
+    readonly minCount?: number;
+  }
 }
 
 /**
@@ -97,203 +132,41 @@ function $compactRecord<KeyT extends string, ValueT extends {}>(
   );
 }
 
-type $ConversionFunction<
-  SourceT,
-  TargetT,
-  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
-> = (
-  source: SourceT,
-  options: { defaultNamespace: DefaultNamespaceT | undefined },
-) => Either<Error, TargetT>;
+/**
+ * A NamedNode<IriT extends string> where IriT must be a string literal or union of string literals, not a string.
+ */
+type $ConstNamedNode<IriT extends string> = NamedNode<$PrimitiveLiteral<IriT>>;
 
-function $convertToIdentifierProperty<
-  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
->(
-  identifier:
-    | (() => $Identifier)
-    | $Identifier
-    | (keyof DefaultNamespaceT & string)
-    | undefined,
-  { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
-): Either<Error, () => $Identifier> {
-  switch (typeof identifier) {
-    case "function":
-      return Either.of(identifier);
-    case "object": {
-      const captureIdentifier = identifier;
-      return Either.of(() => captureIdentifier);
-    }
-    case "string":
-      return expandIri(identifier, {
-        dataFactory: dataFactory,
-        defaultNamespace,
-      }).map((iri) => () => iri);
-    case "undefined": {
-      const captureIdentifier = dataFactory.blankNode();
-      return Either.of(() => captureIdentifier);
-    }
-  }
-}
-
-function $convertToIri<
-  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
->(
-  value: NamedNode | (keyof DefaultNamespaceT & string),
-  { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
-): Either<Error, NamedNode> {
-  switch (typeof value) {
-    case "object":
-      return Either.of(value);
-    case "string":
-      return expandIri(value, { dataFactory: dataFactory, defaultNamespace });
-  }
-}
-
-function $convertToIriIdentifierProperty<
-  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
->(
-  identifier:
-    | (() => NamedNode)
-    | NamedNode
-    | (keyof DefaultNamespaceT & string),
-  { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
-): Either<Error, () => NamedNode> {
-  switch (typeof identifier) {
-    case "function":
-      return Either.of(identifier);
-    case "object": {
-      const captureIdentifier = identifier;
-      return Either.of(() => captureIdentifier);
-    }
-    case "string": {
-      return expandIri(identifier, {
-        dataFactory: dataFactory,
-        defaultNamespace,
-      }).map((iri) => () => iri);
-    }
-  }
-}
-
-function $convertToIriLiteral<IriT extends string>(
-  value: IriT | NamedNode<IriT>,
-  _options: { defaultNamespace: NamespaceBuilder | undefined },
-): Either<Error, NamedNode<IriT>> {
-  switch (typeof value) {
-    case "object":
-      return Either.of(value);
-    case "string":
-      return Either.of(dataFactory.namedNode<IriT>(value));
-  }
-}
-
-function $convertToList<
-  DefaultNamespaceT extends NamespaceBuilder,
-  ItemSourceT,
-  ItemTargetT,
->(
-  convertToItem: $ConversionFunction<
-    ItemSourceT,
-    ItemTargetT,
-    DefaultNamespaceT
-  >,
-): $ConversionFunction<
-  readonly ItemSourceT[],
-  readonly ItemTargetT[],
-  DefaultNamespaceT
-> {
-  return (value, options) =>
-    Either.sequence(
-      value.map((value) => convertToItem(value, options)),
-    ) as Either<Error, readonly ItemTargetT[]>;
-}
-
-const $convertToLiteral: $ConversionFunction<
-  bigint | boolean | Date | number | string | Literal,
-  Literal
-> = (value) => {
-  if (typeof value === "object") {
-    if (value instanceof Date) {
-      return Either.of($literalFactory.date(value));
-    }
-    return Either.of(value);
-  }
-
-  return Either.of($literalFactory.primitive(value));
-};
-
-function $convertToMaybe<
-  DefaultNamespaceT extends NamespaceBuilder,
-  ItemSourceT,
-  ItemTargetT,
->(
-  convertToItem: $ConversionFunction<
-    ItemSourceT,
-    ItemTargetT,
-    DefaultNamespaceT
-  >,
-): $ConversionFunction<
-  ItemSourceT | Maybe<ItemTargetT> | undefined,
-  Maybe<ItemTargetT>,
-  DefaultNamespaceT
-> {
-  return (value, options) => {
+namespace $ConstNamedNode {
+  export function fromJs<IriT extends string>(
+    value: IriT | $ConstNamedNode<IriT>,
+    _options: { defaultNamespace: NamespaceBuilder | undefined },
+  ): Either<Error, $ConstNamedNode<IriT>> {
     switch (typeof value) {
-      case "object": {
-        if (Maybe.isMaybe(value)) {
-          return Either.of(value as Maybe<ItemTargetT>);
-        }
-        break;
+      case "object":
+        return Either.of(value);
+      case "string":
+        return Either.of(
+          dataFactory.namedNode<IriT>(
+            value,
+          ) as unknown as $ConstNamedNode<IriT>,
+        );
+    }
+  }
+}
+
+namespace $DefaultValue {
+  export function fromJs<ItemSourceT, ItemTargetT>(
+    itemFromJs: $FromJsFunction<ItemSourceT, ItemTargetT>,
+    defaultValue: ItemSourceT,
+  ): $FromJsFunction<ItemSourceT | undefined, ItemTargetT> {
+    return (value, options) => {
+      if (typeof value === "undefined") {
+        return itemFromJs(defaultValue, options);
       }
-      case "undefined":
-        return Either.of(Maybe.empty());
-    }
-
-    return convertToItem(value, options).map(Maybe.of);
-  };
-}
-
-function $convertToScalarSet<
-  DefaultNamespaceT extends NamespaceBuilder,
-  ItemSourceT,
-  ItemTargetT,
->(
-  convertToItem: $ConversionFunction<
-    ItemSourceT,
-    ItemTargetT,
-    DefaultNamespaceT
-  >,
-): $ConversionFunction<
-  ItemSourceT | readonly ItemSourceT[] | undefined,
-  readonly ItemTargetT[],
-  DefaultNamespaceT
-> {
-  return (value, options) => {
-    if (typeof value === "undefined") {
-      return Either.of<Error, readonly ItemTargetT[]>(
-        [] as unknown as readonly ItemTargetT[],
-      );
-    }
-    if (Array.isArray(value)) {
-      return Either.sequence(
-        value.map((value) => convertToItem(value, options)),
-      ) as Either<Error, readonly ItemTargetT[]>;
-    }
-    return convertToItem(value as ItemSourceT, options).map((value) => [
-      value,
-    ]) as Either<Error, readonly ItemTargetT[]>;
-  };
-}
-
-function $convertWithDefaultValue<ItemSourceT, ItemTargetT>(
-  convertToItem: $ConversionFunction<ItemSourceT, ItemTargetT>,
-  defaultValue: ItemSourceT,
-): $ConversionFunction<ItemSourceT | undefined, ItemTargetT> {
-  return (value, options) => {
-    if (typeof value === "undefined") {
-      return convertToItem(defaultValue, options);
-    }
-    return convertToItem(value, options);
-  };
+      return itemFromJs(value, options);
+    };
+  }
 }
 
 export type $EqualsResult = Either<$EqualsResult.Unequal, true>;
@@ -347,10 +220,24 @@ export namespace $EqualsResult {
     | { readonly left: any; readonly type: "right-null" };
 }
 
+namespace $Float {
+  export const is: $TypeGuardFunction<number> = (value) =>
+    typeof value === "number";
+}
+
+type $FromJsFunction<
+  SourceT,
+  TargetT,
+  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+> = (
+  source: SourceT,
+  options: { defaultNamespace: DefaultNamespaceT | undefined },
+) => Either<Error, TargetT>;
+
 type $Identifier = BlankNode | NamedNode;
 
 namespace $Identifier {
-  export function convert<
+  export function fromJs<
     DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
     value: $Identifier | (keyof DefaultNamespaceT & string) | undefined,
@@ -368,10 +255,50 @@ namespace $Identifier {
 }
 
 namespace $Identifier {
+  export const is: $TypeGuardFunction<$Identifier> = (value) =>
+    $BlankNode.is(value) || $NamedNode.is(value);
+}
+
+namespace $Identifier {
   export const parse = NTriplesIdentifier.parser(dataFactory);
 }
 
-function $identityConversionFunction<T>(
+namespace $Identifier {
+  export type Thunk = () => $Identifier;
+
+  export namespace Thunk {
+    export function fromJs<
+      DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+    >(
+      identifier:
+        | Thunk
+        | $Identifier
+        | (keyof DefaultNamespaceT & string)
+        | undefined,
+      { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
+    ): Either<Error, Thunk> {
+      switch (typeof identifier) {
+        case "function":
+          return Either.of(identifier);
+        case "object": {
+          const captureIdentifier = identifier;
+          return Either.of(() => captureIdentifier);
+        }
+        case "string":
+          return expandIri(identifier, {
+            dataFactory: dataFactory,
+            defaultNamespace,
+          }).map((iri) => () => iri);
+        case "undefined": {
+          const captureIdentifier = dataFactory.blankNode();
+          return Either.of(() => captureIdentifier);
+        }
+      }
+    }
+  }
+}
+
+function $identityFromJsFunction<T>(
   value: T,
   _options: { defaultNamespace: NamespaceBuilder | undefined },
 ): Either<Error, T> {
@@ -385,11 +312,125 @@ function $identityValidationFunction<T>(
   return Either.of(value);
 }
 
+namespace $LangString {
+  export const is: $TypeGuardFunction<Literal> = (value): value is Literal =>
+    $Literal.is(value) &&
+    value.datatype.equals($rdf_langString) &&
+    value.language.length > 0;
+}
+
+namespace $List {
+  export function fromJs<
+    DefaultNamespaceT extends NamespaceBuilder,
+    ItemSourceT,
+    ItemTargetT,
+  >(
+    itemFromJs: $FromJsFunction<ItemSourceT, ItemTargetT, DefaultNamespaceT>,
+  ): $FromJsFunction<
+    readonly ItemSourceT[],
+    readonly ItemTargetT[],
+    DefaultNamespaceT
+  > {
+    return (value, options) =>
+      Either.sequence(
+        value.map((value) => itemFromJs(value, options)),
+      ) as Either<Error, readonly ItemTargetT[]>;
+  }
+}
+
+namespace $Literal {
+  export const fromJs: $FromJsFunction<
+    bigint | boolean | Date | number | string | Literal,
+    Literal
+  > = (value) => {
+    if (typeof value === "object") {
+      if (value instanceof Date) {
+        return Either.of($literalFactory.date(value));
+      }
+      return Either.of(value);
+    }
+
+    return Either.of($literalFactory.primitive(value));
+  };
+}
+
+namespace $Literal {
+  export const is: $TypeGuardFunction<Literal> = (value): value is Literal =>
+    typeof value === "object" &&
+    value !== null &&
+    "termType" in value &&
+    value["termType"] === "Literal" &&
+    "datatype" in value &&
+    $NamedNode.is(value["datatype"]) &&
+    "equals" in value &&
+    typeof value["equals"] === "function" &&
+    "language" in value &&
+    typeof value["language"] === "string" &&
+    "value" in value &&
+    typeof value["value"] === "string";
+}
+
 const $literalFactory = new LiteralFactory({ dataFactory: dataFactory });
 
-interface $MaybeSchema<ItemSchemaT> {
-  readonly itemType: ItemSchemaT;
-  readonly kind: "Option";
+namespace $Maybe {
+  export function fromJs<
+    DefaultNamespaceT extends NamespaceBuilder,
+    ItemSourceT,
+    ItemTargetT,
+  >(
+    itemFromJs: $FromJsFunction<ItemSourceT, ItemTargetT, DefaultNamespaceT>,
+  ): $FromJsFunction<
+    ItemSourceT | Maybe<ItemTargetT> | undefined,
+    Maybe<ItemTargetT>,
+    DefaultNamespaceT
+  > {
+    return (value, options) => {
+      switch (typeof value) {
+        case "object": {
+          if (Maybe.isMaybe(value)) {
+            return Either.of(value as Maybe<ItemTargetT>);
+          }
+          break;
+        }
+        case "undefined":
+          return Either.of(Maybe.empty());
+      }
+
+      return itemFromJs(value, options).map(Maybe.of);
+    };
+  }
+}
+
+namespace $Maybe {
+  export function is<ItemT>(
+    itemTypeGuard: $TypeGuardFunction<ItemT>,
+  ): $TypeGuardFunction<Maybe<ItemT>> {
+    return (value): value is Maybe<ItemT> =>
+      Maybe.isMaybe(value) && value.map(itemTypeGuard).orDefault(true);
+  }
+}
+
+namespace $Maybe {
+  export interface Schema<ItemSchemaT> {
+    readonly itemType: ItemSchemaT;
+    readonly kind: "Option";
+  }
+}
+
+namespace $Maybe {
+  export function validate<ItemSchemaT, ItemValueT>(
+    validateItem: $ValidationFunction<ItemSchemaT, ItemValueT>,
+  ) {
+    return (
+      schema: $Maybe.Schema<ItemSchemaT>,
+      valueMaybe: Maybe<ItemValueT>,
+    ): Either<Error, Maybe<ItemValueT>> =>
+      valueMaybe
+        .map((value) =>
+          validateItem(schema.itemType, value).map(() => valueMaybe),
+        )
+        .orDefault(Either.of(valueMaybe));
+  }
 }
 
 function $monkeyPatchObject<T extends object>(
@@ -421,19 +462,88 @@ function $monkeyPatchObject<T extends object>(
   return obj;
 }
 
-export type $ObjectTypeGuardFunction<ObjectT extends $Object> = (
-  object: $Object,
-) => object is ObjectT;
-
-export function $parseIri(identifier: string): Either<Error, NamedNode> {
-  return $Identifier
-    .parse(identifier)
-    .chain((identifier) =>
-      identifier.termType === "NamedNode"
-        ? Right(identifier)
-        : Left(new Error("expected identifier to be NamedNode")),
-    ) as Either<Error, NamedNode>;
+namespace $NamedNode {
+  export function fromJs<
+    DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    value: NamedNode | (keyof DefaultNamespaceT & string),
+    { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
+  ): Either<Error, NamedNode> {
+    switch (typeof value) {
+      case "object":
+        return Either.of(value);
+      case "string":
+        return expandIri(value, { dataFactory: dataFactory, defaultNamespace });
+    }
+  }
 }
+
+namespace $NamedNode {
+  export const is: $TypeGuardFunction<NamedNode> = (
+    value,
+  ): value is NamedNode =>
+    typeof value === "object" &&
+    value !== null &&
+    "termType" in value &&
+    value["termType"] === "NamedNode" &&
+    "equals" in value &&
+    typeof value["equals"] === "function" &&
+    "value" in value &&
+    typeof value["value"] === "string";
+}
+
+namespace $NamedNode {
+  export function parse(identifier: string): Either<Error, NamedNode> {
+    return $Identifier
+      .parse(identifier)
+      .chain((identifier) =>
+        identifier.termType === "NamedNode"
+          ? Right(identifier)
+          : Left(new Error("expected identifier to be NamedNode")),
+      ) as Either<Error, NamedNode>;
+  }
+}
+
+namespace $NamedNode {
+  export type Thunk = () => NamedNode;
+
+  export namespace Thunk {
+    export function fromJs<
+      DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+    >(
+      identifier: Thunk | NamedNode | (keyof DefaultNamespaceT & string),
+      { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
+    ): Either<Error, Thunk> {
+      switch (typeof identifier) {
+        case "function":
+          return Either.of(identifier);
+        case "object": {
+          const captureIdentifier = identifier;
+          return Either.of(() => captureIdentifier);
+        }
+        case "string": {
+          return expandIri(identifier, {
+            dataFactory: dataFactory,
+            defaultNamespace,
+          }).map((iri) => () => iri);
+        }
+      }
+    }
+  }
+}
+
+type $Primitive = bigint | boolean | number | string;
+
+export type $PrimitiveLiteral<
+  T extends W,
+  W extends $Primitive = $Primitive,
+> = true extends
+  | (bigint extends W ? ([bigint] extends [T] ? true : false) : false)
+  | (boolean extends W ? ([boolean] extends [T] ? true : false) : false)
+  | (number extends W ? ([number] extends [T] ? true : false) : false)
+  | (string extends W ? ([string] extends [T] ? true : false) : false)
+  ? never
+  : T;
 
 export type $PropertyPath = RdfxResourcePropertyPath;
 
@@ -458,10 +568,46 @@ export namespace $PropertyPath {
   ];
 
   export const $toString = RdfxResourcePropertyPath.toString;
+
+  export const is: $TypeGuardFunction<$PropertyPath> = (
+    value,
+  ): value is $PropertyPath => {
+    if (
+      typeof value !== "object" ||
+      value === null ||
+      !("termType" in value) ||
+      typeof value["termType"] !== "string"
+    ) {
+      return false;
+    }
+
+    switch (value["termType"]) {
+      case "AlternativePath":
+      case "SequencePath":
+        return (
+          "members" in value &&
+          Array.isArray(value["members"]) &&
+          (value["members"] as readonly unknown[]).every(is)
+        );
+      case "InversePath":
+      case "OneOrMorePath":
+      case "ZeroOrMorePath":
+      case "ZeroOrOnePath":
+        return "path" in value && is(value["path"]);
+      case "NamedNode":
+        return "value" in value && typeof value["value"] === "string";
+      default:
+        return false;
+    }
+  };
 }
 
 const $rdf_first = dataFactory.namedNode(
   "http://www.w3.org/1999/02/22-rdf-syntax-ns#first",
+);
+
+const $rdf_langString = dataFactory.namedNode(
+  "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString",
 );
 
 const $rdf_nil = dataFactory.namedNode(
@@ -548,6 +694,36 @@ function $sequenceRecord<T extends Record<string, unknown>>(
   return Right(result as T);
 }
 
+namespace $Set {
+  export function fromJsScalar<
+    DefaultNamespaceT extends NamespaceBuilder,
+    ItemSourceT,
+    ItemTargetT,
+  >(
+    itemFromJs: $FromJsFunction<ItemSourceT, ItemTargetT, DefaultNamespaceT>,
+  ): $FromJsFunction<
+    ItemSourceT | readonly ItemSourceT[] | undefined,
+    readonly ItemTargetT[],
+    DefaultNamespaceT
+  > {
+    return (value, options) => {
+      if (typeof value === "undefined") {
+        return Either.of<Error, readonly ItemTargetT[]>(
+          [] as unknown as readonly ItemTargetT[],
+        );
+      }
+      if (Array.isArray(value)) {
+        return Either.sequence(
+          value.map((value) => itemFromJs(value, options)),
+        ) as Either<Error, readonly ItemTargetT[]>;
+      }
+      return itemFromJs(value as ItemSourceT, options).map((value) => [
+        value,
+      ]) as Either<Error, readonly ItemTargetT[]>;
+    };
+  }
+}
+
 /**
  * Compare two values for strict equality (===), returning an $EqualsResult rather than a boolean.
  */
@@ -556,6 +732,18 @@ function $strictEquals<T extends bigint | boolean | number | string>(
   right: T,
 ): $EqualsResult {
   return $EqualsResult.fromBooleanEqualsResult(left, right, left === right);
+}
+
+namespace $String {
+  export const is: $TypeGuardFunction<string> = (value) =>
+    typeof value === "string";
+}
+
+type $Term = BlankNode | Literal | NamedNode;
+
+namespace $Term {
+  export const is: $TypeGuardFunction<$Term> = (value) =>
+    $BlankNode.is(value) || $Literal.is(value) || $NamedNode.is(value);
 }
 
 export type $ToRdfResourceFunction<
@@ -572,10 +760,7 @@ export type $ToRdfResourceFunction<
 
 export type $ToRdfResourceValuesFunction<
   ValueT,
-  ReturnT extends BlankNode | Literal | NamedNode =
-    | BlankNode
-    | Literal
-    | NamedNode,
+  ReturnT extends $Term = $Term,
 > = (
   value: ValueT,
   options: {
@@ -591,19 +776,7 @@ export type $ToStringFunction<T> = (value: T) => string;
 
 export type $ToStringRecordFunction<T> = (value: T) => Record<string, string>;
 
-function $validateMaybe<ItemSchemaT, ItemValueT>(
-  validateItem: $ValidationFunction<ItemSchemaT, ItemValueT>,
-) {
-  return (
-    schema: $MaybeSchema<ItemSchemaT>,
-    valueMaybe: Maybe<ItemValueT>,
-  ): Either<Error, Maybe<ItemValueT>> =>
-    valueMaybe
-      .map((value) =>
-        validateItem(schema.itemType, value).map(() => valueMaybe),
-      )
-      .orDefault(Either.of(valueMaybe));
-}
+type $TypeGuardFunction<T> = (value: unknown) => value is T;
 
 type $ValidationFunction<SchemaT, ValueT> = (
   schema: SchemaT,
@@ -868,122 +1041,126 @@ export namespace skos_ConceptScheme {
     parameters: skos_ConceptScheme.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, skos_ConceptScheme.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("skos_ConceptScheme" as const),
-      altLabel: $convertToScalarSet($identityConversionFunction)(
-        parameters.altLabel,
-        {
+      altLabel: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.altLabel, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.altLabel.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.altLabel.type,
+            value,
+          ),
         ),
-      ),
-      concepts: $convertToScalarSet(
-        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-          value:
-            | NamedNode
-            | skos_Concept.Discriminated
-            | (keyof $DefaultNamespaceT & string),
-          options: { defaultNamespace: $DefaultNamespaceT | undefined },
-        ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
-          switch (typeof value) {
-            case "object":
-              return Either.of(value);
-            case "string":
-              return $convertToIri(value, options);
-            default:
-              value satisfies never;
-              throw new Error("should never reach this point");
-          }
-        },
-      )(parameters.concepts, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.concepts.type,
-          value,
-        ),
-      ),
-      definition: $convertToScalarSet($identityConversionFunction)(
-        parameters.definition,
-        {
+      concepts: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | skos_Concept.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.concepts, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.definition.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.concepts.type,
+            value,
+          ),
         ),
-      ),
-      hiddenLabel: $convertToScalarSet($identityConversionFunction)(
-        parameters.hiddenLabel,
-        {
+      definition: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.definition, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.hiddenLabel.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.definition.type,
+            value,
+          ),
         ),
-      ),
-      notation: $convertToScalarSet($convertToLiteral)(parameters.notation, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.notation.type,
-          value,
-        ),
-      ),
-      prefLabel: $convertToScalarSet($identityConversionFunction)(
-        parameters.prefLabel,
-        {
+      hiddenLabel: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.hiddenLabel, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.prefLabel.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.hiddenLabel.type,
+            value,
+          ),
         ),
-      ),
-      topConcepts: $convertToScalarSet(
-        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-          value:
-            | NamedNode
-            | skos_Concept.Discriminated
-            | (keyof $DefaultNamespaceT & string),
-          options: { defaultNamespace: $DefaultNamespaceT | undefined },
-        ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
-          switch (typeof value) {
-            case "object":
-              return Either.of(value);
-            case "string":
-              return $convertToIri(value, options);
-            default:
-              value satisfies never;
-              throw new Error("should never reach this point");
-          }
-        },
-      )(parameters.topConcepts, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.topConcepts.type,
-          value,
+      notation: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.notation, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.notation.type,
+            value,
+          ),
         ),
-      ),
-      type: $convertToScalarSet($convertToIri)(parameters.type, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.type.type,
-          value,
+      prefLabel: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.prefLabel, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.prefLabel.type,
+            value,
+          ),
         ),
-      ),
+      topConcepts: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | skos_Concept.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.topConcepts, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.topConcepts.type,
+            value,
+          ),
+        ),
+      type: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.type, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.type.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: skos_ConceptScheme.$toString }),
     );
@@ -1043,15 +1220,72 @@ export namespace skos_ConceptScheme {
     readonly termType: "skos_ConceptScheme";
   };
 
-  export type Identifier = NamedNode;
-  export namespace Identifier {
-    export const parse = $parseIri;
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_ConceptScheme.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_ConceptScheme";
   }
 
-  export const isskos_ConceptScheme: $ObjectTypeGuardFunction<
-    skos_ConceptScheme.Discriminated
-  > = (object): object is skos_ConceptScheme.Discriminated =>
-    object.termType === "skos_ConceptScheme";
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_ConceptScheme> = (
+    value: unknown,
+  ): value is skos_ConceptScheme =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "altLabel" in value &&
+    $Array.is(
+      ((value: unknown): value is string | Literal =>
+        $String.is(value) ||
+        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
+    )(value["altLabel"]) &&
+    "concepts" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
+        $NamedNode.is(value) ||
+        skos_Concept.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | skos_Concept.Discriminated
+      >,
+    )(value["concepts"]) &&
+    "definition" in value &&
+    $Array.is(
+      ((value: unknown): value is string | Literal =>
+        $String.is(value) ||
+        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
+    )(value["definition"]) &&
+    "hiddenLabel" in value &&
+    $Array.is(
+      ((value: unknown): value is string | Literal =>
+        $String.is(value) ||
+        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
+    )(value["hiddenLabel"]) &&
+    "notation" in value &&
+    $Array.is($Literal.is)(value["notation"]) &&
+    "prefLabel" in value &&
+    $Array.is(
+      ((value: unknown): value is string | Literal =>
+        $String.is(value) ||
+        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
+    )(value["prefLabel"]) &&
+    "topConcepts" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
+        $NamedNode.is(value) ||
+        skos_Concept.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | skos_Concept.Discriminated
+      >,
+    )(value["topConcepts"]) &&
+    "type" in value &&
+    $Array.is($NamedNode.is)(value["type"]);
 
   export const schema = {
     kind: "Object",
@@ -1429,96 +1663,98 @@ export namespace skos_Concept {
     parameters: skos_Concept.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, skos_Concept.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("skos_Concept" as const),
-      altLabel: $convertToScalarSet($identityConversionFunction)(
-        parameters.altLabel,
-        {
+      altLabel: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.altLabel, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.altLabel.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.altLabel.type,
+            value,
+          ),
         ),
-      ),
-      broader: $convertToScalarSet(
-        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-          value:
-            | NamedNode
-            | skos_Concept.Discriminated
-            | (keyof $DefaultNamespaceT & string),
-          options: { defaultNamespace: $DefaultNamespaceT | undefined },
-        ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
-          switch (typeof value) {
-            case "object":
-              return Either.of(value);
-            case "string":
-              return $convertToIri(value, options);
-            default:
-              value satisfies never;
-              throw new Error("should never reach this point");
-          }
-        },
-      )(parameters.broader, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_Concept.schema.properties.broader.type,
-          value,
-        ),
-      ),
-      definition: $convertToScalarSet($identityConversionFunction)(
-        parameters.definition,
-        {
+      broader: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | skos_Concept.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.broader, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.definition.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_Concept.schema.properties.broader.type,
+            value,
+          ),
         ),
-      ),
-      hiddenLabel: $convertToScalarSet($identityConversionFunction)(
-        parameters.hiddenLabel,
-        {
+      definition: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.definition, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.hiddenLabel.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.definition.type,
+            value,
+          ),
         ),
-      ),
-      notation: $convertToScalarSet($convertToLiteral)(parameters.notation, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.notation.type,
-          value,
-        ),
-      ),
-      prefLabel: $convertToScalarSet($identityConversionFunction)(
-        parameters.prefLabel,
-        {
+      hiddenLabel: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.hiddenLabel, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.prefLabel.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.hiddenLabel.type,
+            value,
+          ),
         ),
-      ),
-      type: $convertToScalarSet($convertToIri)(parameters.type, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.type.type,
-          value,
+      notation: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.notation, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.notation.type,
+            value,
+          ),
         ),
-      ),
+      prefLabel: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.prefLabel, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.prefLabel.type,
+            value,
+          ),
+        ),
+      type: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.type, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.type.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: skos_Concept.$toString }),
     );
@@ -1569,15 +1805,64 @@ export namespace skos_Concept {
     readonly termType: "skos_Concept";
   };
 
-  export type Identifier = NamedNode;
-  export namespace Identifier {
-    export const parse = $parseIri;
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_Concept.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_Concept";
   }
 
-  export const isskos_Concept: $ObjectTypeGuardFunction<
-    skos_Concept.Discriminated
-  > = (object): object is skos_Concept.Discriminated =>
-    object.termType === "skos_Concept";
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_Concept> = (
+    value: unknown,
+  ): value is skos_Concept =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "altLabel" in value &&
+    $Array.is(
+      ((value: unknown): value is string | Literal =>
+        $String.is(value) ||
+        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
+    )(value["altLabel"]) &&
+    "broader" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
+        $NamedNode.is(value) ||
+        skos_Concept.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | skos_Concept.Discriminated
+      >,
+    )(value["broader"]) &&
+    "definition" in value &&
+    $Array.is(
+      ((value: unknown): value is string | Literal =>
+        $String.is(value) ||
+        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
+    )(value["definition"]) &&
+    "hiddenLabel" in value &&
+    $Array.is(
+      ((value: unknown): value is string | Literal =>
+        $String.is(value) ||
+        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
+    )(value["hiddenLabel"]) &&
+    "notation" in value &&
+    $Array.is($Literal.is)(value["notation"]) &&
+    "prefLabel" in value &&
+    $Array.is(
+      ((value: unknown): value is string | Literal =>
+        $String.is(value) ||
+        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
+    )(value["prefLabel"]) &&
+    "type" in value &&
+    $Array.is($NamedNode.is)(value["type"]);
 
   export const schema = {
     kind: "Object",
@@ -1824,38 +2109,41 @@ export namespace shaclmate_Service {
     parameters: shaclmate_Service.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, shaclmate_Service.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("shaclmate_Service" as const),
-      comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.comment.type,
-          value,
-        ),
-      ),
-      label: $convertToScalarSet($convertToLiteral)(parameters.label, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.label.type,
-          value,
-        ),
-      ),
-      name: Either.of(parameters.name),
-      operations: $convertToScalarSet($identityConversionFunction)(
-        parameters.operations,
-        {
+      comment: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.comment, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.operations.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.comment.type,
+            value,
+          ),
         ),
-      ),
+      label: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.label, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.label.type,
+            value,
+          ),
+        ),
+      name: Either.of(parameters.name),
+      operations: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.operations, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.operations.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: shaclmate_Service.$toString }),
     );
@@ -1899,15 +2187,36 @@ export namespace shaclmate_Service {
     readonly termType: "shaclmate_Service";
   };
 
-  export type Identifier = NamedNode;
-  export namespace Identifier {
-    export const parse = $parseIri;
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_Service.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_Service";
   }
 
-  export const isshaclmate_Service: $ObjectTypeGuardFunction<
-    shaclmate_Service.Discriminated
-  > = (object): object is shaclmate_Service.Discriminated =>
-    object.termType === "shaclmate_Service";
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<shaclmate_Service> = (
+    value: unknown,
+  ): value is shaclmate_Service =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "comment" in value &&
+    $Array.is($Literal.is)(value["comment"]) &&
+    "label" in value &&
+    $Array.is($Literal.is)(value["label"]) &&
+    "name" in value &&
+    $String.is(value["name"]) &&
+    "operations" in value &&
+    $Array.is(shaclmate_Operation.is)(value["operations"]);
 
   export const schema = {
     kind: "Object",
@@ -2048,18 +2357,17 @@ export namespace shaclmate_OperationOutputHttpBinding {
   ) =>
     $sequenceRecord({
       termType: Right("shaclmate_OperationOutputHttpBinding" as const),
-      contentType: $convertToMaybe($identityConversionFunction)(
-        parameters.contentType,
-        {
+      contentType: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.contentType, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_OperationOutputHttpBinding.schema.properties.contentType
-            .type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            shaclmate_OperationOutputHttpBinding.schema.properties.contentType
+              .type,
+            value,
+          ),
         ),
-      ),
     }).map((object) =>
       $monkeyPatchObject(object, {
         $toString: shaclmate_OperationOutputHttpBinding.$toString,
@@ -2086,15 +2394,37 @@ export namespace shaclmate_OperationOutputHttpBinding {
     readonly termType: "shaclmate_OperationOutputHttpBinding";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_OperationOutputHttpBinding.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_OperationOutputHttpBinding";
+  }
+
   export type Identifier = BlankNode;
   export namespace Identifier {
     export const parse = $BlankNode.parse;
   }
 
-  export const isshaclmate_OperationOutputHttpBinding: $ObjectTypeGuardFunction<
-    shaclmate_OperationOutputHttpBinding.Discriminated
-  > = (object): object is shaclmate_OperationOutputHttpBinding.Discriminated =>
-    object.termType === "shaclmate_OperationOutputHttpBinding";
+  export const is: $TypeGuardFunction<shaclmate_OperationOutputHttpBinding> = (
+    value: unknown,
+  ): value is shaclmate_OperationOutputHttpBinding =>
+    typeof value === "object" &&
+    value !== null &&
+    "contentType" in value &&
+    $Maybe.is(
+      ((value): value is shaclmate_OperationOutputHttpBindingContentType =>
+        typeof value === "string" &&
+        (
+          shaclmate_OperationOutputHttpBindingContentType.schema[
+            "in"
+          ] as readonly string[]
+        ).includes(
+          value,
+        )) satisfies $TypeGuardFunction<shaclmate_OperationOutputHttpBindingContentType>,
+    )(value["contentType"]);
 
   export const schema = {
     kind: "Object",
@@ -2188,22 +2518,21 @@ export namespace ShaclmateOperationOutputSpecificProperties {
   ) => Either<Error, ShaclmateOperationOutputSpecificProperties.Discriminated> =
     (parameters = {}) =>
       $sequenceRecord({
-        $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+        $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
           defaultNamespace: parameters.$defaultNamespace,
         }),
         termType: Right("ShaclmateOperationOutputSpecificProperties" as const),
-        httpBinding: $convertToMaybe($identityConversionFunction)(
-          parameters.httpBinding,
-          {
+        httpBinding: $Maybe
+          .fromJs($identityFromJsFunction)(parameters.httpBinding, {
             defaultNamespace: parameters.$defaultNamespace,
-          },
-        ).chain((value) =>
-          $validateMaybe($identityValidationFunction)(
-            ShaclmateOperationOutputSpecificProperties.schema.properties
-              .httpBinding.type,
-            value,
+          })
+          .chain((value) =>
+            $Maybe.validate($identityValidationFunction)(
+              ShaclmateOperationOutputSpecificProperties.schema.properties
+                .httpBinding.type,
+              value,
+            ),
           ),
-        ),
       }).map((object) =>
         $monkeyPatchObject(object, {
           $toString: ShaclmateOperationOutputSpecificProperties.$toString,
@@ -2236,17 +2565,30 @@ export namespace ShaclmateOperationOutputSpecificProperties {
     readonly termType: "ShaclmateOperationOutputSpecificProperties";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      ShaclmateOperationOutputSpecificProperties.is(value) &&
+      "termType" in value &&
+      value["termType"] === "ShaclmateOperationOutputSpecificProperties";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const isShaclmateOperationOutputSpecificProperties: $ObjectTypeGuardFunction<
-    ShaclmateOperationOutputSpecificProperties.Discriminated
-  > = (
-    object,
-  ): object is ShaclmateOperationOutputSpecificProperties.Discriminated =>
-    object.termType === "ShaclmateOperationOutputSpecificProperties";
+  export const is: $TypeGuardFunction<
+    ShaclmateOperationOutputSpecificProperties
+  > = (value: unknown): value is ShaclmateOperationOutputSpecificProperties =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "httpBinding" in value &&
+    $Maybe.is(shaclmate_OperationOutputHttpBinding.is)(value["httpBinding"]);
 
   export const schema = {
     kind: "Object",
@@ -2530,200 +2872,214 @@ export namespace sh_PropertyShapeSpecificProperties {
     parameters,
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("sh_PropertyShapeSpecificProperties" as const),
-      defaultValue: $convertToMaybe($identityConversionFunction)(
-        parameters.defaultValue,
-        {
+      defaultValue: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.defaultValue, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.defaultValue
-            .type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.defaultValue
+              .type,
+            value,
+          ),
         ),
-      ),
-      description: $convertToMaybe($identityConversionFunction)(
-        parameters.description,
-        {
+      description: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.description, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.description.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.description
+              .type,
+            value,
+          ),
         ),
-      ),
-      disjoint: $convertToScalarSet($convertToIri)(parameters.disjoint, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.disjoint.type,
-          value,
+      disjoint: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.disjoint, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.disjoint.type,
+            value,
+          ),
         ),
-      ),
-      display: $convertWithDefaultValue($identityConversionFunction, false)(
+      display: $DefaultValue.fromJs($identityFromJsFunction, false)(
         parameters.display,
         {
           defaultNamespace: parameters.$defaultNamespace,
         },
       ),
-      equals: $convertToScalarSet($convertToIri)(parameters.equals, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.equals.type,
-          value,
-        ),
-      ),
-      groups: $convertToScalarSet(
-        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-          value:
-            | NamedNode
-            | sh_PropertyGroup.Discriminated
-            | (keyof $DefaultNamespaceT & string),
-          options: { defaultNamespace: $DefaultNamespaceT | undefined },
-        ): Either<Error, NamedNode | sh_PropertyGroup.Discriminated> => {
-          switch (typeof value) {
-            case "object":
-              return Either.of(value);
-            case "string":
-              return $convertToIri(value, options);
-            default:
-              value satisfies never;
-              throw new Error("should never reach this point");
-          }
-        },
-      )(parameters.groups, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.groups.type,
-          value,
-        ),
-      ),
-      lessThan: $convertToScalarSet($convertToIri)(parameters.lessThan, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.lessThan.type,
-          value,
-        ),
-      ),
-      lessThanOrEquals: $convertToScalarSet($convertToIri)(
-        parameters.lessThanOrEquals,
-        {
+      equals: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.equals, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.lessThanOrEquals
-            .type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.equals.type,
+            value,
+          ),
         ),
-      ),
-      maxCount: $convertToMaybe($BigInt.convert)(parameters.maxCount, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.maxCount.type,
-          value,
+      groups: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | sh_PropertyGroup.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<Error, NamedNode | sh_PropertyGroup.Discriminated> => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.groups, { defaultNamespace: parameters.$defaultNamespace })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.groups.type,
+            value,
+          ),
         ),
-      ),
-      minCount: $convertToMaybe($BigInt.convert)(parameters.minCount, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.minCount.type,
-          value,
+      lessThan: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.lessThan, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.lessThan.type,
+            value,
+          ),
         ),
-      ),
-      name: $convertToMaybe($identityConversionFunction)(parameters.name, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.name.type,
-          value,
+      lessThanOrEquals: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.lessThanOrEquals, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties
+              .lessThanOrEquals.type,
+            value,
+          ),
         ),
-      ),
-      order: $convertToMaybe($identityConversionFunction)(parameters.order, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.order.type,
-          value,
+      maxCount: $Maybe
+        .fromJs($BigInt.fromJs)(parameters.maxCount, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.maxCount.type,
+            value,
+          ),
         ),
-      ),
+      minCount: $Maybe
+        .fromJs($BigInt.fromJs)(parameters.minCount, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.minCount.type,
+            value,
+          ),
+        ),
+      name: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.name, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.name.type,
+            value,
+          ),
+        ),
+      order: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.order, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.order.type,
+            value,
+          ),
+        ),
       path: Either.of(parameters.path),
-      qualifiedMaxCount: $convertToMaybe($BigInt.convert)(
-        parameters.qualifiedMaxCount,
-        {
+      qualifiedMaxCount: $Maybe
+        .fromJs($BigInt.fromJs)(parameters.qualifiedMaxCount, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.qualifiedMaxCount
-            .type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties
+              .qualifiedMaxCount.type,
+            value,
+          ),
         ),
-      ),
-      qualifiedMinCount: $convertToMaybe($BigInt.convert)(
-        parameters.qualifiedMinCount,
-        {
+      qualifiedMinCount: $Maybe
+        .fromJs($BigInt.fromJs)(parameters.qualifiedMinCount, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.qualifiedMinCount
-            .type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties
+              .qualifiedMinCount.type,
+            value,
+          ),
         ),
-      ),
-      qualifiedValueShape: $convertToMaybe($Identifier.convert)(
-        parameters.qualifiedValueShape,
-        {
+      qualifiedValueShape: $Maybe
+        .fromJs($Identifier.fromJs)(parameters.qualifiedValueShape, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties
-            .qualifiedValueShape.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties
+              .qualifiedValueShape.type,
+            value,
+          ),
         ),
-      ),
-      qualifiedValueShapesDisjoint: $convertToMaybe(
-        $identityConversionFunction,
-      )(parameters.qualifiedValueShapesDisjoint, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties
-            .qualifiedValueShapesDisjoint.type,
-          value,
+      qualifiedValueShapesDisjoint: $Maybe
+        .fromJs($identityFromJsFunction)(
+          parameters.qualifiedValueShapesDisjoint,
+          {
+            defaultNamespace: parameters.$defaultNamespace,
+          },
+        )
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties
+              .qualifiedValueShapesDisjoint.type,
+            value,
+          ),
         ),
-      ),
-      resolve: $convertToMaybe($Identifier.convert)(parameters.resolve, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.resolve.type,
-          value,
-        ),
-      ),
-      uniqueLang: $convertToMaybe($identityConversionFunction)(
-        parameters.uniqueLang,
-        {
+      resolve: $Maybe
+        .fromJs($Identifier.fromJs)(parameters.resolve, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_PropertyShapeSpecificProperties.schema.properties.uniqueLang.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.resolve.type,
+            value,
+          ),
         ),
-      ),
+      uniqueLang: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.uniqueLang, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.uniqueLang
+              .type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, {
         $toString: sh_PropertyShapeSpecificProperties.$toString,
@@ -2799,15 +3155,76 @@ export namespace sh_PropertyShapeSpecificProperties {
     readonly termType: "sh_PropertyShapeSpecificProperties";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      sh_PropertyShapeSpecificProperties.is(value) &&
+      "termType" in value &&
+      value["termType"] === "sh_PropertyShapeSpecificProperties";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const issh_PropertyShapeSpecificProperties: $ObjectTypeGuardFunction<
-    sh_PropertyShapeSpecificProperties.Discriminated
-  > = (object): object is sh_PropertyShapeSpecificProperties.Discriminated =>
-    object.termType === "sh_PropertyShapeSpecificProperties";
+  export const is: $TypeGuardFunction<sh_PropertyShapeSpecificProperties> = (
+    value: unknown,
+  ): value is sh_PropertyShapeSpecificProperties =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "defaultValue" in value &&
+    $Maybe.is(
+      ((value) =>
+        $NamedNode.is(value) ||
+        $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
+    )(value["defaultValue"]) &&
+    "description" in value &&
+    $Maybe.is($String.is)(value["description"]) &&
+    "disjoint" in value &&
+    $Array.is($NamedNode.is)(value["disjoint"]) &&
+    "display" in value &&
+    $Boolean.is(value["display"]) &&
+    "equals" in value &&
+    $Array.is($NamedNode.is)(value["equals"]) &&
+    "groups" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | sh_PropertyGroup.Discriminated =>
+        $NamedNode.is(value) ||
+        sh_PropertyGroup.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | sh_PropertyGroup.Discriminated
+      >,
+    )(value["groups"]) &&
+    "lessThan" in value &&
+    $Array.is($NamedNode.is)(value["lessThan"]) &&
+    "lessThanOrEquals" in value &&
+    $Array.is($NamedNode.is)(value["lessThanOrEquals"]) &&
+    "maxCount" in value &&
+    $Maybe.is($BigInt.is)(value["maxCount"]) &&
+    "minCount" in value &&
+    $Maybe.is($BigInt.is)(value["minCount"]) &&
+    "name" in value &&
+    $Maybe.is($String.is)(value["name"]) &&
+    "order" in value &&
+    $Maybe.is($Float.is)(value["order"]) &&
+    "path" in value &&
+    $PropertyPath.is(value["path"]) &&
+    "qualifiedMaxCount" in value &&
+    $Maybe.is($BigInt.is)(value["qualifiedMaxCount"]) &&
+    "qualifiedMinCount" in value &&
+    $Maybe.is($BigInt.is)(value["qualifiedMinCount"]) &&
+    "qualifiedValueShape" in value &&
+    $Maybe.is($Identifier.is)(value["qualifiedValueShape"]) &&
+    "qualifiedValueShapesDisjoint" in value &&
+    $Maybe.is($Boolean.is)(value["qualifiedValueShapesDisjoint"]) &&
+    "resolve" in value &&
+    $Maybe.is($Identifier.is)(value["resolve"]) &&
+    "uniqueLang" in value &&
+    $Maybe.is($Boolean.is)(value["uniqueLang"]);
 
   export const schema = {
     kind: "Object",
@@ -3678,427 +4095,435 @@ export namespace sh_BaseShape {
     parameters?: sh_BaseShape.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, sh_BaseShape.Discriminated> = (parameters = {}) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("sh_BaseShape" as const),
-      and: $convertToMaybe(
-        $convertToList(
-          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-            value: NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string),
-            options: { defaultNamespace: $DefaultNamespaceT | undefined },
-          ): Either<Error, NamedNode | sh_Shape> => {
-            switch (typeof value) {
-              case "object":
-                return Either.of(value);
-              case "string":
-                return $convertToIri(value, options);
-              default:
-                value satisfies never;
-                throw new Error("should never reach this point");
-            }
-          },
+      and: $Maybe
+        .fromJs(
+          $List.fromJs(
+            <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+              value: NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string),
+              options: { defaultNamespace: $DefaultNamespaceT | undefined },
+            ): Either<Error, NamedNode | sh_Shape> => {
+              switch (typeof value) {
+                case "object":
+                  return Either.of(value);
+                case "string":
+                  return $NamedNode.fromJs(value, options);
+                default:
+                  value satisfies never;
+                  throw new Error("should never reach this point");
+              }
+            },
+          ),
+        )(parameters.and, { defaultNamespace: parameters.$defaultNamespace })
+        .chain((value) =>
+          $Maybe.validate($Array.validate($identityValidationFunction))(
+            sh_BaseShape.schema.properties.and.type,
+            value,
+          ),
         ),
-      )(parameters.and, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($Array.validate($identityValidationFunction))(
-          sh_BaseShape.schema.properties.and.type,
-          value,
-        ),
-      ),
-      class_: $convertToScalarSet($convertToIri)(parameters.class_, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.class_.type,
-          value,
-        ),
-      ),
-      comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.comment.type,
-          value,
-        ),
-      ),
-      datatype: $convertToMaybe($convertToIri)(parameters.datatype, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.datatype.type,
-          value,
-        ),
-      ),
-      deactivated: $convertToMaybe($identityConversionFunction)(
-        parameters.deactivated,
-        {
+      class_: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.class_, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.deactivated.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.class_.type,
+            value,
+          ),
         ),
-      ),
-      flags: $convertToMaybe($identityConversionFunction)(parameters.flags, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.flags.type,
-          value,
-        ),
-      ),
-      hasValues: $convertToScalarSet($identityConversionFunction)(
-        parameters.hasValues,
-        {
+      comment: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.comment, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.hasValues.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.comment.type,
+            value,
+          ),
         ),
-      ),
-      ignore: $convertWithDefaultValue($identityConversionFunction, false)(
+      datatype: $Maybe
+        .fromJs($NamedNode.fromJs)(parameters.datatype, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.datatype.type,
+            value,
+          ),
+        ),
+      deactivated: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.deactivated, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.deactivated.type,
+            value,
+          ),
+        ),
+      flags: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.flags, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.flags.type,
+            value,
+          ),
+        ),
+      hasValues: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.hasValues, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.hasValues.type,
+            value,
+          ),
+        ),
+      ignore: $DefaultValue.fromJs($identityFromJsFunction, false)(
         parameters.ignore,
         {
           defaultNamespace: parameters.$defaultNamespace,
         },
       ),
-      in_: $convertToMaybe($convertToList($identityConversionFunction))(
-        parameters.in_,
-        {
+      in_: $Maybe
+        .fromJs($List.fromJs($identityFromJsFunction))(parameters.in_, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($Array.validate($identityValidationFunction))(
-          sh_BaseShape.schema.properties.in_.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($Array.validate($identityValidationFunction))(
+            sh_BaseShape.schema.properties.in_.type,
+            value,
+          ),
         ),
-      ),
-      isDefinedBy: $convertToMaybe($convertToIri)(parameters.isDefinedBy, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.isDefinedBy.type,
-          value,
-        ),
-      ),
-      label: $convertToScalarSet($convertToLiteral)(parameters.label, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.label.type,
-          value,
-        ),
-      ),
-      languageIn: $convertToMaybe($convertToList($identityConversionFunction))(
-        parameters.languageIn,
-        {
+      isDefinedBy: $Maybe
+        .fromJs($NamedNode.fromJs)(parameters.isDefinedBy, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($Array.validate($identityValidationFunction))(
-          sh_BaseShape.schema.properties.languageIn.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.isDefinedBy.type,
+            value,
+          ),
         ),
-      ),
-      maxExclusive: $convertToMaybe($convertToLiteral)(
-        parameters.maxExclusive,
-        {
+      label: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.label, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.maxExclusive.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.label.type,
+            value,
+          ),
         ),
-      ),
-      maxInclusive: $convertToMaybe($convertToLiteral)(
-        parameters.maxInclusive,
-        {
+      languageIn: $Maybe
+        .fromJs($List.fromJs($identityFromJsFunction))(parameters.languageIn, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.maxInclusive.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($Array.validate($identityValidationFunction))(
+            sh_BaseShape.schema.properties.languageIn.type,
+            value,
+          ),
         ),
-      ),
-      maxLength: $convertToMaybe($BigInt.convert)(parameters.maxLength, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.maxLength.type,
-          value,
-        ),
-      ),
-      message: $convertToMaybe($identityConversionFunction)(
-        parameters.message,
-        {
+      maxExclusive: $Maybe
+        .fromJs($Literal.fromJs)(parameters.maxExclusive, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.message.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.maxExclusive.type,
+            value,
+          ),
         ),
-      ),
-      minExclusive: $convertToMaybe($convertToLiteral)(
-        parameters.minExclusive,
-        {
+      maxInclusive: $Maybe
+        .fromJs($Literal.fromJs)(parameters.maxInclusive, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.minExclusive.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.maxInclusive.type,
+            value,
+          ),
         ),
-      ),
-      minInclusive: $convertToMaybe($convertToLiteral)(
-        parameters.minInclusive,
-        {
+      maxLength: $Maybe
+        .fromJs($BigInt.fromJs)(parameters.maxLength, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.minInclusive.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.maxLength.type,
+            value,
+          ),
         ),
-      ),
-      minLength: $convertToMaybe($BigInt.convert)(parameters.minLength, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.minLength.type,
-          value,
-        ),
-      ),
-      mutable: $convertToMaybe($identityConversionFunction)(
-        parameters.mutable,
-        {
+      message: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.message, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.mutable.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.message.type,
+            value,
+          ),
         ),
-      ),
-      node: $convertToMaybe(
-        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-          value:
-            | NamedNode
-            | sh_NodeShape.Discriminated
-            | (keyof $DefaultNamespaceT & string),
-          options: { defaultNamespace: $DefaultNamespaceT | undefined },
-        ): Either<Error, NamedNode | sh_NodeShape.Discriminated> => {
-          switch (typeof value) {
-            case "object":
-              return Either.of(value);
-            case "string":
-              return $convertToIri(value, options);
-            default:
-              value satisfies never;
-              throw new Error("should never reach this point");
-          }
-        },
-      )(parameters.node, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.node.type,
-          value,
+      minExclusive: $Maybe
+        .fromJs($Literal.fromJs)(parameters.minExclusive, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.minExclusive.type,
+            value,
+          ),
         ),
-      ),
-      nodeKind: $convertToMaybe(
-        $convertToIriLiteral<
-          | "http://www.w3.org/ns/shacl#BlankNode"
-          | "http://www.w3.org/ns/shacl#BlankNodeOrIRI"
-          | "http://www.w3.org/ns/shacl#BlankNodeOrLiteral"
-          | "http://www.w3.org/ns/shacl#IRI"
-          | "http://www.w3.org/ns/shacl#IRIOrLiteral"
-          | "http://www.w3.org/ns/shacl#Literal"
-        >,
-      )(parameters.nodeKind, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.nodeKind.type,
-          value,
+      minInclusive: $Maybe
+        .fromJs($Literal.fromJs)(parameters.minInclusive, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.minInclusive.type,
+            value,
+          ),
         ),
-      ),
-      not: $convertToScalarSet(
-        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-          value:
-            | NamedNode
-            | sh_NodeShape.Discriminated
-            | (keyof $DefaultNamespaceT & string),
-          options: { defaultNamespace: $DefaultNamespaceT | undefined },
-        ): Either<Error, NamedNode | sh_NodeShape.Discriminated> => {
-          switch (typeof value) {
-            case "object":
-              return Either.of(value);
-            case "string":
-              return $convertToIri(value, options);
-            default:
-              value satisfies never;
-              throw new Error("should never reach this point");
-          }
-        },
-      )(parameters.not, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.not.type,
-          value,
+      minLength: $Maybe
+        .fromJs($BigInt.fromJs)(parameters.minLength, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.minLength.type,
+            value,
+          ),
         ),
-      ),
-      or: $convertToMaybe(
-        $convertToList(
+      mutable: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.mutable, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.mutable.type,
+            value,
+          ),
+        ),
+      node: $Maybe
+        .fromJs(
           <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-            value: NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string),
+            value:
+              | NamedNode
+              | sh_NodeShape.Discriminated
+              | (keyof $DefaultNamespaceT & string),
             options: { defaultNamespace: $DefaultNamespaceT | undefined },
-          ): Either<Error, NamedNode | sh_Shape> => {
+          ): Either<Error, NamedNode | sh_NodeShape.Discriminated> => {
             switch (typeof value) {
               case "object":
                 return Either.of(value);
               case "string":
-                return $convertToIri(value, options);
+                return $NamedNode.fromJs(value, options);
               default:
                 value satisfies never;
                 throw new Error("should never reach this point");
             }
           },
+        )(parameters.node, { defaultNamespace: parameters.$defaultNamespace })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.node.type,
+            value,
+          ),
         ),
-      )(parameters.or, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($Array.validate($identityValidationFunction))(
-          sh_BaseShape.schema.properties.or.type,
-          value,
-        ),
-      ),
-      pattern: $convertToMaybe($identityConversionFunction)(
-        parameters.pattern,
-        {
+      nodeKind: $Maybe
+        .fromJs(
+          $ConstNamedNode.fromJs<
+            | "http://www.w3.org/ns/shacl#BlankNode"
+            | "http://www.w3.org/ns/shacl#BlankNodeOrIRI"
+            | "http://www.w3.org/ns/shacl#BlankNodeOrLiteral"
+            | "http://www.w3.org/ns/shacl#IRI"
+            | "http://www.w3.org/ns/shacl#IRIOrLiteral"
+            | "http://www.w3.org/ns/shacl#Literal"
+          >,
+        )(parameters.nodeKind, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.pattern.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.nodeKind.type,
+            value,
+          ),
         ),
-      ),
-      severity: $convertToMaybe($convertToIriLiteral<sh_Severity["value"]>)(
-        parameters.severity,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.severity.type,
-          value,
-        ),
-      ),
-      shaclmateName: $convertToMaybe($identityConversionFunction)(
-        parameters.shaclmateName,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.shaclmateName.type,
-          value,
-        ),
-      ),
-      subClassOf: $convertToScalarSet($convertToIri)(parameters.subClassOf, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.subClassOf.type,
-          value,
-        ),
-      ),
-      targetClasses: $convertToScalarSet($convertToIri)(
-        parameters.targetClasses,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.targetClasses.type,
-          value,
-        ),
-      ),
-      targetNodes: $convertToScalarSet($identityConversionFunction)(
-        parameters.targetNodes,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.targetNodes.type,
-          value,
-        ),
-      ),
-      targetObjectsOf: $convertToScalarSet($convertToIri)(
-        parameters.targetObjectsOf,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.targetObjectsOf.type,
-          value,
-        ),
-      ),
-      targetSubjectsOf: $convertToScalarSet($convertToIri)(
-        parameters.targetSubjectsOf,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.targetSubjectsOf.type,
-          value,
-        ),
-      ),
-      type: $convertToScalarSet($convertToIri)(parameters.type, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.type.type,
-          value,
-        ),
-      ),
-      xone: $convertToMaybe(
-        $convertToList(
+      not: $Set
+        .fromJsScalar(
           <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-            value: NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string),
+            value:
+              | NamedNode
+              | sh_NodeShape.Discriminated
+              | (keyof $DefaultNamespaceT & string),
             options: { defaultNamespace: $DefaultNamespaceT | undefined },
-          ): Either<Error, NamedNode | sh_Shape> => {
+          ): Either<Error, NamedNode | sh_NodeShape.Discriminated> => {
             switch (typeof value) {
               case "object":
                 return Either.of(value);
               case "string":
-                return $convertToIri(value, options);
+                return $NamedNode.fromJs(value, options);
               default:
                 value satisfies never;
                 throw new Error("should never reach this point");
             }
           },
+        )(parameters.not, { defaultNamespace: parameters.$defaultNamespace })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.not.type,
+            value,
+          ),
         ),
-      )(parameters.xone, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($Array.validate($identityValidationFunction))(
-          sh_BaseShape.schema.properties.xone.type,
-          value,
+      or: $Maybe
+        .fromJs(
+          $List.fromJs(
+            <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+              value: NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string),
+              options: { defaultNamespace: $DefaultNamespaceT | undefined },
+            ): Either<Error, NamedNode | sh_Shape> => {
+              switch (typeof value) {
+                case "object":
+                  return Either.of(value);
+                case "string":
+                  return $NamedNode.fromJs(value, options);
+                default:
+                  value satisfies never;
+                  throw new Error("should never reach this point");
+              }
+            },
+          ),
+        )(parameters.or, { defaultNamespace: parameters.$defaultNamespace })
+        .chain((value) =>
+          $Maybe.validate($Array.validate($identityValidationFunction))(
+            sh_BaseShape.schema.properties.or.type,
+            value,
+          ),
         ),
-      ),
+      pattern: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.pattern, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.pattern.type,
+            value,
+          ),
+        ),
+      severity: $Maybe
+        .fromJs($ConstNamedNode.fromJs<sh_Severity["value"]>)(
+          parameters.severity,
+          {
+            defaultNamespace: parameters.$defaultNamespace,
+          },
+        )
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.severity.type,
+            value,
+          ),
+        ),
+      shaclmateName: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.shaclmateName, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.shaclmateName.type,
+            value,
+          ),
+        ),
+      subClassOf: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.subClassOf, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.subClassOf.type,
+            value,
+          ),
+        ),
+      targetClasses: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.targetClasses, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.targetClasses.type,
+            value,
+          ),
+        ),
+      targetNodes: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.targetNodes, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.targetNodes.type,
+            value,
+          ),
+        ),
+      targetObjectsOf: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.targetObjectsOf, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.targetObjectsOf.type,
+            value,
+          ),
+        ),
+      targetSubjectsOf: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.targetSubjectsOf, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.targetSubjectsOf.type,
+            value,
+          ),
+        ),
+      type: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.type, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.type.type,
+            value,
+          ),
+        ),
+      xone: $Maybe
+        .fromJs(
+          $List.fromJs(
+            <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+              value: NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string),
+              options: { defaultNamespace: $DefaultNamespaceT | undefined },
+            ): Either<Error, NamedNode | sh_Shape> => {
+              switch (typeof value) {
+                case "object":
+                  return Either.of(value);
+                case "string":
+                  return $NamedNode.fromJs(value, options);
+                default:
+                  value satisfies never;
+                  throw new Error("should never reach this point");
+              }
+            },
+          ),
+        )(parameters.xone, { defaultNamespace: parameters.$defaultNamespace })
+        .chain((value) =>
+          $Maybe.validate($Array.validate($identityValidationFunction))(
+            sh_BaseShape.schema.properties.xone.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: sh_BaseShape.$toString }),
     );
@@ -4275,15 +4700,146 @@ export namespace sh_BaseShape {
     readonly termType: "sh_BaseShape";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      sh_BaseShape.is(value) &&
+      "termType" in value &&
+      value["termType"] === "sh_BaseShape";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const issh_BaseShape: $ObjectTypeGuardFunction<
-    sh_BaseShape.Discriminated
-  > = (object): object is sh_BaseShape.Discriminated =>
-    object.termType === "sh_BaseShape";
+  export const is: $TypeGuardFunction<sh_BaseShape> = (
+    value: unknown,
+  ): value is sh_BaseShape =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "and" in value &&
+    $Maybe.is(
+      $Array.is(
+        ((value: unknown): value is NamedNode | sh_Shape =>
+          $NamedNode.is(value) ||
+          sh_Shape.is(value)) satisfies $TypeGuardFunction<
+          NamedNode | sh_Shape
+        >,
+      ),
+    )(value["and"]) &&
+    "class_" in value &&
+    $Array.is($NamedNode.is)(value["class_"]) &&
+    "comment" in value &&
+    $Array.is($Literal.is)(value["comment"]) &&
+    "datatype" in value &&
+    $Maybe.is($NamedNode.is)(value["datatype"]) &&
+    "deactivated" in value &&
+    $Maybe.is($Boolean.is)(value["deactivated"]) &&
+    "flags" in value &&
+    $Maybe.is($String.is)(value["flags"]) &&
+    "hasValues" in value &&
+    $Array.is(
+      ((value) =>
+        $NamedNode.is(value) ||
+        $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
+    )(value["hasValues"]) &&
+    "ignore" in value &&
+    $Boolean.is(value["ignore"]) &&
+    "in_" in value &&
+    $Maybe.is(
+      $Array.is(
+        ((value) =>
+          $NamedNode.is(value) ||
+          $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
+      ),
+    )(value["in_"]) &&
+    "isDefinedBy" in value &&
+    $Maybe.is($NamedNode.is)(value["isDefinedBy"]) &&
+    "label" in value &&
+    $Array.is($Literal.is)(value["label"]) &&
+    "languageIn" in value &&
+    $Maybe.is($Array.is($String.is))(value["languageIn"]) &&
+    "maxExclusive" in value &&
+    $Maybe.is($Literal.is)(value["maxExclusive"]) &&
+    "maxInclusive" in value &&
+    $Maybe.is($Literal.is)(value["maxInclusive"]) &&
+    "maxLength" in value &&
+    $Maybe.is($BigInt.is)(value["maxLength"]) &&
+    "message" in value &&
+    $Maybe.is($String.is)(value["message"]) &&
+    "minExclusive" in value &&
+    $Maybe.is($Literal.is)(value["minExclusive"]) &&
+    "minInclusive" in value &&
+    $Maybe.is($Literal.is)(value["minInclusive"]) &&
+    "minLength" in value &&
+    $Maybe.is($BigInt.is)(value["minLength"]) &&
+    "mutable" in value &&
+    $Maybe.is($Boolean.is)(value["mutable"]) &&
+    "node" in value &&
+    $Maybe.is(
+      ((value: unknown): value is NamedNode | sh_NodeShape.Discriminated =>
+        $NamedNode.is(value) ||
+        sh_NodeShape.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | sh_NodeShape.Discriminated
+      >,
+    )(value["node"]) &&
+    "nodeKind" in value &&
+    $Maybe.is($NamedNode.is)(value["nodeKind"]) &&
+    "not" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | sh_NodeShape.Discriminated =>
+        $NamedNode.is(value) ||
+        sh_NodeShape.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | sh_NodeShape.Discriminated
+      >,
+    )(value["not"]) &&
+    "or" in value &&
+    $Maybe.is(
+      $Array.is(
+        ((value: unknown): value is NamedNode | sh_Shape =>
+          $NamedNode.is(value) ||
+          sh_Shape.is(value)) satisfies $TypeGuardFunction<
+          NamedNode | sh_Shape
+        >,
+      ),
+    )(value["or"]) &&
+    "pattern" in value &&
+    $Maybe.is($String.is)(value["pattern"]) &&
+    "severity" in value &&
+    $Maybe.is($NamedNode.is)(value["severity"]) &&
+    "shaclmateName" in value &&
+    $Maybe.is($String.is)(value["shaclmateName"]) &&
+    "subClassOf" in value &&
+    $Array.is($NamedNode.is)(value["subClassOf"]) &&
+    "targetClasses" in value &&
+    $Array.is($NamedNode.is)(value["targetClasses"]) &&
+    "targetNodes" in value &&
+    $Array.is(
+      ((value) =>
+        $NamedNode.is(value) ||
+        $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
+    )(value["targetNodes"]) &&
+    "targetObjectsOf" in value &&
+    $Array.is($NamedNode.is)(value["targetObjectsOf"]) &&
+    "targetSubjectsOf" in value &&
+    $Array.is($NamedNode.is)(value["targetSubjectsOf"]) &&
+    "type" in value &&
+    $Array.is($NamedNode.is)(value["type"]) &&
+    "xone" in value &&
+    $Maybe.is(
+      $Array.is(
+        ((value: unknown): value is NamedNode | sh_Shape =>
+          $NamedNode.is(value) ||
+          sh_Shape.is(value)) satisfies $TypeGuardFunction<
+          NamedNode | sh_Shape
+        >,
+      ),
+    )(value["xone"]);
 
   export const schema = {
     kind: "Object",
@@ -4765,15 +5321,24 @@ export namespace sh_PropertyShape {
     readonly termType: "sh_PropertyShape";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      sh_PropertyShape.is(value) &&
+      "termType" in value &&
+      value["termType"] === "sh_PropertyShape";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const issh_PropertyShape: $ObjectTypeGuardFunction<
-    sh_PropertyShape.Discriminated
-  > = (object): object is sh_PropertyShape.Discriminated =>
-    object.termType === "sh_PropertyShape";
+  export const is: $TypeGuardFunction<sh_PropertyShape> = (
+    value: unknown,
+  ): value is sh_PropertyShape.Discriminated =>
+    sh_BaseShape.is(value) && sh_PropertyShapeSpecificProperties.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
@@ -4865,15 +5430,25 @@ export namespace shaclmate_OperationOutput {
     readonly termType: "shaclmate_OperationOutput";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_OperationOutput.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_OperationOutput";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const isshaclmate_OperationOutput: $ObjectTypeGuardFunction<
-    shaclmate_OperationOutput.Discriminated
-  > = (object): object is shaclmate_OperationOutput.Discriminated =>
-    object.termType === "shaclmate_OperationOutput";
+  export const is: $TypeGuardFunction<shaclmate_OperationOutput> = (
+    value: unknown,
+  ): value is shaclmate_OperationOutput.Discriminated =>
+    sh_PropertyShape.is(value) &&
+    ShaclmateOperationOutputSpecificProperties.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
@@ -4960,18 +5535,17 @@ export namespace shaclmate_OperationInputHttpBinding {
   ) =>
     $sequenceRecord({
       termType: Right("shaclmate_OperationInputHttpBinding" as const),
-      contentType: $convertToMaybe($identityConversionFunction)(
-        parameters.contentType,
-        {
+      contentType: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.contentType, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_OperationInputHttpBinding.schema.properties.contentType
-            .type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            shaclmate_OperationInputHttpBinding.schema.properties.contentType
+              .type,
+            value,
+          ),
         ),
-      ),
     }).map((object) =>
       $monkeyPatchObject(object, {
         $toString: shaclmate_OperationInputHttpBinding.$toString,
@@ -4998,15 +5572,37 @@ export namespace shaclmate_OperationInputHttpBinding {
     readonly termType: "shaclmate_OperationInputHttpBinding";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_OperationInputHttpBinding.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_OperationInputHttpBinding";
+  }
+
   export type Identifier = BlankNode;
   export namespace Identifier {
     export const parse = $BlankNode.parse;
   }
 
-  export const isshaclmate_OperationInputHttpBinding: $ObjectTypeGuardFunction<
-    shaclmate_OperationInputHttpBinding.Discriminated
-  > = (object): object is shaclmate_OperationInputHttpBinding.Discriminated =>
-    object.termType === "shaclmate_OperationInputHttpBinding";
+  export const is: $TypeGuardFunction<shaclmate_OperationInputHttpBinding> = (
+    value: unknown,
+  ): value is shaclmate_OperationInputHttpBinding =>
+    typeof value === "object" &&
+    value !== null &&
+    "contentType" in value &&
+    $Maybe.is(
+      ((value): value is shaclmate_OperationInputHttpBindingContentType =>
+        typeof value === "string" &&
+        (
+          shaclmate_OperationInputHttpBindingContentType.schema[
+            "in"
+          ] as readonly string[]
+        ).includes(
+          value,
+        )) satisfies $TypeGuardFunction<shaclmate_OperationInputHttpBindingContentType>,
+    )(value["contentType"]);
 
   export const schema = {
     kind: "Object",
@@ -5100,22 +5696,21 @@ export namespace ShaclmateOperationInputSpecificProperties {
   ) => Either<Error, ShaclmateOperationInputSpecificProperties.Discriminated> =
     (parameters = {}) =>
       $sequenceRecord({
-        $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+        $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
           defaultNamespace: parameters.$defaultNamespace,
         }),
         termType: Right("ShaclmateOperationInputSpecificProperties" as const),
-        httpBinding: $convertToMaybe($identityConversionFunction)(
-          parameters.httpBinding,
-          {
+        httpBinding: $Maybe
+          .fromJs($identityFromJsFunction)(parameters.httpBinding, {
             defaultNamespace: parameters.$defaultNamespace,
-          },
-        ).chain((value) =>
-          $validateMaybe($identityValidationFunction)(
-            ShaclmateOperationInputSpecificProperties.schema.properties
-              .httpBinding.type,
-            value,
+          })
+          .chain((value) =>
+            $Maybe.validate($identityValidationFunction)(
+              ShaclmateOperationInputSpecificProperties.schema.properties
+                .httpBinding.type,
+              value,
+            ),
           ),
-        ),
       }).map((object) =>
         $monkeyPatchObject(object, {
           $toString: ShaclmateOperationInputSpecificProperties.$toString,
@@ -5147,17 +5742,30 @@ export namespace ShaclmateOperationInputSpecificProperties {
     readonly termType: "ShaclmateOperationInputSpecificProperties";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      ShaclmateOperationInputSpecificProperties.is(value) &&
+      "termType" in value &&
+      value["termType"] === "ShaclmateOperationInputSpecificProperties";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const isShaclmateOperationInputSpecificProperties: $ObjectTypeGuardFunction<
-    ShaclmateOperationInputSpecificProperties.Discriminated
-  > = (
-    object,
-  ): object is ShaclmateOperationInputSpecificProperties.Discriminated =>
-    object.termType === "ShaclmateOperationInputSpecificProperties";
+  export const is: $TypeGuardFunction<
+    ShaclmateOperationInputSpecificProperties
+  > = (value: unknown): value is ShaclmateOperationInputSpecificProperties =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "httpBinding" in value &&
+    $Maybe.is(shaclmate_OperationInputHttpBinding.is)(value["httpBinding"]);
 
   export const schema = {
     kind: "Object",
@@ -5393,111 +6001,120 @@ export namespace sh_NodeShapeSpecificProperties {
     parameters = {},
   ) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("sh_NodeShapeSpecificProperties" as const),
-      closed: $convertToMaybe($identityConversionFunction)(parameters.closed, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_NodeShapeSpecificProperties.schema.properties.closed.type,
-          value,
-        ),
-      ),
-      discriminantValue: $convertToMaybe($identityConversionFunction)(
-        parameters.discriminantValue,
-        {
+      closed: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.closed, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_NodeShapeSpecificProperties.schema.properties.discriminantValue
-            .type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_NodeShapeSpecificProperties.schema.properties.closed.type,
+            value,
+          ),
         ),
-      ),
-      extern: $convertToMaybe($identityConversionFunction)(parameters.extern, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_NodeShapeSpecificProperties.schema.properties.extern.type,
-          value,
-        ),
-      ),
-      fromRdfType: $convertToMaybe($convertToIri)(parameters.fromRdfType, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_NodeShapeSpecificProperties.schema.properties.fromRdfType.type,
-          value,
-        ),
-      ),
-      ignoredProperties: $convertToMaybe($convertToList($convertToIri))(
-        parameters.ignoredProperties,
-        {
+      discriminantValue: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.discriminantValue, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($Array.validate($identityValidationFunction))(
-          sh_NodeShapeSpecificProperties.schema.properties.ignoredProperties
-            .type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_NodeShapeSpecificProperties.schema.properties.discriminantValue
+              .type,
+            value,
+          ),
         ),
-      ),
-      properties: $convertToScalarSet(
-        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-          value:
-            | NamedNode
-            | sh_PropertyShape.Discriminated
-            | (keyof $DefaultNamespaceT & string),
-          options: { defaultNamespace: $DefaultNamespaceT | undefined },
-        ): Either<Error, NamedNode | sh_PropertyShape.Discriminated> => {
-          switch (typeof value) {
-            case "object":
-              return Either.of(value);
-            case "string":
-              return $convertToIri(value, options);
-            default:
-              value satisfies never;
-              throw new Error("should never reach this point");
-          }
-        },
-      )(parameters.properties, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_NodeShapeSpecificProperties.schema.properties.properties.type,
-          value,
-        ),
-      ),
-      rdfType: $convertToMaybe($convertToIri)(parameters.rdfType, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_NodeShapeSpecificProperties.schema.properties.rdfType.type,
-          value,
-        ),
-      ),
-      toRdfTypes: $convertToScalarSet($convertToIri)(parameters.toRdfTypes, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_NodeShapeSpecificProperties.schema.properties.toRdfTypes.type,
-          value,
-        ),
-      ),
-      tsImports: $convertToScalarSet($identityConversionFunction)(
-        parameters.tsImports,
-        {
+      extern: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.extern, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_NodeShapeSpecificProperties.schema.properties.tsImports.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_NodeShapeSpecificProperties.schema.properties.extern.type,
+            value,
+          ),
         ),
-      ),
+      fromRdfType: $Maybe
+        .fromJs($NamedNode.fromJs)(parameters.fromRdfType, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_NodeShapeSpecificProperties.schema.properties.fromRdfType.type,
+            value,
+          ),
+        ),
+      ignoredProperties: $Maybe
+        .fromJs($List.fromJs($NamedNode.fromJs))(parameters.ignoredProperties, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($Array.validate($identityValidationFunction))(
+            sh_NodeShapeSpecificProperties.schema.properties.ignoredProperties
+              .type,
+            value,
+          ),
+        ),
+      properties: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | sh_PropertyShape.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<Error, NamedNode | sh_PropertyShape.Discriminated> => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.properties, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_NodeShapeSpecificProperties.schema.properties.properties.type,
+            value,
+          ),
+        ),
+      rdfType: $Maybe
+        .fromJs($NamedNode.fromJs)(parameters.rdfType, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_NodeShapeSpecificProperties.schema.properties.rdfType.type,
+            value,
+          ),
+        ),
+      toRdfTypes: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.toRdfTypes, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_NodeShapeSpecificProperties.schema.properties.toRdfTypes.type,
+            value,
+          ),
+        ),
+      tsImports: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.tsImports, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_NodeShapeSpecificProperties.schema.properties.tsImports.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, {
         $toString: sh_NodeShapeSpecificProperties.$toString,
@@ -5554,15 +6171,52 @@ export namespace sh_NodeShapeSpecificProperties {
     readonly termType: "sh_NodeShapeSpecificProperties";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      sh_NodeShapeSpecificProperties.is(value) &&
+      "termType" in value &&
+      value["termType"] === "sh_NodeShapeSpecificProperties";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const issh_NodeShapeSpecificProperties: $ObjectTypeGuardFunction<
-    sh_NodeShapeSpecificProperties.Discriminated
-  > = (object): object is sh_NodeShapeSpecificProperties.Discriminated =>
-    object.termType === "sh_NodeShapeSpecificProperties";
+  export const is: $TypeGuardFunction<sh_NodeShapeSpecificProperties> = (
+    value: unknown,
+  ): value is sh_NodeShapeSpecificProperties =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "closed" in value &&
+    $Maybe.is($Boolean.is)(value["closed"]) &&
+    "discriminantValue" in value &&
+    $Maybe.is($String.is)(value["discriminantValue"]) &&
+    "extern" in value &&
+    $Maybe.is($Boolean.is)(value["extern"]) &&
+    "fromRdfType" in value &&
+    $Maybe.is($NamedNode.is)(value["fromRdfType"]) &&
+    "ignoredProperties" in value &&
+    $Maybe.is($Array.is($NamedNode.is))(value["ignoredProperties"]) &&
+    "properties" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | sh_PropertyShape.Discriminated =>
+        $NamedNode.is(value) ||
+        sh_PropertyShape.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | sh_PropertyShape.Discriminated
+      >,
+    )(value["properties"]) &&
+    "rdfType" in value &&
+    $Maybe.is($NamedNode.is)(value["rdfType"]) &&
+    "toRdfTypes" in value &&
+    $Array.is($NamedNode.is)(value["toRdfTypes"]) &&
+    "tsImports" in value &&
+    $Array.is($String.is)(value["tsImports"]);
 
   export const schema = {
     kind: "Object",
@@ -5755,15 +6409,24 @@ export namespace sh_NodeShape {
     readonly termType: "sh_NodeShape";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      sh_NodeShape.is(value) &&
+      "termType" in value &&
+      value["termType"] === "sh_NodeShape";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const issh_NodeShape: $ObjectTypeGuardFunction<
-    sh_NodeShape.Discriminated
-  > = (object): object is sh_NodeShape.Discriminated =>
-    object.termType === "sh_NodeShape";
+  export const is: $TypeGuardFunction<sh_NodeShape> = (
+    value: unknown,
+  ): value is sh_NodeShape.Discriminated =>
+    sh_BaseShape.is(value) && sh_NodeShapeSpecificProperties.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
@@ -5854,15 +6517,25 @@ export namespace shaclmate_OperationInput {
     readonly termType: "shaclmate_OperationInput";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_OperationInput.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_OperationInput";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const isshaclmate_OperationInput: $ObjectTypeGuardFunction<
-    shaclmate_OperationInput.Discriminated
-  > = (object): object is shaclmate_OperationInput.Discriminated =>
-    object.termType === "shaclmate_OperationInput";
+  export const is: $TypeGuardFunction<shaclmate_OperationInput> = (
+    value: unknown,
+  ): value is shaclmate_OperationInput.Discriminated =>
+    sh_NodeShape.is(value) &&
+    ShaclmateOperationInputSpecificProperties.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
@@ -5958,25 +6631,26 @@ export namespace shaclmate_OperationHttpBinding {
   ) =>
     $sequenceRecord({
       termType: Right("shaclmate_OperationHttpBinding" as const),
-      method: $convertToMaybe($identityConversionFunction)(parameters.method, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_OperationHttpBinding.schema.properties.method.type,
-          value,
-        ),
-      ),
-      statusCode: $convertToMaybe($identityConversionFunction)(
-        parameters.statusCode,
-        {
+      method: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.method, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_OperationHttpBinding.schema.properties.statusCode.type,
-          value,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            shaclmate_OperationHttpBinding.schema.properties.method.type,
+            value,
+          ),
         ),
-      ),
+      statusCode: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.statusCode, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            shaclmate_OperationHttpBinding.schema.properties.statusCode.type,
+            value,
+          ),
+        ),
       urlTemplate: Either.of(parameters.urlTemplate),
     }).map((object) =>
       $monkeyPatchObject(object, {
@@ -6004,15 +6678,43 @@ export namespace shaclmate_OperationHttpBinding {
     readonly termType: "shaclmate_OperationHttpBinding";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_OperationHttpBinding.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_OperationHttpBinding";
+  }
+
   export type Identifier = BlankNode;
   export namespace Identifier {
     export const parse = $BlankNode.parse;
   }
 
-  export const isshaclmate_OperationHttpBinding: $ObjectTypeGuardFunction<
-    shaclmate_OperationHttpBinding.Discriminated
-  > = (object): object is shaclmate_OperationHttpBinding.Discriminated =>
-    object.termType === "shaclmate_OperationHttpBinding";
+  export const is: $TypeGuardFunction<shaclmate_OperationHttpBinding> = (
+    value: unknown,
+  ): value is shaclmate_OperationHttpBinding =>
+    typeof value === "object" &&
+    value !== null &&
+    "method" in value &&
+    $Maybe.is(
+      ((value): value is HttpMethod =>
+        typeof value === "string" &&
+        (HttpMethod.schema["in"] as readonly string[]).includes(
+          value,
+        )) satisfies $TypeGuardFunction<HttpMethod>,
+    )(value["method"]) &&
+    "statusCode" in value &&
+    $Maybe.is(
+      ((value): value is HttpSuccessStatusCode =>
+        typeof value === "number" &&
+        (HttpSuccessStatusCode.schema["in"] as readonly number[]).includes(
+          value,
+        )) satisfies $TypeGuardFunction<HttpSuccessStatusCode>,
+    )(value["statusCode"]) &&
+    "urlTemplate" in value &&
+    $String.is(value["urlTemplate"]);
 
   export const schema = {
     kind: "Object",
@@ -6142,15 +6844,31 @@ export namespace shaclmate_OperationErrorHttpBinding {
     readonly termType: "shaclmate_OperationErrorHttpBinding";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_OperationErrorHttpBinding.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_OperationErrorHttpBinding";
+  }
+
   export type Identifier = BlankNode;
   export namespace Identifier {
     export const parse = $BlankNode.parse;
   }
 
-  export const isshaclmate_OperationErrorHttpBinding: $ObjectTypeGuardFunction<
-    shaclmate_OperationErrorHttpBinding.Discriminated
-  > = (object): object is shaclmate_OperationErrorHttpBinding.Discriminated =>
-    object.termType === "shaclmate_OperationErrorHttpBinding";
+  export const is: $TypeGuardFunction<shaclmate_OperationErrorHttpBinding> = (
+    value: unknown,
+  ): value is shaclmate_OperationErrorHttpBinding =>
+    typeof value === "object" &&
+    value !== null &&
+    "statusCode" in value &&
+    ((value): value is HttpErrorStatusCode =>
+      typeof value === "number" &&
+      (HttpErrorStatusCode.schema["in"] as readonly number[]).includes(value))(
+      value["statusCode"],
+    );
 
   export const schema = {
     kind: "Object",
@@ -6241,22 +6959,21 @@ export namespace ShaclmateOperationErrorSpecificProperties {
   ) => Either<Error, ShaclmateOperationErrorSpecificProperties.Discriminated> =
     (parameters = {}) =>
       $sequenceRecord({
-        $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+        $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
           defaultNamespace: parameters.$defaultNamespace,
         }),
         termType: Right("ShaclmateOperationErrorSpecificProperties" as const),
-        httpBinding: $convertToMaybe($identityConversionFunction)(
-          parameters.httpBinding,
-          {
+        httpBinding: $Maybe
+          .fromJs($identityFromJsFunction)(parameters.httpBinding, {
             defaultNamespace: parameters.$defaultNamespace,
-          },
-        ).chain((value) =>
-          $validateMaybe($identityValidationFunction)(
-            ShaclmateOperationErrorSpecificProperties.schema.properties
-              .httpBinding.type,
-            value,
+          })
+          .chain((value) =>
+            $Maybe.validate($identityValidationFunction)(
+              ShaclmateOperationErrorSpecificProperties.schema.properties
+                .httpBinding.type,
+              value,
+            ),
           ),
-        ),
       }).map((object) =>
         $monkeyPatchObject(object, {
           $toString: ShaclmateOperationErrorSpecificProperties.$toString,
@@ -6288,17 +7005,30 @@ export namespace ShaclmateOperationErrorSpecificProperties {
     readonly termType: "ShaclmateOperationErrorSpecificProperties";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      ShaclmateOperationErrorSpecificProperties.is(value) &&
+      "termType" in value &&
+      value["termType"] === "ShaclmateOperationErrorSpecificProperties";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const isShaclmateOperationErrorSpecificProperties: $ObjectTypeGuardFunction<
-    ShaclmateOperationErrorSpecificProperties.Discriminated
-  > = (
-    object,
-  ): object is ShaclmateOperationErrorSpecificProperties.Discriminated =>
-    object.termType === "ShaclmateOperationErrorSpecificProperties";
+  export const is: $TypeGuardFunction<
+    ShaclmateOperationErrorSpecificProperties
+  > = (value: unknown): value is ShaclmateOperationErrorSpecificProperties =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "httpBinding" in value &&
+    $Maybe.is(shaclmate_OperationErrorHttpBinding.is)(value["httpBinding"]);
 
   export const schema = {
     kind: "Object",
@@ -6415,15 +7145,25 @@ export namespace shaclmate_OperationError {
     readonly termType: "shaclmate_OperationError";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_OperationError.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_OperationError";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const isshaclmate_OperationError: $ObjectTypeGuardFunction<
-    shaclmate_OperationError.Discriminated
-  > = (object): object is shaclmate_OperationError.Discriminated =>
-    object.termType === "shaclmate_OperationError";
+  export const is: $TypeGuardFunction<shaclmate_OperationError> = (
+    value: unknown,
+  ): value is shaclmate_OperationError.Discriminated =>
+    sh_NodeShape.is(value) &&
+    ShaclmateOperationErrorSpecificProperties.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
@@ -6592,79 +7332,86 @@ export namespace shaclmate_Operation {
   ) => Either<Error, shaclmate_Operation.Discriminated> = (parameters) =>
     $sequenceRecord({
       termType: Right("shaclmate_Operation" as const),
-      comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.comment.type,
-          value,
-        ),
-      ),
-      errors: $convertToScalarSet(
-        <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-          value:
-            | NamedNode
-            | shaclmate_OperationError.Discriminated
-            | (keyof $DefaultNamespaceT & string),
-          options: { defaultNamespace: $DefaultNamespaceT | undefined },
-        ): Either<
-          Error,
-          NamedNode | shaclmate_OperationError.Discriminated
-        > => {
-          switch (typeof value) {
-            case "object":
-              return Either.of(value);
-            case "string":
-              return $convertToIri(value, options);
-            default:
-              value satisfies never;
-              throw new Error("should never reach this point");
-          }
-        },
-      )(parameters.errors, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Operation.schema.properties.errors.type,
-          value,
-        ),
-      ),
-      httpBinding: $convertToMaybe($identityConversionFunction)(
-        parameters.httpBinding,
-        {
+      comment: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.comment, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_Operation.schema.properties.httpBinding.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.comment.type,
+            value,
+          ),
         ),
-      ),
-      input: $convertToMaybe($identityConversionFunction)(parameters.input, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_Operation.schema.properties.input.type,
-          value,
+      errors: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | shaclmate_OperationError.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<
+            Error,
+            NamedNode | shaclmate_OperationError.Discriminated
+          > => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.errors, { defaultNamespace: parameters.$defaultNamespace })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Operation.schema.properties.errors.type,
+            value,
+          ),
         ),
-      ),
-      label: $convertToScalarSet($convertToLiteral)(parameters.label, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.label.type,
-          value,
+      httpBinding: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.httpBinding, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            shaclmate_Operation.schema.properties.httpBinding.type,
+            value,
+          ),
         ),
-      ),
+      input: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.input, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            shaclmate_Operation.schema.properties.input.type,
+            value,
+          ),
+        ),
+      label: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.label, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.label.type,
+            value,
+          ),
+        ),
       name: Either.of(parameters.name),
-      output: $convertToMaybe($identityConversionFunction)(parameters.output, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          shaclmate_Operation.schema.properties.output.type,
-          value,
+      output: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.output, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            shaclmate_Operation.schema.properties.output.type,
+            value,
+          ),
         ),
-      ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: shaclmate_Operation.$toString }),
     );
@@ -6719,15 +7466,47 @@ export namespace shaclmate_Operation {
     readonly termType: "shaclmate_Operation";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      shaclmate_Operation.is(value) &&
+      "termType" in value &&
+      value["termType"] === "shaclmate_Operation";
+  }
+
   export type Identifier = BlankNode;
   export namespace Identifier {
     export const parse = $BlankNode.parse;
   }
 
-  export const isshaclmate_Operation: $ObjectTypeGuardFunction<
-    shaclmate_Operation.Discriminated
-  > = (object): object is shaclmate_Operation.Discriminated =>
-    object.termType === "shaclmate_Operation";
+  export const is: $TypeGuardFunction<shaclmate_Operation> = (
+    value: unknown,
+  ): value is shaclmate_Operation =>
+    typeof value === "object" &&
+    value !== null &&
+    "comment" in value &&
+    $Array.is($Literal.is)(value["comment"]) &&
+    "errors" in value &&
+    $Array.is(
+      ((
+        value: unknown,
+      ): value is NamedNode | shaclmate_OperationError.Discriminated =>
+        $NamedNode.is(value) ||
+        shaclmate_OperationError.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | shaclmate_OperationError.Discriminated
+      >,
+    )(value["errors"]) &&
+    "httpBinding" in value &&
+    $Maybe.is(shaclmate_OperationHttpBinding.is)(value["httpBinding"]) &&
+    "input" in value &&
+    $Maybe.is(shaclmate_OperationInput.is)(value["input"]) &&
+    "label" in value &&
+    $Array.is($Literal.is)(value["label"]) &&
+    "name" in value &&
+    $String.is(value["name"]) &&
+    "output" in value &&
+    $Maybe.is(shaclmate_OperationOutput.is)(value["output"]);
 
   export const schema = {
     kind: "Object",
@@ -6867,11 +7646,9 @@ export namespace sh_Shape {
     export const parse = $Identifier.parse;
   }
 
-  export const issh_Shape: $ObjectTypeGuardFunction<sh_Shape> = (
-    object,
-  ): object is sh_Shape =>
-    sh_NodeShape.issh_NodeShape(object) ||
-    sh_PropertyShape.issh_PropertyShape(object);
+  export const is: $TypeGuardFunction<sh_Shape> = (
+    value: unknown,
+  ): value is sh_Shape => sh_NodeShape.is(value) || sh_PropertyShape.is(value);
 
   export const schema = {
     kind: "ObjectDiscriminatedUnion",
@@ -6893,10 +7670,10 @@ export namespace sh_Shape {
     sh_Shape.Identifier,
     sh_Shape
   > = (object, options) => {
-    if (sh_NodeShape.issh_NodeShape(object)) {
+    if (object["termType"] === "sh_NodeShape") {
       return sh_NodeShape.toRdfResource(object, options);
     }
-    if (sh_PropertyShape.issh_PropertyShape(object)) {
+    if (object["termType"] === "sh_PropertyShape") {
       return sh_PropertyShape.toRdfResource(object, options);
     }
     throw new Error("unrecognized type");
@@ -6991,26 +7768,30 @@ export namespace sh_PropertyGroup {
     parameters?: sh_PropertyGroup.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, sh_PropertyGroup.Discriminated> = (parameters = {}) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("sh_PropertyGroup" as const),
-      comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.comment.type,
-          value,
+      comment: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.comment, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.comment.type,
+            value,
+          ),
         ),
-      ),
-      label: $convertToScalarSet($convertToLiteral)(parameters.label, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.label.type,
-          value,
+      label: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.label, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.label.type,
+            value,
+          ),
         ),
-      ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: sh_PropertyGroup.$toString }),
     );
@@ -7053,15 +7834,32 @@ export namespace sh_PropertyGroup {
     readonly termType: "sh_PropertyGroup";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      sh_PropertyGroup.is(value) &&
+      "termType" in value &&
+      value["termType"] === "sh_PropertyGroup";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const issh_PropertyGroup: $ObjectTypeGuardFunction<
-    sh_PropertyGroup.Discriminated
-  > = (object): object is sh_PropertyGroup.Discriminated =>
-    object.termType === "sh_PropertyGroup";
+  export const is: $TypeGuardFunction<sh_PropertyGroup> = (
+    value: unknown,
+  ): value is sh_PropertyGroup =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "comment" in value &&
+    $Array.is($Literal.is)(value["comment"]) &&
+    "label" in value &&
+    $Array.is($Literal.is)(value["label"]);
 
   export const schema = {
     kind: "Object",
@@ -7193,61 +7991,70 @@ export namespace rdfs_Class {
     parameters: rdfs_Class.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, rdfs_Class.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("rdfs_Class" as const),
-      comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.comment.type,
-          value,
-        ),
-      ),
-      isDefinedBy: $convertToMaybe($convertToIri)(parameters.isDefinedBy, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.isDefinedBy.type,
-          value,
-        ),
-      ),
-      label: $convertToScalarSet($convertToLiteral)(parameters.label, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.label.type,
-          value,
-        ),
-      ),
-      seeAlso: $convertToScalarSet($identityConversionFunction)(
-        parameters.seeAlso,
-        {
+      comment: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.comment, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          rdfs_Class.schema.properties.seeAlso.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.comment.type,
+            value,
+          ),
         ),
-      ),
-      subClassOf: $convertToScalarSet($convertToIri)(parameters.subClassOf, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          sh_BaseShape.schema.properties.subClassOf.type,
-          value,
+      isDefinedBy: $Maybe
+        .fromJs($NamedNode.fromJs)(parameters.isDefinedBy, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.isDefinedBy.type,
+            value,
+          ),
         ),
-      ),
-      type: $convertToScalarSet($convertToIri)(parameters.type, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.type.type,
-          value,
+      label: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.label, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.label.type,
+            value,
+          ),
         ),
-      ),
+      seeAlso: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.seeAlso, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            rdfs_Class.schema.properties.seeAlso.type,
+            value,
+          ),
+        ),
+      subClassOf: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.subClassOf, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.subClassOf.type,
+            value,
+          ),
+        ),
+      type: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.type, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.type.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: rdfs_Class.$toString }),
     );
@@ -7300,15 +8107,44 @@ export namespace rdfs_Class {
 
   export type Discriminated = rdfs_Class & { readonly termType: "rdfs_Class" };
 
-  export type Identifier = NamedNode;
-  export namespace Identifier {
-    export const parse = $parseIri;
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      rdfs_Class.is(value) &&
+      "termType" in value &&
+      value["termType"] === "rdfs_Class";
   }
 
-  export const isrdfs_Class: $ObjectTypeGuardFunction<
-    rdfs_Class.Discriminated
-  > = (object): object is rdfs_Class.Discriminated =>
-    object.termType === "rdfs_Class";
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<rdfs_Class> = (
+    value: unknown,
+  ): value is rdfs_Class =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "comment" in value &&
+    $Array.is($Literal.is)(value["comment"]) &&
+    "isDefinedBy" in value &&
+    $Maybe.is($NamedNode.is)(value["isDefinedBy"]) &&
+    "label" in value &&
+    $Array.is($Literal.is)(value["label"]) &&
+    "seeAlso" in value &&
+    $Array.is(
+      ((value) =>
+        $NamedNode.is(value) ||
+        $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
+    )(value["seeAlso"]) &&
+    "subClassOf" in value &&
+    $Array.is($NamedNode.is)(value["subClassOf"]) &&
+    "type" in value &&
+    $Array.is($NamedNode.is)(value["type"]);
 
   export const schema = {
     kind: "Object",
@@ -7475,58 +8311,65 @@ export namespace rdf_Statement {
     parameters: rdf_Statement.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, rdf_Statement.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(parameters.$identifier, {
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("rdf_Statement" as const),
-      comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.comment.type,
-          value,
+      comment: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.comment, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.comment.type,
+            value,
+          ),
         ),
-      ),
-      isDefinedBy: $convertToMaybe($convertToIri)(parameters.isDefinedBy, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.isDefinedBy.type,
-          value,
+      isDefinedBy: $Maybe
+        .fromJs($NamedNode.fromJs)(parameters.isDefinedBy, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.isDefinedBy.type,
+            value,
+          ),
         ),
-      ),
-      label: $convertToScalarSet($convertToLiteral)(parameters.label, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.label.type,
-          value,
+      label: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.label, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.label.type,
+            value,
+          ),
         ),
-      ),
       object: Either.of(parameters.object),
-      predicate: $convertToIri(parameters.predicate, {
+      predicate: $NamedNode.fromJs(parameters.predicate, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
-      seeAlso: $convertToScalarSet($identityConversionFunction)(
-        parameters.seeAlso,
-        {
+      seeAlso: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.seeAlso, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          rdfs_Class.schema.properties.seeAlso.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            rdfs_Class.schema.properties.seeAlso.type,
+            value,
+          ),
         ),
-      ),
       subject: Either.of(parameters.subject),
-      type: $convertToScalarSet($convertToIri)(parameters.type, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.type.type,
-          value,
+      type: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.type, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.type.type,
+            value,
+          ),
         ),
-      ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: rdf_Statement.$toString }),
     );
@@ -7581,15 +8424,48 @@ export namespace rdf_Statement {
     readonly termType: "rdf_Statement";
   };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      rdf_Statement.is(value) &&
+      "termType" in value &&
+      value["termType"] === "rdf_Statement";
+  }
+
   export type Identifier = $Identifier;
   export namespace Identifier {
     export const parse = $Identifier.parse;
   }
 
-  export const isrdf_Statement: $ObjectTypeGuardFunction<
-    rdf_Statement.Discriminated
-  > = (object): object is rdf_Statement.Discriminated =>
-    object.termType === "rdf_Statement";
+  export const is: $TypeGuardFunction<rdf_Statement> = (
+    value: unknown,
+  ): value is rdf_Statement =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "comment" in value &&
+    $Array.is($Literal.is)(value["comment"]) &&
+    "isDefinedBy" in value &&
+    $Maybe.is($NamedNode.is)(value["isDefinedBy"]) &&
+    "label" in value &&
+    $Array.is($Literal.is)(value["label"]) &&
+    "object" in value &&
+    $Term.is(value["object"]) &&
+    "predicate" in value &&
+    $NamedNode.is(value["predicate"]) &&
+    "seeAlso" in value &&
+    $Array.is(
+      ((value) =>
+        $NamedNode.is(value) ||
+        $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
+    )(value["seeAlso"]) &&
+    "subject" in value &&
+    $Term.is(value["subject"]) &&
+    "type" in value &&
+    $Array.is($NamedNode.is)(value["type"]);
 
   export const schema = {
     kind: "Object",
@@ -7772,80 +8648,90 @@ export namespace rdf_Property {
     parameters: rdf_Property.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, rdf_Property.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("rdf_Property" as const),
-      comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.comment.type,
-          value,
-        ),
-      ),
-      domain: $convertToScalarSet($convertToIri)(parameters.domain, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          rdf_Property.schema.properties.domain.type,
-          value,
-        ),
-      ),
-      isDefinedBy: $convertToMaybe($convertToIri)(parameters.isDefinedBy, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $validateMaybe($identityValidationFunction)(
-          sh_BaseShape.schema.properties.isDefinedBy.type,
-          value,
-        ),
-      ),
-      label: $convertToScalarSet($convertToLiteral)(parameters.label, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.label.type,
-          value,
-        ),
-      ),
-      range: $convertToScalarSet($convertToIri)(parameters.range, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          rdf_Property.schema.properties.range.type,
-          value,
-        ),
-      ),
-      seeAlso: $convertToScalarSet($identityConversionFunction)(
-        parameters.seeAlso,
-        {
+      comment: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.comment, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          rdfs_Class.schema.properties.seeAlso.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.comment.type,
+            value,
+          ),
         ),
-      ),
-      subPropertyOf: $convertToScalarSet($convertToIri)(
-        parameters.subPropertyOf,
-        {
+      domain: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.domain, {
           defaultNamespace: parameters.$defaultNamespace,
-        },
-      ).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          rdf_Property.schema.properties.subPropertyOf.type,
-          value,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            rdf_Property.schema.properties.domain.type,
+            value,
+          ),
         ),
-      ),
-      type: $convertToScalarSet($convertToIri)(parameters.type, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          skos_ConceptScheme.schema.properties.type.type,
-          value,
+      isDefinedBy: $Maybe
+        .fromJs($NamedNode.fromJs)(parameters.isDefinedBy, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_BaseShape.schema.properties.isDefinedBy.type,
+            value,
+          ),
         ),
-      ),
+      label: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.label, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.label.type,
+            value,
+          ),
+        ),
+      range: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.range, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            rdf_Property.schema.properties.range.type,
+            value,
+          ),
+        ),
+      seeAlso: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.seeAlso, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            rdfs_Class.schema.properties.seeAlso.type,
+            value,
+          ),
+        ),
+      subPropertyOf: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.subPropertyOf, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            rdf_Property.schema.properties.subPropertyOf.type,
+            value,
+          ),
+        ),
+      type: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.type, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.type.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: rdf_Property.$toString }),
     );
@@ -7908,15 +8794,48 @@ export namespace rdf_Property {
     readonly termType: "rdf_Property";
   };
 
-  export type Identifier = NamedNode;
-  export namespace Identifier {
-    export const parse = $parseIri;
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      rdf_Property.is(value) &&
+      "termType" in value &&
+      value["termType"] === "rdf_Property";
   }
 
-  export const isrdf_Property: $ObjectTypeGuardFunction<
-    rdf_Property.Discriminated
-  > = (object): object is rdf_Property.Discriminated =>
-    object.termType === "rdf_Property";
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<rdf_Property> = (
+    value: unknown,
+  ): value is rdf_Property =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "comment" in value &&
+    $Array.is($Literal.is)(value["comment"]) &&
+    "domain" in value &&
+    $Array.is($NamedNode.is)(value["domain"]) &&
+    "isDefinedBy" in value &&
+    $Maybe.is($NamedNode.is)(value["isDefinedBy"]) &&
+    "label" in value &&
+    $Array.is($Literal.is)(value["label"]) &&
+    "range" in value &&
+    $Array.is($NamedNode.is)(value["range"]) &&
+    "seeAlso" in value &&
+    $Array.is(
+      ((value) =>
+        $NamedNode.is(value) ||
+        $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
+    )(value["seeAlso"]) &&
+    "subPropertyOf" in value &&
+    $Array.is($NamedNode.is)(value["subPropertyOf"]) &&
+    "type" in value &&
+    $Array.is($NamedNode.is)(value["type"]);
 
   export const schema = {
     kind: "Object",
@@ -8051,26 +8970,30 @@ export namespace owl_Ontology {
     parameters: owl_Ontology.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, owl_Ontology.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIriIdentifierProperty(parameters.$identifier, {
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("owl_Ontology" as const),
-      comment: $convertToScalarSet($convertToLiteral)(parameters.comment, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.comment.type,
-          value,
+      comment: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.comment, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.comment.type,
+            value,
+          ),
         ),
-      ),
-      label: $convertToScalarSet($convertToLiteral)(parameters.label, {
-        defaultNamespace: parameters.$defaultNamespace,
-      }).chain((value) =>
-        $Array.validate($identityValidationFunction)(
-          shaclmate_Service.schema.properties.label.type,
-          value,
+      label: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.label, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            shaclmate_Service.schema.properties.label.type,
+            value,
+          ),
         ),
-      ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: owl_Ontology.$toString }),
     );
@@ -8112,15 +9035,32 @@ export namespace owl_Ontology {
     readonly termType: "owl_Ontology";
   };
 
-  export type Identifier = NamedNode;
-  export namespace Identifier {
-    export const parse = $parseIri;
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      owl_Ontology.is(value) &&
+      "termType" in value &&
+      value["termType"] === "owl_Ontology";
   }
 
-  export const isowl_Ontology: $ObjectTypeGuardFunction<
-    owl_Ontology.Discriminated
-  > = (object): object is owl_Ontology.Discriminated =>
-    object.termType === "owl_Ontology";
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<owl_Ontology> = (
+    value: unknown,
+  ): value is owl_Ontology =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "comment" in value &&
+    $Array.is($Literal.is)(value["comment"]) &&
+    "label" in value &&
+    $Array.is($Literal.is)(value["label"]);
 
   export const schema = {
     kind: "Object",
@@ -8249,6 +9189,160 @@ export type $Object =
   | shaclmate_OperationOutput.Discriminated;
 
 export namespace $Object {
+  export function isowl_Ontology(
+    object: $Object,
+  ): object is owl_Ontology.Discriminated {
+    return object.termType === "owl_Ontology";
+  }
+
+  export function isrdf_Property(
+    object: $Object,
+  ): object is rdf_Property.Discriminated {
+    return object.termType === "rdf_Property";
+  }
+
+  export function isrdf_Statement(
+    object: $Object,
+  ): object is rdf_Statement.Discriminated {
+    return object.termType === "rdf_Statement";
+  }
+
+  export function isrdfs_Class(
+    object: $Object,
+  ): object is rdfs_Class.Discriminated {
+    return object.termType === "rdfs_Class";
+  }
+
+  export function issh_BaseShape(
+    object: $Object,
+  ): object is sh_BaseShape.Discriminated {
+    return object.termType === "sh_BaseShape";
+  }
+
+  export function issh_NodeShapeSpecificProperties(
+    object: $Object,
+  ): object is sh_NodeShapeSpecificProperties.Discriminated {
+    return object.termType === "sh_NodeShapeSpecificProperties";
+  }
+
+  export function issh_PropertyGroup(
+    object: $Object,
+  ): object is sh_PropertyGroup.Discriminated {
+    return object.termType === "sh_PropertyGroup";
+  }
+
+  export function issh_PropertyShapeSpecificProperties(
+    object: $Object,
+  ): object is sh_PropertyShapeSpecificProperties.Discriminated {
+    return object.termType === "sh_PropertyShapeSpecificProperties";
+  }
+
+  export function isshaclmate_Operation(
+    object: $Object,
+  ): object is shaclmate_Operation.Discriminated {
+    return object.termType === "shaclmate_Operation";
+  }
+
+  export function isshaclmate_OperationErrorHttpBinding(
+    object: $Object,
+  ): object is shaclmate_OperationErrorHttpBinding.Discriminated {
+    return object.termType === "shaclmate_OperationErrorHttpBinding";
+  }
+
+  export function isshaclmate_OperationHttpBinding(
+    object: $Object,
+  ): object is shaclmate_OperationHttpBinding.Discriminated {
+    return object.termType === "shaclmate_OperationHttpBinding";
+  }
+
+  export function isshaclmate_OperationInputHttpBinding(
+    object: $Object,
+  ): object is shaclmate_OperationInputHttpBinding.Discriminated {
+    return object.termType === "shaclmate_OperationInputHttpBinding";
+  }
+
+  export function isshaclmate_OperationOutputHttpBinding(
+    object: $Object,
+  ): object is shaclmate_OperationOutputHttpBinding.Discriminated {
+    return object.termType === "shaclmate_OperationOutputHttpBinding";
+  }
+
+  export function isshaclmate_Service(
+    object: $Object,
+  ): object is shaclmate_Service.Discriminated {
+    return object.termType === "shaclmate_Service";
+  }
+
+  export function isShaclmateOperationErrorSpecificProperties(
+    object: $Object,
+  ): object is ShaclmateOperationErrorSpecificProperties.Discriminated {
+    return object.termType === "ShaclmateOperationErrorSpecificProperties";
+  }
+
+  export function isShaclmateOperationInputSpecificProperties(
+    object: $Object,
+  ): object is ShaclmateOperationInputSpecificProperties.Discriminated {
+    return object.termType === "ShaclmateOperationInputSpecificProperties";
+  }
+
+  export function isShaclmateOperationOutputSpecificProperties(
+    object: $Object,
+  ): object is ShaclmateOperationOutputSpecificProperties.Discriminated {
+    return object.termType === "ShaclmateOperationOutputSpecificProperties";
+  }
+
+  export function isskos_Concept(
+    object: $Object,
+  ): object is skos_Concept.Discriminated {
+    return object.termType === "skos_Concept";
+  }
+
+  export function isskos_ConceptScheme(
+    object: $Object,
+  ): object is skos_ConceptScheme.Discriminated {
+    return object.termType === "skos_ConceptScheme";
+  }
+
+  export function issh_Shape(object: $Object): object is sh_Shape {
+    switch (object.termType) {
+      case "sh_NodeShape":
+      case "sh_PropertyShape":
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  export function issh_NodeShape(
+    object: $Object,
+  ): object is sh_NodeShape.Discriminated {
+    return object.termType === "sh_NodeShape";
+  }
+
+  export function issh_PropertyShape(
+    object: $Object,
+  ): object is sh_PropertyShape.Discriminated {
+    return object.termType === "sh_PropertyShape";
+  }
+
+  export function isshaclmate_OperationError(
+    object: $Object,
+  ): object is shaclmate_OperationError.Discriminated {
+    return object.termType === "shaclmate_OperationError";
+  }
+
+  export function isshaclmate_OperationInput(
+    object: $Object,
+  ): object is shaclmate_OperationInput.Discriminated {
+    return object.termType === "shaclmate_OperationInput";
+  }
+
+  export function isshaclmate_OperationOutput(
+    object: $Object,
+  ): object is shaclmate_OperationOutput.Discriminated {
+    return object.termType === "shaclmate_OperationOutput";
+  }
+
   export const toRdfResource: $ToRdfResourceFunction<
     Resource.Identifier,
     $Object
