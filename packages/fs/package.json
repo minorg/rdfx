@@ -1,14 +1,14 @@
 {
   "dependencies": {
-    "@rdfx/collection": "0.0.76",
-    "@rdfx/data-factory": "0.0.76",
-    "@rdfx/format": "0.0.76",
-    "@rdfx/graph-store": "0.0.76",
-    "@rdfx/logger": "0.0.76",
-    "@rdfx/parser": "0.0.76",
-    "@rdfx/serializer": "0.0.76",
-    "@rdfx/stream": "0.0.76",
-    "@rdfx/string": "0.0.76",
+    "@rdfx/collection": "0.0.77",
+    "@rdfx/data-factory": "0.0.77",
+    "@rdfx/format": "0.0.77",
+    "@rdfx/graph-store": "0.0.77",
+    "@rdfx/logger": "0.0.77",
+    "@rdfx/parser": "0.0.77",
+    "@rdfx/serializer": "0.0.77",
+    "@rdfx/stream": "0.0.77",
+    "@rdfx/string": "0.0.77",
     "@rdfjs/types": "~2.0.1",
     "@types/node": "^24",
     "@types/unbzip2-stream": "~1.4.3",
@@ -18,7 +18,7 @@
   },
   "description": "Read and write RDF from and to the file system",
   "devDependencies": {
-    "@rdfx/testing": "0.0.76"
+    "@rdfx/testing": "0.0.77"
   },
   "files": [
     "LICENSE",
@@ -44,5 +44,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.76"
+  "version": "0.0.77"
 }

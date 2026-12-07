@@ -1,9 +1,9 @@
 {
   "dependencies": {
-    "@rdfx/collection": "0.0.76",
-    "@rdfx/iri": "0.0.76",
-    "@rdfx/logger": "0.0.76",
-    "@rdfx/resource": "0.0.76",
+    "@rdfx/collection": "0.0.77",
+    "@rdfx/iri": "0.0.77",
+    "@rdfx/logger": "0.0.77",
+    "@rdfx/resource": "0.0.77",
     "@rdfjs/types": "~2.0.1",
     "fast-formula-parser": "1.0.19",
     "js-sha256": "~0.11.1",
@@ -15,12 +15,12 @@
   },
   "description": "Read and write RDF from and to spreadsheets",
   "devDependencies": {
-    "@rdfx/data-factory": "0.0.76",
-    "@rdfx/literal": "0.0.76",
-    "@rdfx/string": "0.0.76",
-    "@rdfx/testing": "0.0.76",
-    "@shaclmate/cli": "4.0.115",
-    "@tpluscode/rdf-ns-builders": "~4.3.0",
+    "@rdfx/data-factory": "0.0.77",
+    "@rdfx/literal": "0.0.77",
+    "@rdfx/string": "0.0.77",
+    "@rdfx/testing": "0.0.77",
+    "@shaclmate/cli": "4.0.118",
+    "@tpluscode/rdf-ns-builders": "~7.0.0",
     "@types/node": "^24",
     "decimal.js": "~10.6.0",
     "libreoffice-convert": "~1.8.1",
@@ -50,5 +50,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.76"
+  "version": "0.0.77"
 }
