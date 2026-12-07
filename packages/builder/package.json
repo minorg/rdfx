@@ -16,9 +16,9 @@
     "@rdfx/fs": "0.0.76",
     "@rdfx/logger": "0.0.76",
     "@rdfx/testing": "0.0.76",
-    "@shaclmate/compiler": "4.0.115",
-    "@shaclmate/validator": "4.0.115",
-    "@tpluscode/rdf-ns-builders": "~4.3.0"
+    "@shaclmate/compiler": "4.0.118",
+    "@shaclmate/validator": "4.0.118",
+    "@tpluscode/rdf-ns-builders": "~7.0.0"
   },
   "files": [
     "LICENSE",

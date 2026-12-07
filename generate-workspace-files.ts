@@ -7,7 +7,7 @@ import type { CompilerOptions } from "typescript";
 
 const VERSION = "0.0.76";
 
-const shaclmateVersion = "4.0.115";
+const shaclmateVersion = "4.0.118";
 const vitestVersion = "~4.1.5";
 
 const externalDependencies = {
@@ -29,7 +29,7 @@ const externalDependencies = {
   "@shaclmate/cli": shaclmateVersion,
   "@shaclmate/compiler": shaclmateVersion,
   "@shaclmate/validator": shaclmateVersion,
-  "@tpluscode/rdf-ns-builders": "~4.3.0",
+  "@tpluscode/rdf-ns-builders": "~7.0.0",
   "@tsconfig/node24": "^24",
   "@tsconfig/strictest": "~2.0.8",
   "@types/n3": "~1.26.0",
