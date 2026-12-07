@@ -5,7 +5,7 @@ import path from "node:path";
 import url from "node:url";
 import type { CompilerOptions } from "typescript";
 
-const VERSION = "0.0.76";
+const VERSION = "0.0.77";
 
 const shaclmateVersion = "4.0.118";
 const vitestVersion = "~4.1.5";

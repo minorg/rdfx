@@ -1,16 +1,16 @@
 {
   "dependencies": {
-    "@rdfx/collection": "0.0.76",
-    "@rdfx/literal": "0.0.76",
-    "@rdfx/string": "0.0.76",
+    "@rdfx/collection": "0.0.77",
+    "@rdfx/literal": "0.0.77",
+    "@rdfx/string": "0.0.77",
     "@rdfjs/types": "~2.0.1",
     "decimal.js": "~10.6.0",
     "purify-ts": "~2.1.4"
   },
   "description": "Resource abstraction over RDF/JS datasets",
   "devDependencies": {
-    "@rdfx/data-factory": "0.0.76",
-    "@rdfx/testing": "0.0.76",
+    "@rdfx/data-factory": "0.0.77",
+    "@rdfx/testing": "0.0.77",
     "@tpluscode/rdf-ns-builders": "~7.0.0",
     "housemd": "0.1.3",
     "ts-invariant": "~0.10.3"
@@ -40,5 +40,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.76"
+  "version": "0.0.77"
 }
