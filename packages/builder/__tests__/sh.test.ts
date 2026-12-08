@@ -68,11 +68,6 @@ describe("sh", () => {
     ).unsafeCoerce();
     for (const shape of shapes) {
       shapesGraph.shape(shape.$identifier()).unsafeCoerce();
-      // if (sh_NodeShape.issh_NodeShape(shape)) {
-      //   expect(parsedShape.$type).toStrictEqual("NodeShape");
-      // } else {
-      //   expect(parsedShape.$type).toStrictEqual("PropertyShape");
-      // }
     }
   }
 

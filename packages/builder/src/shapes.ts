@@ -3303,6 +3303,8 @@ export namespace sh_PropertyShapeSpecificProperties {
 export type sh_BaseShape = {
   readonly $identifier: () => sh_BaseShape.Identifier;
 
+  readonly altLabels: readonly rdfx_LangStringOrString[];
+
   readonly and: Maybe<readonly (NamedNode | sh_Shape)[]>;
 
   readonly classes: readonly NamedNode[];
@@ -3316,6 +3318,8 @@ export type sh_BaseShape = {
   readonly flags: Maybe<string>;
 
   readonly hasValues: readonly (NamedNode | Literal)[];
+
+  readonly hiddenLabels: readonly rdfx_LangStringOrString[];
 
   /**
    * Whether to ignore this shape in code generation, defaults to false
@@ -3365,6 +3369,8 @@ export type sh_BaseShape = {
 
   readonly pattern: Maybe<string>;
 
+  readonly prefLabel: readonly rdfx_LangStringOrString[];
+
   readonly severity: Maybe<sh_Severity>;
 
   readonly shaclmateName: Maybe<string>;
@@ -3389,6 +3395,19 @@ export namespace sh_BaseShape {
     sh_BaseShape.Identifier,
     sh_BaseShape
   > = (parameters) => {
+    parameters.resource.add(
+      skos_ConceptScheme.schema.properties.altLabels.path,
+      parameters.object.altLabels.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath: skos_ConceptScheme.schema.properties.altLabels.path,
+        }),
+      ),
+      parameters.graph,
+    );
     parameters.resource.add(
       sh_BaseShape.schema.properties.and.path,
       parameters.object.and.toList().flatMap((value) => [
@@ -3498,6 +3517,19 @@ export namespace sh_BaseShape {
     parameters.resource.add(
       sh_BaseShape.schema.properties.hasValues.path,
       parameters.object.hasValues.flatMap((item) => [item]),
+      parameters.graph,
+    );
+    parameters.resource.add(
+      skos_ConceptScheme.schema.properties.hiddenLabels.path,
+      parameters.object.hiddenLabels.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabels.path,
+        }),
+      ),
       parameters.graph,
     );
     parameters.resource.add(
@@ -3819,6 +3851,19 @@ export namespace sh_BaseShape {
       parameters.graph,
     );
     parameters.resource.add(
+      skos_ConceptScheme.schema.properties.prefLabel.path,
+      parameters.object.prefLabel.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath: skos_ConceptScheme.schema.properties.prefLabel.path,
+        }),
+      ),
+      parameters.graph,
+    );
+    parameters.resource.add(
       sh_BaseShape.schema.properties.severity.path,
       parameters.object.severity.toList(),
       parameters.graph,
@@ -3955,6 +4000,16 @@ export namespace sh_BaseShape {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("sh_BaseShape" as const),
+      altLabels: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.altLabels, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.altLabels.type,
+            value,
+          ),
+        ),
       and: $Maybe
         .fromJs(
           $List.fromJs(
@@ -4037,6 +4092,16 @@ export namespace sh_BaseShape {
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
             sh_BaseShape.schema.properties.hasValues.type,
+            value,
+          ),
+        ),
+      hiddenLabels: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.hiddenLabels, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.hiddenLabels.type,
             value,
           ),
         ),
@@ -4272,6 +4337,16 @@ export namespace sh_BaseShape {
             value,
           ),
         ),
+      prefLabel: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.prefLabel, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.prefLabel.type,
+            value,
+          ),
+        ),
       severity: $Maybe
         .fromJs($ConstNamedNode.fromJs<sh_Severity["value"]>)(
           parameters.severity,
@@ -4393,6 +4468,7 @@ export namespace sh_BaseShape {
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
+    readonly altLabels?: string | Literal | readonly (string | Literal)[];
     readonly and?:
       | readonly (NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string))[]
       | Maybe<readonly (NamedNode | sh_Shape)[]>;
@@ -4417,6 +4493,7 @@ export namespace sh_BaseShape {
     readonly hasValues?:
       | (NamedNode | Literal)
       | readonly (NamedNode | Literal)[];
+    readonly hiddenLabels?: string | Literal | readonly (string | Literal)[];
     readonly ignore?: boolean;
     readonly in_?:
       | readonly (NamedNode | Literal)[]
@@ -4515,6 +4592,7 @@ export namespace sh_BaseShape {
       | readonly (NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string))[]
       | Maybe<readonly (NamedNode | sh_Shape)[]>;
     readonly pattern?: string | Maybe<string>;
+    readonly prefLabel?: string | Literal | readonly (string | Literal)[];
     readonly severity?: sh_Severity["value"] | sh_Severity | Maybe<sh_Severity>;
     readonly shaclmateName?: string | Maybe<string>;
     readonly subClassOf?:
@@ -4578,6 +4656,8 @@ export namespace sh_BaseShape {
     "$identifier" in value &&
     typeof value["$identifier"] === "function" &&
     $Identifier.is(value["$identifier"]()) &&
+    "altLabels" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["altLabels"]) &&
     "and" in value &&
     $Maybe.is(
       $Array.is(
@@ -4604,6 +4684,8 @@ export namespace sh_BaseShape {
         $NamedNode.is(value) ||
         $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
     )(value["hasValues"]) &&
+    "hiddenLabels" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["hiddenLabels"]) &&
     "ignore" in value &&
     $Boolean.is(value["ignore"]) &&
     "in_" in value &&
@@ -4666,6 +4748,8 @@ export namespace sh_BaseShape {
     )(value["or"]) &&
     "pattern" in value &&
     $Maybe.is($String.is)(value["pattern"]) &&
+    "prefLabel" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["prefLabel"]) &&
     "severity" in value &&
     $Maybe.is($NamedNode.is)(value["severity"]) &&
     "shaclmateName" in value &&
@@ -4703,6 +4787,20 @@ export namespace sh_BaseShape {
       $identifier: {
         kind: "Identifier",
         type: { kind: "Identifier" } as const,
+      } as const,
+      altLabels: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2004/02/skos/core#altLabel",
+        ),
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
+            },
+            kind: "Set",
+          } as const;
+        },
       } as const,
       and: {
         kind: "Shacl",
@@ -4774,6 +4872,20 @@ export namespace sh_BaseShape {
           itemType: { kind: "Term", types: ["NamedNode", "Literal"] } as const,
           kind: "Set",
         } as const,
+      } as const,
+      hiddenLabels: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2004/02/skos/core#hiddenLabel",
+        ),
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
+            },
+            kind: "Set",
+          } as const;
+        },
       } as const,
       ignore: {
         kind: "Shacl",
@@ -4996,6 +5108,20 @@ export namespace sh_BaseShape {
           itemType: { datatype: $xsd_string, kind: "String" } as const,
           kind: "Option",
         } as const,
+      } as const,
+      prefLabel: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2004/02/skos/core#prefLabel",
+        ),
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
+            },
+            kind: "Set",
+          } as const;
+        },
       } as const,
       severity: {
         kind: "Shacl",
