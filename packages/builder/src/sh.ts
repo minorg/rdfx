@@ -274,7 +274,7 @@ export function sh<DefaultNamespaceT extends NamespaceBuilder>({
             }
 
             if (!name && !shaclmateName) {
-              name = key;
+              shaclmateName = key;
             }
 
             if (!path) {

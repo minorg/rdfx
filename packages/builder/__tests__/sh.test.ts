@@ -297,7 +297,7 @@ describe("sh", () => {
             "sh_PropertyShape",
           );
           const propertyShape = nodeShape.properties[0] as sh_PropertyShape;
-          expect(propertyShape.name.extract()).toStrictEqual("test");
+          expect(propertyShape.name).toEqual(["test"]);
           expect(
             (
               nodeShape.properties[0] as sh_PropertyShape
@@ -317,7 +317,7 @@ describe("sh", () => {
             "sh_PropertyShape",
           );
           const propertyShape = nodeShape.properties[0] as sh_PropertyShape;
-          expect(propertyShape.name.extract()).toStrictEqual("test2");
+          expect(propertyShape.name).toEqual(["test2"]);
           expect(propertyShape.shaclmateName.extract()).toBeUndefined();
         });
 
@@ -333,7 +333,7 @@ describe("sh", () => {
             "sh_PropertyShape",
           );
           const propertyShape = nodeShape.properties[0] as sh_PropertyShape;
-          expect(propertyShape.name.extract()).toBeUndefined();
+          expect(propertyShape.name).toHaveLength(0);
           expect(propertyShape.shaclmateName.extract()).toStrictEqual("test2");
         });
       });

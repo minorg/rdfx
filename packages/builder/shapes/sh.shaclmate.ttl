@@ -149,7 +149,6 @@ rdfx:ShPropertyShape-defaultValue
 
 rdfx:ShPropertyShape-description
     a sh:PropertyShape ;
-    sh:name "descriptions" ;
     sh:node rdfx:LangStringOrString ;
     sh:path sh:description .
 
@@ -208,7 +207,6 @@ rdfx:ShPropertyShape-minCount
 rdfx:ShPropertyShape-name
     shaclmate:display true ;
     a sh:PropertyShape ;
-    sh:name "names" ;
     sh:node rdfx:LangStringOrString ;
     sh:path sh:name .
 

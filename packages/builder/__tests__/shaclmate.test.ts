@@ -136,7 +136,7 @@ describe("shaclmate", () => {
         expect(error.properties[0].termType).toStrictEqual("sh_PropertyShape");
         const errorProperty = error.properties[0] as sh_PropertyShape;
         expect(errorProperty.datatype.extract()).toEqualRdfTerm(xsd.string);
-        expect(errorProperty.name.extract()).toStrictEqual("detail");
+        expect(errorProperty.name).toEqual(["detail"]);
       });
 
       it("input", ({ expect }) => {
@@ -146,7 +146,7 @@ describe("shaclmate", () => {
         expect(input?.properties[0].termType).toStrictEqual("sh_PropertyShape");
         const inputProperty = input!.properties[0] as sh_PropertyShape;
         expect(inputProperty.datatype.extract()).toEqualRdfTerm(xsd.string);
-        expect(inputProperty.name.extract()).toStrictEqual("inputProperty");
+        expect(inputProperty.name).toEqual(["inputProperty"]);
       });
 
       it("name", ({ expect }) => {
@@ -170,9 +170,7 @@ describe("shaclmate", () => {
         expect(outputNodeProperty.datatype.extract()).toEqualRdfTerm(
           xsd.string,
         );
-        expect(outputNodeProperty.name.extract()).toStrictEqual(
-          "outputProperty",
-        );
+        expect(outputNodeProperty.name).toEqual(["outputProperty"]);
       });
     });
 
@@ -241,7 +239,7 @@ describe("shaclmate", () => {
         expect(error.properties[0].termType).toStrictEqual("sh_PropertyShape");
         const errorProperty = error.properties[0] as sh_PropertyShape;
         expect(errorProperty.datatype.extract()).toEqualRdfTerm(xsd.string);
-        expect(errorProperty.name.extract()).toStrictEqual("detail");
+        expect(errorProperty.name).toEqual(["detail"]);
       });
 
       it("input", ({ expect }) => {
@@ -255,7 +253,7 @@ describe("shaclmate", () => {
         expect(input?.properties[0].termType).toStrictEqual("sh_PropertyShape");
         const inputProperty = input!.properties[0] as sh_PropertyShape;
         expect(inputProperty.datatype.extract()).toEqualRdfTerm(xsd.string);
-        expect(inputProperty.name.extract()).toStrictEqual("inputProperty");
+        expect(inputProperty.name).toEqual(["inputProperty"]);
       });
 
       it("output", ({ expect }) => {
@@ -279,9 +277,7 @@ describe("shaclmate", () => {
         expect(outputNodeProperty.datatype.extract()).toEqualRdfTerm(
           xsd.string,
         );
-        expect(outputNodeProperty.name.extract()).toStrictEqual(
-          "outputProperty",
-        );
+        expect(outputNodeProperty.name).toEqual(["outputProperty"]);
       });
     });
 
@@ -321,7 +317,7 @@ describe("shaclmate", () => {
       );
       const actualErrorProperty = actualError.properties[0] as sh_PropertyShape;
       expect(actualErrorProperty.datatype.extract()).toEqualRdfTerm(xsd.string);
-      expect(actualErrorProperty.name.extract()).toStrictEqual("detail");
+      expect(actualErrorProperty.name).toEqual(["detail"]);
     });
   });
 });

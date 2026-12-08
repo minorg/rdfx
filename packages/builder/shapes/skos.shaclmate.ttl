@@ -69,7 +69,6 @@ rdfx:skosAltLabel
 
 rdfx:skosDefinition
     a sh:PropertyShape ;
-    sh:name "definitions" ;
     sh:node rdfx:LangStringOrString ;
     sh:path skos:definition .
 
