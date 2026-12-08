@@ -6,6 +6,17 @@
 @prefix shaclmate: <http://purl.org/shaclmate/ontology#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+rdfx:LangStringOrString
+    shaclmate:name "rdfx_LangStringOrString" ;
+    a sh:NodeShape ;
+    sh:xone ([
+            sh:datatype xsd:string
+        ]
+        [
+            sh:datatype rdf:langString
+        ]
+    ) .
+
 rdfx:RdfProperty
     shaclmate:name "rdf_Property" ;
     shaclmate:rdfType rdf:Property ;
@@ -42,15 +53,4 @@ rdfx:rdfType
     a sh:PropertyShape ;
     sh:nodeKind sh:IRI ;
     sh:path rdf:type .
-
-rdfx:LangStringOrString
-    shaclmate:name "rdfx_LangStringOrString" ;
-    a sh:NodeShape ;
-    sh:xone ([
-            sh:datatype xsd:string
-        ]
-        [
-            sh:datatype rdf:langString
-        ]
-    ) .
 

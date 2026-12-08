@@ -149,8 +149,8 @@ rdfx:ShPropertyShape-defaultValue
 
 rdfx:ShPropertyShape-description
     a sh:PropertyShape ;
+    sh:name "descriptions" ;
     sh:node rdfx:LangStringOrString ;
-    sh:name "description" ;
     sh:path sh:description .
 
 rdfx:ShPropertyShape-disjoint
@@ -292,7 +292,7 @@ rdfx:ShShape-and
 
 rdfx:ShShape-class
     a sh:PropertyShape ;
-    sh:name "class_" ;
+    sh:name "classes" ;
     sh:nodeKind sh:IRI ;
     sh:path sh:class .
 

@@ -64,20 +64,20 @@ rdfx:SkosConceptScheme-topConcepts
 rdfx:skosAltLabel
     a sh:PropertyShape ;
     sh:name "altLabels" ;
-    sh:path skos:altLabel ;
-    sh:node rdfx:LangStringOrString .
+    sh:node rdfx:LangStringOrString ;
+    sh:path skos:altLabel .
 
 rdfx:skosDefinition
     a sh:PropertyShape ;
     sh:name "definitions" ;
-    sh:path skos:definition ;
-    sh:node rdfx:LangStringOrString .
+    sh:node rdfx:LangStringOrString ;
+    sh:path skos:definition .
 
 rdfx:skosHiddenLabel
     a sh:PropertyShape ;
     sh:name "hiddenLabels" ;
-    sh:path skos:hiddenLabel ;
-    sh:node rdfx:LangStringOrString .
+    sh:node rdfx:LangStringOrString ;
+    sh:path skos:hiddenLabel .
 
 rdfx:skosNotation
     a sh:PropertyShape ;
@@ -88,6 +88,6 @@ rdfx:skosNotation
 rdfx:skosPrefLabel
     a sh:PropertyShape ;
     sh:name "prefLabel" ;
-    sh:path skos:prefLabel ;
-    sh:node rdfx:LangStringOrString .
+    sh:node rdfx:LangStringOrString ;
+    sh:path skos:prefLabel .
 
