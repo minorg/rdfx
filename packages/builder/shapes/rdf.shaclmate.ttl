@@ -17,22 +17,22 @@ rdfx:RdfStatement
     shaclmate:name "rdf_Statement" ;
     shaclmate:rdfType rdf:Statement ;
     a rdfs:Class, sh:NodeShape ;
-    sh:property rdfx:rdfObject, rdfx:rdfPredicate, rdfx:rdfSubject, rdfx:rdfType, rdfx:rdfsComment, rdfx:rdfsIsDefinedBy, rdfx:rdfsLabel, rdfx:rdfsSeeAlso .
+    sh:property rdfx:RdfStatement-object, rdfx:RdfStatement-predicate, rdfx:RdfStatement-subject, rdfx:rdfType, rdfx:rdfsComment, rdfx:rdfsIsDefinedBy, rdfx:rdfsLabel, rdfx:rdfsSeeAlso .
 
-rdfx:rdfObject
+rdfx:RdfStatement-object
     a sh:PropertyShape ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path rdf:object .
 
-rdfx:rdfPredicate
+rdfx:RdfStatement-predicate
     a sh:PropertyShape ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:nodeKind sh:IRI ;
     sh:path rdf:predicate .
 
-rdfx:rdfSubject
+rdfx:RdfStatement-subject
     a sh:PropertyShape ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
@@ -42,4 +42,15 @@ rdfx:rdfType
     a sh:PropertyShape ;
     sh:nodeKind sh:IRI ;
     sh:path rdf:type .
+
+rdfx:LangStringOrString
+    shaclmate:name "rdfx_LangStringOrString" ;
+    a sh:NodeShape ;
+    sh:xone ([
+            sh:datatype xsd:string
+        ]
+        [
+            sh:datatype rdf:langString
+        ]
+    ) .
 
