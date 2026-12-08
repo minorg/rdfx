@@ -16,8 +16,8 @@
     "@rdfx/fs": "0.0.77",
     "@rdfx/logger": "0.0.77",
     "@rdfx/testing": "0.0.77",
-    "@shaclmate/compiler": "4.0.118",
-    "@shaclmate/validator": "4.0.118",
+    "@shaclmate/compiler": "4.0.120",
+    "@shaclmate/validator": "4.0.120",
     "@tpluscode/rdf-ns-builders": "~7.0.0"
   },
   "files": [
