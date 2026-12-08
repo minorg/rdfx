@@ -846,17 +846,17 @@ const $xsd_string = dataFactory.namedNode(
 export type skos_ConceptScheme = {
   readonly $identifier: () => skos_ConceptScheme.Identifier;
 
-  readonly altLabel: readonly (string | Literal)[];
+  readonly altLabels: readonly rdfx_LangStringOrString[];
 
   readonly concepts: readonly (NamedNode | skos_Concept.Discriminated)[];
 
-  readonly definition: readonly (string | Literal)[];
+  readonly definition: readonly rdfx_LangStringOrString[];
 
-  readonly hiddenLabel: readonly (string | Literal)[];
+  readonly hiddenLabels: readonly rdfx_LangStringOrString[];
 
-  readonly notation: readonly Literal[];
+  readonly notations: readonly Literal[];
 
-  readonly prefLabel: readonly (string | Literal)[];
+  readonly prefLabel: readonly rdfx_LangStringOrString[];
 
   readonly topConcepts: readonly (NamedNode | skos_Concept.Discriminated)[];
 
@@ -876,23 +876,14 @@ export namespace skos_ConceptScheme {
       );
     }
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.altLabel.path,
-      parameters.object.altLabel.flatMap((item) =>
-        ((value, _options): Literal[] => {
-          if (typeof value === "string") {
-            return [$literalFactory.string(value)];
-          }
-          if (typeof value === "object") {
-            return [value];
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
+      skos_ConceptScheme.schema.properties.altLabels.path,
+      parameters.object.altLabels.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.altLabel.path,
+          propertyPath: skos_ConceptScheme.schema.properties.altLabels.path,
         }),
       ),
       parameters.graph,
@@ -927,16 +918,7 @@ export namespace skos_ConceptScheme {
     parameters.resource.add(
       skos_ConceptScheme.schema.properties.definition.path,
       parameters.object.definition.flatMap((item) =>
-        ((value, _options): Literal[] => {
-          if (typeof value === "string") {
-            return [$literalFactory.string(value)];
-          }
-          if (typeof value === "object") {
-            return [value];
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
@@ -947,45 +929,27 @@ export namespace skos_ConceptScheme {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.hiddenLabel.path,
-      parameters.object.hiddenLabel.flatMap((item) =>
-        ((value, _options): Literal[] => {
-          if (typeof value === "string") {
-            return [$literalFactory.string(value)];
-          }
-          if (typeof value === "object") {
-            return [value];
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
+      skos_ConceptScheme.schema.properties.hiddenLabels.path,
+      parameters.object.hiddenLabels.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabel.path,
+          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabels.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.notation.path,
-      parameters.object.notation.flatMap((item) => [item]),
+      skos_ConceptScheme.schema.properties.notations.path,
+      parameters.object.notations.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
       skos_ConceptScheme.schema.properties.prefLabel.path,
       parameters.object.prefLabel.flatMap((item) =>
-        ((value, _options): Literal[] => {
-          if (typeof value === "string") {
-            return [$literalFactory.string(value)];
-          }
-          if (typeof value === "object") {
-            return [value];
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
@@ -1045,13 +1009,13 @@ export namespace skos_ConceptScheme {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("skos_ConceptScheme" as const),
-      altLabel: $Set
-        .fromJsScalar($identityFromJsFunction)(parameters.altLabel, {
+      altLabels: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.altLabels, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.altLabel.type,
+            skos_ConceptScheme.schema.properties.altLabels.type,
             value,
           ),
         ),
@@ -1084,7 +1048,7 @@ export namespace skos_ConceptScheme {
           ),
         ),
       definition: $Set
-        .fromJsScalar($identityFromJsFunction)(parameters.definition, {
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.definition, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
@@ -1093,28 +1057,28 @@ export namespace skos_ConceptScheme {
             value,
           ),
         ),
-      hiddenLabel: $Set
-        .fromJsScalar($identityFromJsFunction)(parameters.hiddenLabel, {
+      hiddenLabels: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.hiddenLabels, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.hiddenLabel.type,
+            skos_ConceptScheme.schema.properties.hiddenLabels.type,
             value,
           ),
         ),
-      notation: $Set
-        .fromJsScalar($Literal.fromJs)(parameters.notation, {
+      notations: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.notations, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.notation.type,
+            skos_ConceptScheme.schema.properties.notations.type,
             value,
           ),
         ),
       prefLabel: $Set
-        .fromJsScalar($identityFromJsFunction)(parameters.prefLabel, {
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.prefLabel, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
@@ -1173,7 +1137,7 @@ export namespace skos_ConceptScheme {
       | (() => skos_ConceptScheme.Identifier)
       | (keyof $DefaultNamespaceT & string)
       | NamedNode;
-    readonly altLabel?: string | Literal | readonly (string | Literal)[];
+    readonly altLabels?: string | Literal | readonly (string | Literal)[];
     readonly concepts?:
       | NamedNode
       | skos_Concept.Discriminated
@@ -1184,8 +1148,8 @@ export namespace skos_ConceptScheme {
           | (keyof $DefaultNamespaceT & string)
         )[];
     readonly definition?: string | Literal | readonly (string | Literal)[];
-    readonly hiddenLabel?: string | Literal | readonly (string | Literal)[];
-    readonly notation?:
+    readonly hiddenLabels?: string | Literal | readonly (string | Literal)[];
+    readonly notations?:
       | bigint
       | boolean
       | number
@@ -1242,12 +1206,8 @@ export namespace skos_ConceptScheme {
     "$identifier" in value &&
     typeof value["$identifier"] === "function" &&
     $NamedNode.is(value["$identifier"]()) &&
-    "altLabel" in value &&
-    $Array.is(
-      ((value: unknown): value is string | Literal =>
-        $String.is(value) ||
-        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
-    )(value["altLabel"]) &&
+    "altLabels" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["altLabels"]) &&
     "concepts" in value &&
     $Array.is(
       ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
@@ -1257,25 +1217,13 @@ export namespace skos_ConceptScheme {
       >,
     )(value["concepts"]) &&
     "definition" in value &&
-    $Array.is(
-      ((value: unknown): value is string | Literal =>
-        $String.is(value) ||
-        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
-    )(value["definition"]) &&
-    "hiddenLabel" in value &&
-    $Array.is(
-      ((value: unknown): value is string | Literal =>
-        $String.is(value) ||
-        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
-    )(value["hiddenLabel"]) &&
-    "notation" in value &&
-    $Array.is($Literal.is)(value["notation"]) &&
+    $Array.is(rdfx_LangStringOrString.is)(value["definition"]) &&
+    "hiddenLabels" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["hiddenLabels"]) &&
+    "notations" in value &&
+    $Array.is($Literal.is)(value["notations"]) &&
     "prefLabel" in value &&
-    $Array.is(
-      ((value: unknown): value is string | Literal =>
-        $String.is(value) ||
-        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
-    )(value["prefLabel"]) &&
+    $Array.is(rdfx_LangStringOrString.is)(value["prefLabel"]) &&
     "topConcepts" in value &&
     $Array.is(
       ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
@@ -1305,27 +1253,19 @@ export namespace skos_ConceptScheme {
           ),
         ],
       } as const,
-      altLabel: {
+      altLabels: {
         kind: "Shacl",
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#altLabel",
         ),
-        type: {
-          itemType: {
-            kind: "DiscriminatedUnion",
-            members: {
-              string: {
-                discriminantValues: ["string"],
-                type: { datatype: $xsd_string, kind: "String" } as const,
-              },
-              object: {
-                discriminantValues: ["object"],
-                type: { kind: "LangString" } as const,
-              },
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
             },
-          } as const,
-          kind: "Set",
-        } as const,
+            kind: "Set",
+          } as const;
+        },
       } as const,
       concepts: {
         kind: "Shacl",
@@ -1361,46 +1301,30 @@ export namespace skos_ConceptScheme {
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#definition",
         ),
-        type: {
-          itemType: {
-            kind: "DiscriminatedUnion",
-            members: {
-              string: {
-                discriminantValues: ["string"],
-                type: { datatype: $xsd_string, kind: "String" } as const,
-              },
-              object: {
-                discriminantValues: ["object"],
-                type: { kind: "LangString" } as const,
-              },
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
             },
-          } as const,
-          kind: "Set",
-        } as const,
+            kind: "Set",
+          } as const;
+        },
       } as const,
-      hiddenLabel: {
+      hiddenLabels: {
         kind: "Shacl",
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#hiddenLabel",
         ),
-        type: {
-          itemType: {
-            kind: "DiscriminatedUnion",
-            members: {
-              string: {
-                discriminantValues: ["string"],
-                type: { datatype: $xsd_string, kind: "String" } as const,
-              },
-              object: {
-                discriminantValues: ["object"],
-                type: { kind: "LangString" } as const,
-              },
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
             },
-          } as const,
-          kind: "Set",
-        } as const,
+            kind: "Set",
+          } as const;
+        },
       } as const,
-      notation: {
+      notations: {
         kind: "Shacl",
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#notation",
@@ -1412,22 +1336,14 @@ export namespace skos_ConceptScheme {
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#prefLabel",
         ),
-        type: {
-          itemType: {
-            kind: "DiscriminatedUnion",
-            members: {
-              string: {
-                discriminantValues: ["string"],
-                type: { datatype: $xsd_string, kind: "String" } as const,
-              },
-              object: {
-                discriminantValues: ["object"],
-                type: { kind: "LangString" } as const,
-              },
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
             },
-          } as const,
-          kind: "Set",
-        } as const,
+            kind: "Set",
+          } as const;
+        },
       } as const,
       topConcepts: {
         kind: "Shacl",
@@ -1497,17 +1413,17 @@ export namespace skos_ConceptScheme {
 export type skos_Concept = {
   readonly $identifier: () => skos_Concept.Identifier;
 
-  readonly altLabel: readonly (string | Literal)[];
+  readonly altLabels: readonly rdfx_LangStringOrString[];
 
   readonly broader: readonly (NamedNode | skos_Concept.Discriminated)[];
 
-  readonly definition: readonly (string | Literal)[];
+  readonly definition: readonly rdfx_LangStringOrString[];
 
-  readonly hiddenLabel: readonly (string | Literal)[];
+  readonly hiddenLabels: readonly rdfx_LangStringOrString[];
 
-  readonly notation: readonly Literal[];
+  readonly notations: readonly Literal[];
 
-  readonly prefLabel: readonly (string | Literal)[];
+  readonly prefLabel: readonly rdfx_LangStringOrString[];
 
   readonly type: readonly NamedNode[];
 };
@@ -1525,23 +1441,14 @@ export namespace skos_Concept {
       );
     }
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.altLabel.path,
-      parameters.object.altLabel.flatMap((item) =>
-        ((value, _options): Literal[] => {
-          if (typeof value === "string") {
-            return [$literalFactory.string(value)];
-          }
-          if (typeof value === "object") {
-            return [value];
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
+      skos_ConceptScheme.schema.properties.altLabels.path,
+      parameters.object.altLabels.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.altLabel.path,
+          propertyPath: skos_ConceptScheme.schema.properties.altLabels.path,
         }),
       ),
       parameters.graph,
@@ -1576,16 +1483,7 @@ export namespace skos_Concept {
     parameters.resource.add(
       skos_ConceptScheme.schema.properties.definition.path,
       parameters.object.definition.flatMap((item) =>
-        ((value, _options): Literal[] => {
-          if (typeof value === "string") {
-            return [$literalFactory.string(value)];
-          }
-          if (typeof value === "object") {
-            return [value];
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
@@ -1596,45 +1494,27 @@ export namespace skos_Concept {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.hiddenLabel.path,
-      parameters.object.hiddenLabel.flatMap((item) =>
-        ((value, _options): Literal[] => {
-          if (typeof value === "string") {
-            return [$literalFactory.string(value)];
-          }
-          if (typeof value === "object") {
-            return [value];
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
+      skos_ConceptScheme.schema.properties.hiddenLabels.path,
+      parameters.object.hiddenLabels.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabel.path,
+          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabels.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.notation.path,
-      parameters.object.notation.flatMap((item) => [item]),
+      skos_ConceptScheme.schema.properties.notations.path,
+      parameters.object.notations.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
       skos_ConceptScheme.schema.properties.prefLabel.path,
       parameters.object.prefLabel.flatMap((item) =>
-        ((value, _options): Literal[] => {
-          if (typeof value === "string") {
-            return [$literalFactory.string(value)];
-          }
-          if (typeof value === "object") {
-            return [value];
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
@@ -1667,13 +1547,13 @@ export namespace skos_Concept {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("skos_Concept" as const),
-      altLabel: $Set
-        .fromJsScalar($identityFromJsFunction)(parameters.altLabel, {
+      altLabels: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.altLabels, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.altLabel.type,
+            skos_ConceptScheme.schema.properties.altLabels.type,
             value,
           ),
         ),
@@ -1706,7 +1586,7 @@ export namespace skos_Concept {
           ),
         ),
       definition: $Set
-        .fromJsScalar($identityFromJsFunction)(parameters.definition, {
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.definition, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
@@ -1715,28 +1595,28 @@ export namespace skos_Concept {
             value,
           ),
         ),
-      hiddenLabel: $Set
-        .fromJsScalar($identityFromJsFunction)(parameters.hiddenLabel, {
+      hiddenLabels: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.hiddenLabels, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.hiddenLabel.type,
+            skos_ConceptScheme.schema.properties.hiddenLabels.type,
             value,
           ),
         ),
-      notation: $Set
-        .fromJsScalar($Literal.fromJs)(parameters.notation, {
+      notations: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.notations, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.notation.type,
+            skos_ConceptScheme.schema.properties.notations.type,
             value,
           ),
         ),
       prefLabel: $Set
-        .fromJsScalar($identityFromJsFunction)(parameters.prefLabel, {
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.prefLabel, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
@@ -1767,7 +1647,7 @@ export namespace skos_Concept {
       | (() => skos_Concept.Identifier)
       | (keyof $DefaultNamespaceT & string)
       | NamedNode;
-    readonly altLabel?: string | Literal | readonly (string | Literal)[];
+    readonly altLabels?: string | Literal | readonly (string | Literal)[];
     readonly broader?:
       | NamedNode
       | skos_Concept.Discriminated
@@ -1778,8 +1658,8 @@ export namespace skos_Concept {
           | (keyof $DefaultNamespaceT & string)
         )[];
     readonly definition?: string | Literal | readonly (string | Literal)[];
-    readonly hiddenLabel?: string | Literal | readonly (string | Literal)[];
-    readonly notation?:
+    readonly hiddenLabels?: string | Literal | readonly (string | Literal)[];
+    readonly notations?:
       | bigint
       | boolean
       | number
@@ -1827,12 +1707,8 @@ export namespace skos_Concept {
     "$identifier" in value &&
     typeof value["$identifier"] === "function" &&
     $NamedNode.is(value["$identifier"]()) &&
-    "altLabel" in value &&
-    $Array.is(
-      ((value: unknown): value is string | Literal =>
-        $String.is(value) ||
-        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
-    )(value["altLabel"]) &&
+    "altLabels" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["altLabels"]) &&
     "broader" in value &&
     $Array.is(
       ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
@@ -1842,25 +1718,13 @@ export namespace skos_Concept {
       >,
     )(value["broader"]) &&
     "definition" in value &&
-    $Array.is(
-      ((value: unknown): value is string | Literal =>
-        $String.is(value) ||
-        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
-    )(value["definition"]) &&
-    "hiddenLabel" in value &&
-    $Array.is(
-      ((value: unknown): value is string | Literal =>
-        $String.is(value) ||
-        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
-    )(value["hiddenLabel"]) &&
-    "notation" in value &&
-    $Array.is($Literal.is)(value["notation"]) &&
+    $Array.is(rdfx_LangStringOrString.is)(value["definition"]) &&
+    "hiddenLabels" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["hiddenLabels"]) &&
+    "notations" in value &&
+    $Array.is($Literal.is)(value["notations"]) &&
     "prefLabel" in value &&
-    $Array.is(
-      ((value: unknown): value is string | Literal =>
-        $String.is(value) ||
-        $LangString.is(value)) satisfies $TypeGuardFunction<string | Literal>,
-    )(value["prefLabel"]) &&
+    $Array.is(rdfx_LangStringOrString.is)(value["prefLabel"]) &&
     "type" in value &&
     $Array.is($NamedNode.is)(value["type"]);
 
@@ -1880,27 +1744,19 @@ export namespace skos_Concept {
           dataFactory.namedNode("http://www.w3.org/2004/02/skos/core#Concept"),
         ],
       } as const,
-      altLabel: {
+      altLabels: {
         kind: "Shacl",
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#altLabel",
         ),
-        type: {
-          itemType: {
-            kind: "DiscriminatedUnion",
-            members: {
-              string: {
-                discriminantValues: ["string"],
-                type: { datatype: $xsd_string, kind: "String" } as const,
-              },
-              object: {
-                discriminantValues: ["object"],
-                type: { kind: "LangString" } as const,
-              },
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
             },
-          } as const,
-          kind: "Set",
-        } as const,
+            kind: "Set",
+          } as const;
+        },
       } as const,
       broader: {
         kind: "Shacl",
@@ -1933,46 +1789,30 @@ export namespace skos_Concept {
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#definition",
         ),
-        type: {
-          itemType: {
-            kind: "DiscriminatedUnion",
-            members: {
-              string: {
-                discriminantValues: ["string"],
-                type: { datatype: $xsd_string, kind: "String" } as const,
-              },
-              object: {
-                discriminantValues: ["object"],
-                type: { kind: "LangString" } as const,
-              },
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
             },
-          } as const,
-          kind: "Set",
-        } as const,
+            kind: "Set",
+          } as const;
+        },
       } as const,
-      hiddenLabel: {
+      hiddenLabels: {
         kind: "Shacl",
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#hiddenLabel",
         ),
-        type: {
-          itemType: {
-            kind: "DiscriminatedUnion",
-            members: {
-              string: {
-                discriminantValues: ["string"],
-                type: { datatype: $xsd_string, kind: "String" } as const,
-              },
-              object: {
-                discriminantValues: ["object"],
-                type: { kind: "LangString" } as const,
-              },
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
             },
-          } as const,
-          kind: "Set",
-        } as const,
+            kind: "Set",
+          } as const;
+        },
       } as const,
-      notation: {
+      notations: {
         kind: "Shacl",
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#notation",
@@ -1984,22 +1824,14 @@ export namespace skos_Concept {
         path: dataFactory.namedNode(
           "http://www.w3.org/2004/02/skos/core#prefLabel",
         ),
-        type: {
-          itemType: {
-            kind: "DiscriminatedUnion",
-            members: {
-              string: {
-                discriminantValues: ["string"],
-                type: { datatype: $xsd_string, kind: "String" } as const,
-              },
-              object: {
-                discriminantValues: ["object"],
-                type: { kind: "LangString" } as const,
-              },
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
             },
-          } as const,
-          kind: "Set",
-        } as const,
+            kind: "Set",
+          } as const;
+        },
       } as const,
       type: {
         kind: "Shacl",
@@ -2649,7 +2481,7 @@ export type sh_PropertyShapeSpecificProperties = {
 
   readonly defaultValue: Maybe<NamedNode | Literal>;
 
-  readonly description: Maybe<string>;
+  readonly description: readonly rdfx_LangStringOrString[];
 
   readonly disjoint: readonly NamedNode[];
 
@@ -2670,7 +2502,7 @@ export type sh_PropertyShapeSpecificProperties = {
 
   readonly minCount: Maybe<bigint>;
 
-  readonly name: Maybe<string>;
+  readonly name: readonly rdfx_LangStringOrString[];
 
   readonly order: Maybe<number>;
 
@@ -2709,9 +2541,17 @@ export namespace sh_PropertyShapeSpecificProperties {
     );
     parameters.resource.add(
       sh_PropertyShapeSpecificProperties.schema.properties.description.path,
-      parameters.object.description
-        .toList()
-        .flatMap((value) => [$literalFactory.string(value)]),
+      parameters.object.description.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath:
+            sh_PropertyShapeSpecificProperties.schema.properties.description
+              .path,
+        }),
+      ),
       parameters.graph,
     );
     parameters.resource.add(
@@ -2786,9 +2626,16 @@ export namespace sh_PropertyShapeSpecificProperties {
     );
     parameters.resource.add(
       sh_PropertyShapeSpecificProperties.schema.properties.name.path,
-      parameters.object.name
-        .toList()
-        .flatMap((value) => [$literalFactory.string(value)]),
+      parameters.object.name.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath:
+            sh_PropertyShapeSpecificProperties.schema.properties.name.path,
+        }),
+      ),
       parameters.graph,
     );
     parameters.resource.add(
@@ -2887,12 +2734,12 @@ export namespace sh_PropertyShapeSpecificProperties {
             value,
           ),
         ),
-      description: $Maybe
-        .fromJs($identityFromJsFunction)(parameters.description, {
+      description: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.description, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
-          $Maybe.validate($identityValidationFunction)(
+          $Array.validate($identityValidationFunction)(
             sh_PropertyShapeSpecificProperties.schema.properties.description
               .type,
             value,
@@ -2991,12 +2838,12 @@ export namespace sh_PropertyShapeSpecificProperties {
             value,
           ),
         ),
-      name: $Maybe
-        .fromJs($identityFromJsFunction)(parameters.name, {
+      name: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.name, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
-          $Maybe.validate($identityValidationFunction)(
+          $Array.validate($identityValidationFunction)(
             sh_PropertyShapeSpecificProperties.schema.properties.name.type,
             value,
           ),
@@ -3096,7 +2943,7 @@ export namespace sh_PropertyShapeSpecificProperties {
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
     readonly defaultValue?: (NamedNode | Literal) | Maybe<NamedNode | Literal>;
-    readonly description?: string | Maybe<string>;
+    readonly description?: string | Literal | readonly (string | Literal)[];
     readonly disjoint?:
       | (keyof $DefaultNamespaceT & string)
       | NamedNode
@@ -3125,7 +2972,7 @@ export namespace sh_PropertyShapeSpecificProperties {
       | readonly ((keyof $DefaultNamespaceT & string) | NamedNode)[];
     readonly maxCount?: bigint | number | string | Maybe<bigint>;
     readonly minCount?: bigint | number | string | Maybe<bigint>;
-    readonly name?: string | Maybe<string>;
+    readonly name?: string | Literal | readonly (string | Literal)[];
     readonly order?: number | Maybe<number>;
     readonly path: $PropertyPath;
     readonly qualifiedMaxCount?: bigint | number | string | Maybe<bigint>;
@@ -3184,7 +3031,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
     )(value["defaultValue"]) &&
     "description" in value &&
-    $Maybe.is($String.is)(value["description"]) &&
+    $Array.is(rdfx_LangStringOrString.is)(value["description"]) &&
     "disjoint" in value &&
     $Array.is($NamedNode.is)(value["disjoint"]) &&
     "display" in value &&
@@ -3208,7 +3055,7 @@ export namespace sh_PropertyShapeSpecificProperties {
     "minCount" in value &&
     $Maybe.is($BigInt.is)(value["minCount"]) &&
     "name" in value &&
-    $Maybe.is($String.is)(value["name"]) &&
+    $Array.is(rdfx_LangStringOrString.is)(value["name"]) &&
     "order" in value &&
     $Maybe.is($Float.is)(value["order"]) &&
     "path" in value &&
@@ -3250,10 +3097,14 @@ export namespace sh_PropertyShapeSpecificProperties {
       description: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://www.w3.org/ns/shacl#description"),
-        type: {
-          itemType: { datatype: $xsd_string, kind: "String" } as const,
-          kind: "Option",
-        } as const,
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
+            },
+            kind: "Set",
+          } as const;
+        },
       } as const,
       disjoint: {
         kind: "Shacl",
@@ -3331,10 +3182,14 @@ export namespace sh_PropertyShapeSpecificProperties {
       name: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://www.w3.org/ns/shacl#name"),
-        type: {
-          itemType: { datatype: $xsd_string, kind: "String" } as const,
-          kind: "Option",
-        } as const,
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
+            },
+            kind: "Set",
+          } as const;
+        },
       } as const,
       order: {
         kind: "Shacl",
@@ -3437,9 +3292,10 @@ export namespace sh_PropertyShapeSpecificProperties {
   > = (_shPropertyShapeSpecificProperties) =>
     $compactRecord({
       $identifier: _shPropertyShapeSpecificProperties.$identifier().toString(),
-      name: _shPropertyShapeSpecificProperties.name
-        .map((item) => item.toString())
-        .extract(),
+      name:
+        _shPropertyShapeSpecificProperties.name.length > 0
+          ? `[${_shPropertyShapeSpecificProperties.name.map((item) => rdfx_LangStringOrString.$toString(item))}]`
+          : undefined,
       path: $PropertyPath.$toString(_shPropertyShapeSpecificProperties.path),
     });
 }
@@ -3447,9 +3303,11 @@ export namespace sh_PropertyShapeSpecificProperties {
 export type sh_BaseShape = {
   readonly $identifier: () => sh_BaseShape.Identifier;
 
+  readonly altLabels: readonly rdfx_LangStringOrString[];
+
   readonly and: Maybe<readonly (NamedNode | sh_Shape)[]>;
 
-  readonly class_: readonly NamedNode[];
+  readonly classes: readonly NamedNode[];
 
   readonly comment: readonly Literal[];
 
@@ -3460,6 +3318,8 @@ export type sh_BaseShape = {
   readonly flags: Maybe<string>;
 
   readonly hasValues: readonly (NamedNode | Literal)[];
+
+  readonly hiddenLabels: readonly rdfx_LangStringOrString[];
 
   /**
    * Whether to ignore this shape in code generation, defaults to false
@@ -3509,6 +3369,8 @@ export type sh_BaseShape = {
 
   readonly pattern: Maybe<string>;
 
+  readonly prefLabel: readonly rdfx_LangStringOrString[];
+
   readonly severity: Maybe<sh_Severity>;
 
   readonly shaclmateName: Maybe<string>;
@@ -3533,6 +3395,19 @@ export namespace sh_BaseShape {
     sh_BaseShape.Identifier,
     sh_BaseShape
   > = (parameters) => {
+    parameters.resource.add(
+      skos_ConceptScheme.schema.properties.altLabels.path,
+      parameters.object.altLabels.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath: skos_ConceptScheme.schema.properties.altLabels.path,
+        }),
+      ),
+      parameters.graph,
+    );
     parameters.resource.add(
       sh_BaseShape.schema.properties.and.path,
       parameters.object.and.toList().flatMap((value) => [
@@ -3611,8 +3486,8 @@ export namespace sh_BaseShape {
       parameters.graph,
     );
     parameters.resource.add(
-      sh_BaseShape.schema.properties.class_.path,
-      parameters.object.class_.flatMap((item) => [item]),
+      sh_BaseShape.schema.properties.classes.path,
+      parameters.object.classes.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
@@ -3642,6 +3517,19 @@ export namespace sh_BaseShape {
     parameters.resource.add(
       sh_BaseShape.schema.properties.hasValues.path,
       parameters.object.hasValues.flatMap((item) => [item]),
+      parameters.graph,
+    );
+    parameters.resource.add(
+      skos_ConceptScheme.schema.properties.hiddenLabels.path,
+      parameters.object.hiddenLabels.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabels.path,
+        }),
+      ),
       parameters.graph,
     );
     parameters.resource.add(
@@ -3963,6 +3851,19 @@ export namespace sh_BaseShape {
       parameters.graph,
     );
     parameters.resource.add(
+      skos_ConceptScheme.schema.properties.prefLabel.path,
+      parameters.object.prefLabel.flatMap((item) =>
+        rdfx_LangStringOrString.toRdfResourceValues(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath: skos_ConceptScheme.schema.properties.prefLabel.path,
+        }),
+      ),
+      parameters.graph,
+    );
+    parameters.resource.add(
       sh_BaseShape.schema.properties.severity.path,
       parameters.object.severity.toList(),
       parameters.graph,
@@ -4099,6 +4000,16 @@ export namespace sh_BaseShape {
         defaultNamespace: parameters.$defaultNamespace,
       }),
       termType: Right("sh_BaseShape" as const),
+      altLabels: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.altLabels, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.altLabels.type,
+            value,
+          ),
+        ),
       and: $Maybe
         .fromJs(
           $List.fromJs(
@@ -4124,13 +4035,13 @@ export namespace sh_BaseShape {
             value,
           ),
         ),
-      class_: $Set
-        .fromJsScalar($NamedNode.fromJs)(parameters.class_, {
+      classes: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.classes, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_BaseShape.schema.properties.class_.type,
+            sh_BaseShape.schema.properties.classes.type,
             value,
           ),
         ),
@@ -4181,6 +4092,16 @@ export namespace sh_BaseShape {
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
             sh_BaseShape.schema.properties.hasValues.type,
+            value,
+          ),
+        ),
+      hiddenLabels: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.hiddenLabels, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.hiddenLabels.type,
             value,
           ),
         ),
@@ -4416,6 +4337,16 @@ export namespace sh_BaseShape {
             value,
           ),
         ),
+      prefLabel: $Set
+        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.prefLabel, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.prefLabel.type,
+            value,
+          ),
+        ),
       severity: $Maybe
         .fromJs($ConstNamedNode.fromJs<sh_Severity["value"]>)(
           parameters.severity,
@@ -4537,10 +4468,11 @@ export namespace sh_BaseShape {
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
+    readonly altLabels?: string | Literal | readonly (string | Literal)[];
     readonly and?:
       | readonly (NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string))[]
       | Maybe<readonly (NamedNode | sh_Shape)[]>;
-    readonly class_?:
+    readonly classes?:
       | (keyof $DefaultNamespaceT & string)
       | NamedNode
       | readonly ((keyof $DefaultNamespaceT & string) | NamedNode)[];
@@ -4561,6 +4493,7 @@ export namespace sh_BaseShape {
     readonly hasValues?:
       | (NamedNode | Literal)
       | readonly (NamedNode | Literal)[];
+    readonly hiddenLabels?: string | Literal | readonly (string | Literal)[];
     readonly ignore?: boolean;
     readonly in_?:
       | readonly (NamedNode | Literal)[]
@@ -4659,6 +4592,7 @@ export namespace sh_BaseShape {
       | readonly (NamedNode | sh_Shape | (keyof $DefaultNamespaceT & string))[]
       | Maybe<readonly (NamedNode | sh_Shape)[]>;
     readonly pattern?: string | Maybe<string>;
+    readonly prefLabel?: string | Literal | readonly (string | Literal)[];
     readonly severity?: sh_Severity["value"] | sh_Severity | Maybe<sh_Severity>;
     readonly shaclmateName?: string | Maybe<string>;
     readonly subClassOf?:
@@ -4722,6 +4656,8 @@ export namespace sh_BaseShape {
     "$identifier" in value &&
     typeof value["$identifier"] === "function" &&
     $Identifier.is(value["$identifier"]()) &&
+    "altLabels" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["altLabels"]) &&
     "and" in value &&
     $Maybe.is(
       $Array.is(
@@ -4732,8 +4668,8 @@ export namespace sh_BaseShape {
         >,
       ),
     )(value["and"]) &&
-    "class_" in value &&
-    $Array.is($NamedNode.is)(value["class_"]) &&
+    "classes" in value &&
+    $Array.is($NamedNode.is)(value["classes"]) &&
     "comment" in value &&
     $Array.is($Literal.is)(value["comment"]) &&
     "datatype" in value &&
@@ -4748,6 +4684,8 @@ export namespace sh_BaseShape {
         $NamedNode.is(value) ||
         $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
     )(value["hasValues"]) &&
+    "hiddenLabels" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["hiddenLabels"]) &&
     "ignore" in value &&
     $Boolean.is(value["ignore"]) &&
     "in_" in value &&
@@ -4810,6 +4748,8 @@ export namespace sh_BaseShape {
     )(value["or"]) &&
     "pattern" in value &&
     $Maybe.is($String.is)(value["pattern"]) &&
+    "prefLabel" in value &&
+    $Array.is(rdfx_LangStringOrString.is)(value["prefLabel"]) &&
     "severity" in value &&
     $Maybe.is($NamedNode.is)(value["severity"]) &&
     "shaclmateName" in value &&
@@ -4848,6 +4788,20 @@ export namespace sh_BaseShape {
         kind: "Identifier",
         type: { kind: "Identifier" } as const,
       } as const,
+      altLabels: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2004/02/skos/core#altLabel",
+        ),
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
+            },
+            kind: "Set",
+          } as const;
+        },
+      } as const,
       and: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://www.w3.org/ns/shacl#and"),
@@ -4880,7 +4834,7 @@ export namespace sh_BaseShape {
           } as const;
         },
       } as const,
-      class_: {
+      classes: {
         kind: "Shacl",
         path: dataFactory.namedNode("http://www.w3.org/ns/shacl#class"),
         type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
@@ -4918,6 +4872,20 @@ export namespace sh_BaseShape {
           itemType: { kind: "Term", types: ["NamedNode", "Literal"] } as const,
           kind: "Set",
         } as const,
+      } as const,
+      hiddenLabels: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2004/02/skos/core#hiddenLabel",
+        ),
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
+            },
+            kind: "Set",
+          } as const;
+        },
       } as const,
       ignore: {
         kind: "Shacl",
@@ -5140,6 +5108,20 @@ export namespace sh_BaseShape {
           itemType: { datatype: $xsd_string, kind: "String" } as const,
           kind: "Option",
         } as const,
+      } as const,
+      prefLabel: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2004/02/skos/core#prefLabel",
+        ),
+        get type() {
+          return {
+            get itemType() {
+              return rdfx_LangStringOrString.schema;
+            },
+            kind: "Set",
+          } as const;
+        },
       } as const,
       severity: {
         kind: "Shacl",
@@ -7917,6 +7899,60 @@ export namespace sh_PropertyGroup {
           ? `[${_shPropertyGroup.label.map((item) => item.toString())}]`
           : undefined,
     });
+}
+
+export type rdfx_LangStringOrString = string | Literal;
+
+export namespace rdfx_LangStringOrString {
+  export const $toString: $ToStringFunction<rdfx_LangStringOrString> = (
+    value,
+  ) => {
+    if (typeof value === "string") {
+      return value.toString();
+    }
+    if (typeof value === "object") {
+      return value.toString();
+    }
+
+    throw new Error("unable to serialize to string");
+  };
+
+  export const fromJs = $identityFromJsFunction;
+
+  export const is: $TypeGuardFunction<rdfx_LangStringOrString> = (
+    value: unknown,
+  ): value is rdfx_LangStringOrString =>
+    $String.is(value) || $LangString.is(value);
+
+  export const schema = {
+    kind: "DiscriminatedUnion",
+    members: {
+      string: {
+        discriminantValues: ["string"],
+        type: { datatype: $xsd_string, kind: "String" } as const,
+      },
+      object: {
+        discriminantValues: ["object"],
+        type: { kind: "LangString" } as const,
+      },
+    },
+  } as const;
+
+  export type Schema = typeof schema;
+
+  export const toRdfResourceValues: $ToRdfResourceValuesFunction<
+    rdfx_LangStringOrString,
+    Literal
+  > = (value, _options): Literal[] => {
+    if (typeof value === "string") {
+      return [$literalFactory.string(value)];
+    }
+    if (typeof value === "object") {
+      return [value];
+    }
+
+    throw new Error("unable to serialize to RDF");
+  };
 }
 
 export type rdfs_Class = {

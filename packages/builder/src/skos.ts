@@ -84,16 +84,16 @@ export function skos<DefaultNamespaceT extends NamespaceBuilder>({
   type ConceptSchemeConceptsRecordConstraint<T> = {
     [K in keyof T]: Omit<
       ConvertibleConceptParameters<Extract<keyof T, string>, DefaultNamespaceT>,
-      "broader" | "notation"
+      "broader" | "notations"
     > & {
       readonly $identifier?: DefaultNamespaceKey | NamedNode;
       readonly broader?: ConvertibleRelatedConcepts<Extract<keyof T, string>>;
-      readonly notation?:
+      readonly notations?:
         | boolean
         | ConvertibleConceptParameters<
             Extract<keyof T, string>,
             DefaultNamespaceT
-          >["notation"];
+          >["notations"];
     };
   };
 
@@ -159,11 +159,11 @@ export function skos<DefaultNamespaceT extends NamespaceBuilder>({
               conceptsRecordValue.broader,
               conceptsRecordKeyToIri,
             ),
-            notation:
-              typeof conceptsRecordValue.notation === "boolean" &&
-              conceptsRecordValue.notation
+            notations:
+              typeof conceptsRecordValue.notations === "boolean" &&
+              conceptsRecordValue.notations
                 ? [dataFactory.literal(conceptsRecordKey)]
-                : conceptsRecordValue.notation,
+                : conceptsRecordValue.notations,
             prefLabel:
               conceptsRecordValue.prefLabel ?? sentenceCase(conceptsRecordKey),
           },

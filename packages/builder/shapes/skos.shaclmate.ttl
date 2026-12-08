@@ -63,55 +63,30 @@ rdfx:SkosConceptScheme-topConcepts
 
 rdfx:skosAltLabel
     a sh:PropertyShape ;
-    sh:name "altLabel" ;
-    sh:path skos:altLabel ;
-    sh:xone ([
-            sh:datatype xsd:string
-        ]
-        [
-            sh:datatype rdf:langString
-        ]
-    ) .
+    sh:name "altLabels" ;
+    sh:node rdfx:LangStringOrString ;
+    sh:path skos:altLabel .
 
 rdfx:skosDefinition
     a sh:PropertyShape ;
-    sh:name "definition" ;
-    sh:path skos:definition ;
-    sh:xone ([
-            sh:datatype xsd:string
-        ]
-        [
-            sh:datatype rdf:langString
-        ]
-    ) .
+    sh:node rdfx:LangStringOrString ;
+    sh:path skos:definition .
 
 rdfx:skosHiddenLabel
     a sh:PropertyShape ;
-    sh:name "hiddenLabel" ;
-    sh:path skos:hiddenLabel ;
-    sh:xone ([
-            sh:datatype xsd:string
-        ]
-        [
-            sh:datatype rdf:langString
-        ]
-    ) .
+    sh:name "hiddenLabels" ;
+    sh:node rdfx:LangStringOrString ;
+    sh:path skos:hiddenLabel .
 
 rdfx:skosNotation
     a sh:PropertyShape ;
-    sh:name "notation" ;
+    sh:name "notations" ;
     sh:nodeKind sh:Literal ;
     sh:path skos:notation .
 
 rdfx:skosPrefLabel
     a sh:PropertyShape ;
     sh:name "prefLabel" ;
-    sh:path skos:prefLabel ;
-    sh:xone ([
-            sh:datatype xsd:string
-        ]
-        [
-            sh:datatype rdf:langString
-        ]
-    ) .
+    sh:node rdfx:LangStringOrString ;
+    sh:path skos:prefLabel .
 

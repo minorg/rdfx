@@ -17,15 +17,15 @@ describe("skos", () => {
       $identifier: keyof typeof exCbox | NamedNode,
       options?: Pick<
         Parameters<typeof skos_Concept.createUnsafe>[0],
-        "altLabel" | "definition" | "hiddenLabel" | "notation" | "prefLabel"
+        "altLabels" | "definition" | "hiddenLabels" | "notations" | "prefLabel"
       >,
     ) => skos_Concept | skos_ConceptScheme,
   ) {
     const $identifier = dataFactory.namedNode("http://example.com/resource");
 
     for (const labelPropertyName of [
-      "altLabel",
-      "hiddenLabel",
+      "altLabels",
+      "hiddenLabels",
       "prefLabel",
     ] as const) {
       describe(labelPropertyName, () => {
@@ -91,12 +91,12 @@ describe("skos", () => {
         });
       });
 
-      describe("notation", () => {
+      describe("notations", () => {
         it("Literal", ({ expect }) => {
           expect(
             resourceFactory($identifier, {
-              notation: dataFactory.literal("test"),
-            }).notation,
+              notations: dataFactory.literal("test"),
+            }).notations,
           ).toEqualRdfTermArray([dataFactory.literal("test")]);
         });
       });
@@ -250,11 +250,11 @@ describe("skos", () => {
         ]);
       });
 
-      it("key as notation", ({ expect }) => {
+      it("key as notations", ({ expect }) => {
         const conceptScheme = skos.ConceptScheme("ConceptScheme", {
           concepts: {
             Test: {
-              notation: true,
+              notations: true,
             },
           },
         });
@@ -263,7 +263,7 @@ describe("skos", () => {
           "skos_Concept",
         );
         expect(
-          (conceptScheme.concepts[0] as skos_Concept).notation,
+          (conceptScheme.concepts[0] as skos_Concept).notations,
         ).toEqualRdfTermArray([dataFactory.literal("Test")]);
       });
     });
