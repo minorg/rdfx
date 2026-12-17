@@ -19,9 +19,8 @@ import type { ValueError } from "./ValueError.js";
  */
 export abstract class Values<T = Value> implements Iterable<T> {
   readonly focusResource: Resource;
-  readonly propertyPath: PropertyPath;
-
   abstract readonly length: number;
+  readonly propertyPath: PropertyPath;
 
   protected constructor({
     focusResource,
@@ -47,27 +46,31 @@ export abstract class Values<T = Value> implements Iterable<T> {
   /**
    * Create a Values instance from an array of values.
    */
-  static fromArray<T>(parameters: {
-    focusResource: Resource;
-    propertyPath: PropertyPath;
-    values: readonly T[];
-  }): Values<T> {
+  static fromArray<T>(
+    values: readonly T[],
+    parameters: {
+      focusResource: Resource;
+      propertyPath: PropertyPath;
+    },
+  ): Values<T> {
     if (Values.length === 0) {
       return Values.empty(parameters);
     }
 
-    return new ArrayValues(parameters);
+    return new ArrayValues(values, parameters);
   }
 
   /**
    * Create a Values instance from a single value.
    */
-  static fromValue<T>(parameters: {
-    focusResource: Resource;
-    propertyPath: PropertyPath;
-    value: T;
-  }) {
-    return new SingletonValues(parameters);
+  static fromValue<T>(
+    value: T,
+    parameters: {
+      focusResource: Resource;
+      propertyPath: PropertyPath;
+    },
+  ) {
+    return new SingletonValues(value, parameters);
   }
 
   abstract [Symbol.iterator](): Iterator<T>;
@@ -85,75 +88,70 @@ export abstract class Values<T = Value> implements Iterable<T> {
     callback: (value: T, index: number) => Either<Error, NewT>,
   ): Either<Error, Values<NewT>> {
     const newValues: NewT[] = [];
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      const callbackResult = callback(value, valueI);
+      const callbackResult = callback(value, index++);
       if (callbackResult.isLeft()) {
         return callbackResult;
       }
       newValues.push(callbackResult.extract() as NewT);
-      valueI++;
     }
-    return Either.of(
-      Values.fromArray({
-        focusResource: this.focusResource,
-        propertyPath: this.propertyPath,
-        values: newValues,
-      }),
-    );
+    return Either.of(Values.fromArray(newValues, this));
   }
 
   /**
    * Concatenate another values of the same type to this Values, returning a new Values instance.
    */
   concat(...values: readonly T[]): Values<T> {
-    return Values.fromArray({
-      focusResource: this.focusResource,
-      propertyPath: this.propertyPath,
-      values: this.toArray().concat(...values),
-    });
+    return Values.fromArray(this.toArray().concat(...values), this);
+  }
+
+  /**
+   * Test whether every value satisfies the given predicate.
+   */
+  every<S extends T>(
+    predicate: (value: T, index: number) => value is S,
+  ): this is Iterable<S>;
+  every(predicate: (value: T, index: number) => boolean): boolean;
+  every(predicate: (value: T, index: number) => boolean): boolean {
+    let index = 0;
+    for (const value of this) {
+      if (!predicate(value, index++)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
    * Filter the values, returning a new Values instance.
    */
-  filter(propertyPath: (value: T, index: number) => boolean): Values<T> {
+  filter(predicate: (value: T, index: number) => boolean): Values<T> {
     const filteredValues: T[] = [];
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      if (propertyPath(value, valueI)) {
+      if (predicate(value, index++)) {
         filteredValues.push(value);
       }
-      valueI++;
     }
-    return Values.fromArray({
-      focusResource: this.focusResource,
-      propertyPath: this.propertyPath,
-      values: filteredValues,
-    });
+    return Values.fromArray(filteredValues, this);
   }
 
   /**
-   * Find a value that satisfies the given propertyPath.
+   * Find a value that satisfies the given predicate.
    *
-   * Return Right if a value satisfies the propertyPath, otherwise Left.
+   * Return Right if a value satisfies the predicate, otherwise Left.
    */
   find(
-    propertyPath: (value: T, index: number) => boolean,
+    predicate: (value: T, index: number) => boolean,
   ): Either<MissingValueError, T> {
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      if (propertyPath(value, valueI)) {
+      if (predicate(value, index++)) {
         return Either.of(value);
       }
-      valueI++;
     }
-    return Left(
-      new MissingValueError({
-        focusResource: this.focusResource,
-        propertyPath: this.propertyPath,
-      }),
-    );
+    return Left(new MissingValueError(this));
   }
 
   /**
@@ -162,11 +160,10 @@ export abstract class Values<T = Value> implements Iterable<T> {
    * Equivalent of Array.flat.
    */
   flat<NewT>(): Values<NewT> {
-    return Values.fromArray<NewT>({
-      focusResource: this.focusResource,
-      propertyPath: this.propertyPath,
-      values: this.toArray().flat() as unknown as readonly NewT[],
-    });
+    return Values.fromArray<NewT>(
+      this.toArray().flat() as unknown as readonly NewT[],
+      this,
+    );
   }
 
   /**
@@ -176,16 +173,11 @@ export abstract class Values<T = Value> implements Iterable<T> {
     callback: (value: T, index: number) => ReadonlyArray<NewT>,
   ): Values<NewT> {
     const newValues: NewT[] = [];
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      newValues.push(...callback(value, valueI));
-      valueI++;
+      newValues.push(...callback(value, index++));
     }
-    return Values.fromArray({
-      focusResource: this.focusResource,
-      propertyPath: this.propertyPath,
-      values: newValues,
-    });
+    return Values.fromArray(newValues, this);
   }
 
   /**
@@ -195,12 +187,7 @@ export abstract class Values<T = Value> implements Iterable<T> {
     for (const value of this) {
       return Either.of(value);
     }
-    return Left(
-      new MissingValueError({
-        focusResource: this.focusResource,
-        propertyPath: this.propertyPath,
-      }),
-    );
+    return Left(new MissingValueError(this));
   }
 
   /**
@@ -208,16 +195,24 @@ export abstract class Values<T = Value> implements Iterable<T> {
    */
   map<NewT>(callback: (value: T, index: number) => NewT): Values<NewT> {
     const newValues: NewT[] = [];
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      newValues.push(callback(value, valueI));
-      valueI++;
+      newValues.push(callback(value, index++));
     }
-    return Values.fromArray({
-      focusResource: this.focusResource,
-      propertyPath: this.propertyPath,
-      values: newValues,
-    });
+    return Values.fromArray(newValues, this);
+  }
+
+  /**
+   * Test whether any of the values satisfies the given predicate.
+   */
+  some(predicate: (value: T, index: number) => boolean): boolean {
+    let index = 0;
+    for (const value of this) {
+      if (predicate(value, index++)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -232,18 +227,14 @@ export abstract class Values<T = Value> implements Iterable<T> {
  * Must be in the same file to avoid circular dependencies.
  */
 class ArrayValues<T> extends Values<T> {
-  private readonly values: readonly T[];
-
-  constructor({
-    values,
-    ...superParameters
-  }: {
-    focusResource: Resource;
-    propertyPath: PropertyPath;
-    values: readonly T[];
-  }) {
+  constructor(
+    private readonly values: readonly T[],
+    superParameters: {
+      focusResource: Resource;
+      propertyPath: PropertyPath;
+    },
+  ) {
     super(superParameters);
-    this.values = values;
   }
 
   override get length(): number {
@@ -282,20 +273,16 @@ class EmptyValues<T> extends Values<T> {
  * Must be in the same file to avoid circular dependencies.
  */
 class SingletonValues<T> extends Values<T> {
-  private readonly value: T;
-
   override readonly length = 1;
 
-  constructor({
-    value,
-    ...superParameters
-  }: {
-    focusResource: Resource;
-    propertyPath: PropertyPath;
-    value: T;
-  }) {
+  constructor(
+    private readonly value: T,
+    superParameters: {
+      focusResource: Resource;
+      propertyPath: PropertyPath;
+    },
+  ) {
     super(superParameters);
-    this.value = value;
   }
 
   override *[Symbol.iterator](): Iterator<T> {

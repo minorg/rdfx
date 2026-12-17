@@ -346,11 +346,7 @@ export class Value<TermT extends Term = Term> {
    * Convert this term into a singleton sequence of values.
    */
   toValues(): Values<Value<TermT>> {
-    return Values.fromValue({
-      focusResource: this.focusResource,
-      propertyPath: this.propertyPath,
-      value: this,
-    });
+    return Values.fromValue(this, this);
   }
 
   private constrainDate(

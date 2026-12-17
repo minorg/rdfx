@@ -1281,10 +1281,9 @@ function $setFromRdfResourceValues<ItemT, ItemSchemaT>(
     })
       .map((values) => values.toArray())
       .map((valuesArray) =>
-        Resource.Values.fromValue({
+        Resource.Values.fromValue(valuesArray, {
           focusResource: options.focusResource,
           propertyPath: options.propertyPath,
-          value: valuesArray,
         }),
       );
 }
@@ -1550,11 +1549,13 @@ const $termLikeFromRdfResourceValues: $FromRdfResourceValuesFunction<
       }
 
       return Right(
-        Resource.Values.fromArray({
-          focusResource: values.focusResource,
-          propertyPath: values.propertyPath,
-          values: nonLiteralValues.concat(preferredLanguageLiteralValues),
-        }),
+        Resource.Values.fromArray(
+          nonLiteralValues.concat(preferredLanguageLiteralValues),
+          {
+            focusResource: values.focusResource,
+            propertyPath: values.propertyPath,
+          },
+        ),
       );
     });
   }
