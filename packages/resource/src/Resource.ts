@@ -457,10 +457,9 @@ export class Resource<
   }): Either<Resource.ValueError, Resource.Values> {
     if (this.identifier.equals(rdf.nil)) {
       return Either.of(
-        Resource.Values.fromArray({
+        Resource.Values.empty({
           focusResource: this,
           propertyPath: rdf.nil,
-          values: [],
         }),
       );
     }

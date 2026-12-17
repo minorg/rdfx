@@ -25,30 +25,27 @@ describe("Values", () => {
 
   it("chainMap", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       }).chainMap((_value, i) =>
         i === 1 ? Left(new Error("test")) : Right(true),
       ),
     ).toBeLeft();
 
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       }).chainMap(() => Right(true)),
     ).toBeRight();
   });
 
   it("concat", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       }).concat(...values),
     ).toHaveLength(values.length * 2);
   });
@@ -59,10 +56,9 @@ describe("Values", () => {
 
   it("every", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       }).every((value, i) => {
         expect(value).toEqualRdfTerm(values[i]);
         return true;
@@ -70,20 +66,18 @@ describe("Values", () => {
     ).toStrictEqual(true);
 
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       }).every((_, i) => i === 0),
     ).toStrictEqual(false);
   });
 
   it("filter", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       })
         .filter((_, i) => i === 1)
         .toArray(),
@@ -92,18 +86,16 @@ describe("Values", () => {
 
   it("find", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       }).find(() => false),
     ).toBeLeft();
 
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       })
         .find((_, i) => i === 1)
         .extract(),
@@ -112,14 +104,16 @@ describe("Values", () => {
 
   it("flat", ({ expect }) => {
     expect(
-      Values.fromArray<readonly number[]>({
-        focusResource,
-        propertyPath,
-        values: [
+      Values.fromArray<readonly number[]>(
+        [
           [1, 2],
           [3, 4],
         ],
-      })
+        {
+          focusResource,
+          propertyPath,
+        },
+      )
         .flat()
         .toArray(),
     ).toEqual([1, 2, 3, 4]);
@@ -127,14 +121,16 @@ describe("Values", () => {
 
   it("flatMap", ({ expect }) => {
     expect(
-      Values.fromArray<readonly number[]>({
-        focusResource,
-        propertyPath,
-        values: [
+      Values.fromArray<readonly number[]>(
+        [
           [1, 2],
           [3, 4],
         ],
-      })
+        {
+          focusResource,
+          propertyPath,
+        },
+      )
         .flatMap((values) => values.map((value) => value * 2))
         .toArray(),
     ).toEqual([2, 4, 6, 8]);
@@ -142,20 +138,18 @@ describe("Values", () => {
 
   it("fromArray", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       }),
     ).toHaveLength(values.length);
   });
 
   it("fromValue", ({ expect }) => {
     expect(
-      Values.fromValue({
+      Values.fromValue(values[0], {
         focusResource,
         propertyPath,
-        value: values[0],
       }),
     ).toHaveLength(1);
   });
@@ -169,10 +163,9 @@ describe("Values", () => {
     ).toBeLeft();
 
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       })
         .head()
         .extract(),
@@ -180,10 +173,9 @@ describe("Values", () => {
   });
 
   it("iterator", ({ expect }) => {
-    for (const value of Values.fromValue({
+    for (const value of Values.fromValue(values[0], {
       focusResource,
       propertyPath,
-      value: values[0],
     })) {
       expect(value).toBe(values[0]);
       return;
@@ -193,20 +185,18 @@ describe("Values", () => {
 
   it("length", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray([1, 2], {
         focusResource,
         propertyPath,
-        values: [1, 2],
       }),
     ).toHaveLength(2);
   });
 
   it("map", ({ expect }) => {
     expect(
-      Values.fromArray<number>({
+      Values.fromArray<number>([1, 2, 3, 4], {
         focusResource,
         propertyPath,
-        values: [1, 2, 3, 4],
       })
         .map((value) => value * 2)
         .toArray(),
@@ -215,20 +205,18 @@ describe("Values", () => {
 
   it("some", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray(values, {
         focusResource,
         propertyPath,
-        values,
       }).some((value) => value.equals(values[1])),
     ).toStrictEqual(true);
   });
 
   it("toArray", ({ expect }) => {
     expect(
-      Values.fromArray({
+      Values.fromArray([1, 2, 3], {
         focusResource,
         propertyPath,
-        values: [1, 2, 3],
       }).toArray(),
     ).toEqual([1, 2, 3]);
   });
