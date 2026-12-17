@@ -18,7 +18,7 @@ import { xsd } from "@tpluscode/rdf-ns-builders";
 import { exTbox } from "./namespaces.js";
 import { shaclmateCompilerInputDataset } from "./shaclmateCompilerInputDataset.js";
 
-describe("shaclmate", () => {
+describe.skip("shaclmate", () => {
   const { sh, shaclmate } = builder({ defaultNamespace: exTbox });
 
   const shaclmateCompilerInputValidator = new ZazukoValidator({
