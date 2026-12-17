@@ -19,9 +19,8 @@ import type { ValueError } from "./ValueError.js";
  */
 export abstract class Values<T = Value> implements Iterable<T> {
   readonly focusResource: Resource;
-  readonly propertyPath: PropertyPath;
-
   abstract readonly length: number;
+  readonly propertyPath: PropertyPath;
 
   protected constructor({
     focusResource,
@@ -85,14 +84,13 @@ export abstract class Values<T = Value> implements Iterable<T> {
     callback: (value: T, index: number) => Either<Error, NewT>,
   ): Either<Error, Values<NewT>> {
     const newValues: NewT[] = [];
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      const callbackResult = callback(value, valueI);
+      const callbackResult = callback(value, index++);
       if (callbackResult.isLeft()) {
         return callbackResult;
       }
       newValues.push(callbackResult.extract() as NewT);
-      valueI++;
     }
     return Either.of(
       Values.fromArray({
@@ -115,16 +113,32 @@ export abstract class Values<T = Value> implements Iterable<T> {
   }
 
   /**
+   * Test whether every value satisfies the given predicate.
+   */
+  every<S extends T>(
+    predicate: (value: T, index: number) => value is S,
+  ): this is Iterable<S>;
+  every(predicate: (value: T, index: number) => boolean): boolean;
+  every(predicate: (value: T, index: number) => boolean): boolean {
+    let index = 0;
+    for (const value of this) {
+      if (!predicate(value, index++)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
    * Filter the values, returning a new Values instance.
    */
   filter(predicate: (value: T, index: number) => boolean): Values<T> {
     const filteredValues: T[] = [];
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      if (predicate(value, valueI)) {
+      if (predicate(value, index++)) {
         filteredValues.push(value);
       }
-      valueI++;
     }
     return Values.fromArray({
       focusResource: this.focusResource,
@@ -141,12 +155,11 @@ export abstract class Values<T = Value> implements Iterable<T> {
   find(
     predicate: (value: T, index: number) => boolean,
   ): Either<MissingValueError, T> {
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      if (predicate(value, valueI)) {
+      if (predicate(value, index++)) {
         return Either.of(value);
       }
-      valueI++;
     }
     return Left(
       new MissingValueError({
@@ -176,10 +189,9 @@ export abstract class Values<T = Value> implements Iterable<T> {
     callback: (value: T, index: number) => ReadonlyArray<NewT>,
   ): Values<NewT> {
     const newValues: NewT[] = [];
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      newValues.push(...callback(value, valueI));
-      valueI++;
+      newValues.push(...callback(value, index++));
     }
     return Values.fromArray({
       focusResource: this.focusResource,
@@ -208,16 +220,28 @@ export abstract class Values<T = Value> implements Iterable<T> {
    */
   map<NewT>(callback: (value: T, index: number) => NewT): Values<NewT> {
     const newValues: NewT[] = [];
-    let valueI = 0;
+    let index = 0;
     for (const value of this) {
-      newValues.push(callback(value, valueI));
-      valueI++;
+      newValues.push(callback(value, index++));
     }
     return Values.fromArray({
       focusResource: this.focusResource,
       propertyPath: this.propertyPath,
       values: newValues,
     });
+  }
+
+  /**
+   * Test whether any of the values satisfies the given predicate.
+   */
+  some(predicate: (value: T, index: number) => boolean): boolean {
+    let index = 0;
+    for (const value of this) {
+      if (predicate(value, index++)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
