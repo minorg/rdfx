@@ -117,11 +117,11 @@ export abstract class Values<T = Value> implements Iterable<T> {
   /**
    * Filter the values, returning a new Values instance.
    */
-  filter(propertyPath: (value: T, index: number) => boolean): Values<T> {
+  filter(predicate: (value: T, index: number) => boolean): Values<T> {
     const filteredValues: T[] = [];
     let valueI = 0;
     for (const value of this) {
-      if (propertyPath(value, valueI)) {
+      if (predicate(value, valueI)) {
         filteredValues.push(value);
       }
       valueI++;
@@ -134,16 +134,16 @@ export abstract class Values<T = Value> implements Iterable<T> {
   }
 
   /**
-   * Find a value that satisfies the given propertyPath.
+   * Find a value that satisfies the given predicate.
    *
-   * Return Right if a value satisfies the propertyPath, otherwise Left.
+   * Return Right if a value satisfies the predicate, otherwise Left.
    */
   find(
-    propertyPath: (value: T, index: number) => boolean,
+    predicate: (value: T, index: number) => boolean,
   ): Either<MissingValueError, T> {
     let valueI = 0;
     for (const value of this) {
-      if (propertyPath(value, valueI)) {
+      if (predicate(value, valueI)) {
         return Either.of(value);
       }
       valueI++;
