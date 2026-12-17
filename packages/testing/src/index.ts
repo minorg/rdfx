@@ -13,6 +13,7 @@ declare module "vitest" {
     ) => T;
     toBeRdfDatasetOfSize: (size: number) => T;
     toBeRdfIsomorphic: (actual: Iterable<RDF.BaseQuad>) => T;
+    toBeRight(expected?: unknown): T;
     toEqualRdfQuad: (actual: RDF.BaseQuad) => T;
     toEqualRdfQuadArray: (actual: RDF.BaseQuad[]) => T;
     toEqualRdfTerm: (actual: RDF.Term) => T;

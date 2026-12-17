@@ -8,7 +8,7 @@ import {
   toEqualRdfTerm,
   toEqualRdfTermArray,
 } from "./jestRdfMatchers.js";
-import { toBeLeft } from "./purifyMatchers.js";
+import { toBeLeft, toBeRight } from "./purifyMatchers.js";
 import { toEqualRdfTermSet } from "./rdfxRdfMatchers.js";
 
 export const matchers = {
@@ -22,4 +22,5 @@ export const matchers = {
   toEqualRdfTermArray,
   toEqualRdfTermSet,
   toBeLeft,
+  toBeRight,
 };
