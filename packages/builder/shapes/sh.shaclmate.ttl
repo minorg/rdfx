@@ -1,5 +1,4 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rdfx: <http://purl.org/rdfx/builder/ontology#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -141,7 +140,7 @@ rdfx:ShPropertyShape-disjoint
 
 rdfx:ShPropertyShape-display
     a sh:PropertyShape ;
-    rdfs:comment "Whether to include this property in a toString()-type display, defaults to false" ;
+    sh:description "Whether to include this property in a toString()-type display, defaults to false" ;
     sh:datatype xsd:boolean ;
     sh:defaultValue false ;
     sh:maxCount 1 ;
@@ -308,7 +307,7 @@ rdfx:ShShape-hasValue
 
 rdfx:ShShape-ignore
     a sh:PropertyShape ;
-    rdfs:comment "Whether to ignore this shape in code generation, defaults to false" ;
+    sh:description "Whether to ignore this shape in code generation, defaults to false" ;
     sh:datatype xsd:boolean ;
     sh:defaultValue false ;
     sh:maxCount 1 ;
