@@ -156,10 +156,14 @@ namespace $ConstNamedNode {
 }
 
 namespace $DefaultValue {
-  export function fromJs<ItemSourceT, ItemTargetT>(
-    itemFromJs: $FromJsFunction<ItemSourceT, ItemTargetT>,
+  export function fromJs<
+    ItemSourceT,
+    ItemTargetT,
+    DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    itemFromJs: $FromJsFunction<ItemSourceT, ItemTargetT, DefaultNamespaceT>,
     defaultValue: ItemSourceT,
-  ): $FromJsFunction<ItemSourceT | undefined, ItemTargetT> {
+  ): $FromJsFunction<ItemSourceT | undefined, ItemTargetT, DefaultNamespaceT> {
     return (value, options) => {
       if (typeof value === "undefined") {
         return itemFromJs(defaultValue, options);
@@ -871,7 +875,7 @@ export namespace skos_ConceptScheme {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        skos_ConceptScheme.schema.properties.$rdfType.toRdfTypes,
+        skos_ConceptScheme.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -1242,17 +1246,6 @@ export namespace skos_ConceptScheme {
         kind: "Identifier",
         type: { kind: "Iri" } as const,
       } as const,
-      $rdfType: {
-        fromRdfType: dataFactory.namedNode(
-          "http://www.w3.org/2004/02/skos/core#ConceptScheme",
-        ),
-        kind: "RdfType",
-        toRdfTypes: [
-          dataFactory.namedNode(
-            "http://www.w3.org/2004/02/skos/core#ConceptScheme",
-          ),
-        ],
-      } as const,
       altLabels: {
         kind: "Shacl",
         path: dataFactory.namedNode(
@@ -1280,6 +1273,7 @@ export namespace skos_ConceptScheme {
             get itemType() {
               return {
                 kind: "DiscriminatedUnion",
+                labels: { name: ["concepts"] },
                 members: {
                   NamedNode: {
                     discriminantValues: ["NamedNode"],
@@ -1358,6 +1352,7 @@ export namespace skos_ConceptScheme {
             get itemType() {
               return {
                 kind: "DiscriminatedUnion",
+                labels: { name: ["topConcepts"] },
                 members: {
                   NamedNode: {
                     discriminantValues: ["NamedNode"],
@@ -1380,6 +1375,11 @@ export namespace skos_ConceptScheme {
         type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
       } as const,
     },
+    shaclTypes: [
+      dataFactory.namedNode(
+        "http://www.w3.org/2004/02/skos/core#ConceptScheme",
+      ),
+    ],
   } as const;
 
   export type Schema = typeof schema;
@@ -1436,7 +1436,7 @@ export namespace skos_Concept {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        skos_Concept.schema.properties.$rdfType.toRdfTypes,
+        skos_Concept.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -1735,15 +1735,6 @@ export namespace skos_Concept {
         kind: "Identifier",
         type: { kind: "Iri" } as const,
       } as const,
-      $rdfType: {
-        fromRdfType: dataFactory.namedNode(
-          "http://www.w3.org/2004/02/skos/core#Concept",
-        ),
-        kind: "RdfType",
-        toRdfTypes: [
-          dataFactory.namedNode("http://www.w3.org/2004/02/skos/core#Concept"),
-        ],
-      } as const,
       altLabels: {
         kind: "Shacl",
         path: dataFactory.namedNode(
@@ -1768,6 +1759,7 @@ export namespace skos_Concept {
             get itemType() {
               return {
                 kind: "DiscriminatedUnion",
+                labels: { name: ["broader"] },
                 members: {
                   NamedNode: {
                     discriminantValues: ["NamedNode"],
@@ -1839,6 +1831,9 @@ export namespace skos_Concept {
         type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
       } as const,
     },
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/2004/02/skos/core#Concept"),
+    ],
   } as const;
 
   export type Schema = typeof schema;
@@ -1895,7 +1890,7 @@ export namespace shaclmate_Service {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        shaclmate_Service.schema.properties.$rdfType.toRdfTypes,
+        shaclmate_Service.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -2057,17 +2052,6 @@ export namespace shaclmate_Service {
         kind: "Identifier",
         type: { kind: "Iri" } as const,
       } as const,
-      $rdfType: {
-        fromRdfType: dataFactory.namedNode(
-          "http://purl.org/rdfx/builder/ontology#ShaclmateService",
-        ),
-        kind: "RdfType",
-        toRdfTypes: [
-          dataFactory.namedNode(
-            "http://purl.org/rdfx/builder/ontology#ShaclmateService",
-          ),
-        ],
-      } as const,
       comment: {
         kind: "Shacl",
         path: $rdfs_comment,
@@ -2098,6 +2082,9 @@ export namespace shaclmate_Service {
         },
       } as const,
     },
+    shaclTypes: [
+      dataFactory.namedNode("http://purl.org/shaclmate/ontology#Service"),
+    ],
   } as const;
 
   export type Schema = typeof schema;
@@ -2494,6 +2481,8 @@ export type sh_PropertyShapeSpecificProperties = {
 
   readonly groups: readonly (NamedNode | sh_PropertyGroup.Discriminated)[];
 
+  readonly jsonName: Maybe<string>;
+
   readonly lessThan: readonly NamedNode[];
 
   readonly lessThanOrEquals: readonly NamedNode[];
@@ -2529,8 +2518,7 @@ export namespace sh_PropertyShapeSpecificProperties {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        sh_PropertyShapeSpecificProperties.schema.properties.$rdfType
-          .toRdfTypes,
+        sh_PropertyShapeSpecificProperties.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -2597,6 +2585,13 @@ export namespace sh_PropertyShapeSpecificProperties {
             sh_PropertyShapeSpecificProperties.schema.properties.groups.path,
         }),
       ),
+      parameters.graph,
+    );
+    parameters.resource.add(
+      sh_PropertyShapeSpecificProperties.schema.properties.jsonName.path,
+      parameters.object.jsonName
+        .toList()
+        .flatMap((value) => [$literalFactory.string(value)]),
       parameters.graph,
     );
     parameters.resource.add(
@@ -2717,8 +2712,9 @@ export namespace sh_PropertyShapeSpecificProperties {
     parameters: sh_PropertyShapeSpecificProperties.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, sh_PropertyShapeSpecificProperties.Discriminated> = (
     parameters,
-  ) =>
-    $sequenceRecord({
+  ) => {
+    type $DefaultNamespaceT = NonNullable<typeof parameters.$defaultNamespace>;
+    return $sequenceRecord({
       $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
@@ -2755,12 +2751,10 @@ export namespace sh_PropertyShapeSpecificProperties {
             value,
           ),
         ),
-      display: $DefaultValue.fromJs($identityFromJsFunction, false)(
-        parameters.display,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
-        },
-      ),
+      display: $DefaultValue.fromJs<boolean, boolean, $DefaultNamespaceT>(
+        $identityFromJsFunction,
+        false,
+      )(parameters.display, { defaultNamespace: parameters.$defaultNamespace }),
       equals: $Set
         .fromJsScalar($NamedNode.fromJs)(parameters.equals, {
           defaultNamespace: parameters.$defaultNamespace,
@@ -2794,6 +2788,16 @@ export namespace sh_PropertyShapeSpecificProperties {
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
             sh_PropertyShapeSpecificProperties.schema.properties.groups.type,
+            value,
+          ),
+        ),
+      jsonName: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.jsonName, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            sh_PropertyShapeSpecificProperties.schema.properties.jsonName.type,
             value,
           ),
         ),
@@ -2932,6 +2936,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         $toString: sh_PropertyShapeSpecificProperties.$toString,
       }),
     );
+  };
 
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
@@ -2962,6 +2967,7 @@ export namespace sh_PropertyShapeSpecificProperties {
           | sh_PropertyGroup.Discriminated
           | (keyof $DefaultNamespaceT & string)
         )[];
+    readonly jsonName?: string | Maybe<string>;
     readonly lessThan?:
       | (keyof $DefaultNamespaceT & string)
       | NamedNode
@@ -3046,6 +3052,8 @@ export namespace sh_PropertyShapeSpecificProperties {
         NamedNode | sh_PropertyGroup.Discriminated
       >,
     )(value["groups"]) &&
+    "jsonName" in value &&
+    $Maybe.is($String.is)(value["jsonName"]) &&
     "lessThan" in value &&
     $Array.is($NamedNode.is)(value["lessThan"]) &&
     "lessThanOrEquals" in value &&
@@ -3079,12 +3087,6 @@ export namespace sh_PropertyShapeSpecificProperties {
       $identifier: {
         kind: "Identifier",
         type: { kind: "Identifier" } as const,
-      } as const,
-      $rdfType: {
-        kind: "RdfType",
-        toRdfTypes: [
-          dataFactory.namedNode("http://www.w3.org/ns/shacl#PropertyShape"),
-        ],
       } as const,
       defaultValue: {
         kind: "Shacl",
@@ -3135,6 +3137,7 @@ export namespace sh_PropertyShapeSpecificProperties {
             get itemType() {
               return {
                 kind: "DiscriminatedUnion",
+                labels: { name: ["groups"] },
                 members: {
                   NamedNode: {
                     discriminantValues: ["NamedNode"],
@@ -3150,6 +3153,16 @@ export namespace sh_PropertyShapeSpecificProperties {
             kind: "Set",
           } as const;
         },
+      } as const,
+      jsonName: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://purl.org/shaclmate/ontology#jsonName",
+        ),
+        type: {
+          itemType: { datatype: $xsd_string, kind: "String" } as const,
+          kind: "Option",
+        } as const,
       } as const,
       lessThan: {
         kind: "Shacl",
@@ -3265,6 +3278,9 @@ export namespace sh_PropertyShapeSpecificProperties {
         } as const,
       } as const,
     },
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/ns/shacl#PropertyShape"),
+    ],
   } as const;
 
   export type Schema = typeof schema;
@@ -3994,8 +4010,9 @@ export namespace sh_BaseShape {
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
     parameters?: sh_BaseShape.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, sh_BaseShape.Discriminated> = (parameters = {}) =>
-    $sequenceRecord({
+  ) => Either<Error, sh_BaseShape.Discriminated> = (parameters = {}) => {
+    type $DefaultNamespaceT = NonNullable<typeof parameters.$defaultNamespace>;
+    return $sequenceRecord({
       $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
@@ -4105,12 +4122,10 @@ export namespace sh_BaseShape {
             value,
           ),
         ),
-      ignore: $DefaultValue.fromJs($identityFromJsFunction, false)(
-        parameters.ignore,
-        {
-          defaultNamespace: parameters.$defaultNamespace,
-        },
-      ),
+      ignore: $DefaultValue.fromJs<boolean, boolean, $DefaultNamespaceT>(
+        $identityFromJsFunction,
+        false,
+      )(parameters.ignore, { defaultNamespace: parameters.$defaultNamespace }),
       in_: $Maybe
         .fromJs($List.fromJs($identityFromJsFunction))(parameters.in_, {
           defaultNamespace: parameters.$defaultNamespace,
@@ -4458,6 +4473,7 @@ export namespace sh_BaseShape {
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: sh_BaseShape.$toString }),
     );
+  };
 
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
@@ -5328,6 +5344,9 @@ export namespace sh_PropertyShape {
       sh_BaseShape.schema,
       sh_PropertyShapeSpecificProperties.schema,
     ] as const,
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/ns/shacl#PropertyShape"),
+    ],
   } as const;
 
   export type Schema = typeof schema;
@@ -5438,6 +5457,9 @@ export namespace shaclmate_OperationOutput {
       sh_PropertyShape.schema,
       ShaclmateOperationOutputSpecificProperties.schema,
     ] as const,
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/ns/shacl#PropertyShape"),
+    ],
   } as const;
 
   export type Schema = typeof schema;
@@ -5812,15 +5834,9 @@ export type sh_NodeShapeSpecificProperties = {
 
   readonly extern: Maybe<boolean>;
 
-  readonly fromRdfType: Maybe<NamedNode>;
-
   readonly ignoredProperties: Maybe<readonly NamedNode[]>;
 
   readonly properties: readonly (NamedNode | sh_PropertyShape.Discriminated)[];
-
-  readonly rdfType: Maybe<NamedNode>;
-
-  readonly toRdfTypes: readonly NamedNode[];
 
   readonly tsImports: readonly string[];
 };
@@ -5833,7 +5849,7 @@ export namespace sh_NodeShapeSpecificProperties {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        sh_NodeShapeSpecificProperties.schema.properties.$rdfType.toRdfTypes,
+        sh_NodeShapeSpecificProperties.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -5856,11 +5872,6 @@ export namespace sh_NodeShapeSpecificProperties {
       parameters.object.extern
         .toList()
         .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.fromRdfType.path,
-      parameters.object.fromRdfType.toList(),
       parameters.graph,
     );
     parameters.resource.add(
@@ -5947,16 +5958,6 @@ export namespace sh_NodeShapeSpecificProperties {
       parameters.graph,
     );
     parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.rdfType.path,
-      parameters.object.rdfType.toList(),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.toRdfTypes.path,
-      parameters.object.toRdfTypes.flatMap((item) => [item]),
-      parameters.graph,
-    );
-    parameters.resource.add(
       sh_NodeShapeSpecificProperties.schema.properties.tsImports.path,
       parameters.object.tsImports.flatMap((item) => [
         $literalFactory.string(item),
@@ -6018,16 +6019,6 @@ export namespace sh_NodeShapeSpecificProperties {
             value,
           ),
         ),
-      fromRdfType: $Maybe
-        .fromJs($NamedNode.fromJs)(parameters.fromRdfType, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Maybe.validate($identityValidationFunction)(
-            sh_NodeShapeSpecificProperties.schema.properties.fromRdfType.type,
-            value,
-          ),
-        ),
       ignoredProperties: $Maybe
         .fromJs($List.fromJs($NamedNode.fromJs))(parameters.ignoredProperties, {
           defaultNamespace: parameters.$defaultNamespace,
@@ -6067,26 +6058,6 @@ export namespace sh_NodeShapeSpecificProperties {
             value,
           ),
         ),
-      rdfType: $Maybe
-        .fromJs($NamedNode.fromJs)(parameters.rdfType, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Maybe.validate($identityValidationFunction)(
-            sh_NodeShapeSpecificProperties.schema.properties.rdfType.type,
-            value,
-          ),
-        ),
-      toRdfTypes: $Set
-        .fromJsScalar($NamedNode.fromJs)(parameters.toRdfTypes, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            sh_NodeShapeSpecificProperties.schema.properties.toRdfTypes.type,
-            value,
-          ),
-        ),
       tsImports: $Set
         .fromJsScalar($identityFromJsFunction)(parameters.tsImports, {
           defaultNamespace: parameters.$defaultNamespace,
@@ -6115,10 +6086,6 @@ export namespace sh_NodeShapeSpecificProperties {
     readonly closed?: boolean | Maybe<boolean>;
     readonly discriminantValue?: string | Maybe<string>;
     readonly extern?: boolean | Maybe<boolean>;
-    readonly fromRdfType?:
-      | (keyof $DefaultNamespaceT & string)
-      | NamedNode
-      | Maybe<NamedNode>;
     readonly ignoredProperties?:
       | readonly ((keyof $DefaultNamespaceT & string) | NamedNode)[]
       | Maybe<readonly NamedNode[]>;
@@ -6131,14 +6098,6 @@ export namespace sh_NodeShapeSpecificProperties {
           | sh_PropertyShape.Discriminated
           | (keyof $DefaultNamespaceT & string)
         )[];
-    readonly rdfType?:
-      | (keyof $DefaultNamespaceT & string)
-      | NamedNode
-      | Maybe<NamedNode>;
-    readonly toRdfTypes?:
-      | (keyof $DefaultNamespaceT & string)
-      | NamedNode
-      | readonly ((keyof $DefaultNamespaceT & string) | NamedNode)[];
     readonly tsImports?: string | readonly string[];
   };
 
@@ -6181,8 +6140,6 @@ export namespace sh_NodeShapeSpecificProperties {
     $Maybe.is($String.is)(value["discriminantValue"]) &&
     "extern" in value &&
     $Maybe.is($Boolean.is)(value["extern"]) &&
-    "fromRdfType" in value &&
-    $Maybe.is($NamedNode.is)(value["fromRdfType"]) &&
     "ignoredProperties" in value &&
     $Maybe.is($Array.is($NamedNode.is))(value["ignoredProperties"]) &&
     "properties" in value &&
@@ -6193,10 +6150,6 @@ export namespace sh_NodeShapeSpecificProperties {
         NamedNode | sh_PropertyShape.Discriminated
       >,
     )(value["properties"]) &&
-    "rdfType" in value &&
-    $Maybe.is($NamedNode.is)(value["rdfType"]) &&
-    "toRdfTypes" in value &&
-    $Array.is($NamedNode.is)(value["toRdfTypes"]) &&
     "tsImports" in value &&
     $Array.is($String.is)(value["tsImports"]);
 
@@ -6206,12 +6159,6 @@ export namespace sh_NodeShapeSpecificProperties {
       $identifier: {
         kind: "Identifier",
         type: { kind: "Identifier" } as const,
-      } as const,
-      $rdfType: {
-        kind: "RdfType",
-        toRdfTypes: [
-          dataFactory.namedNode("http://www.w3.org/ns/shacl#NodeShape"),
-        ],
       } as const,
       closed: {
         kind: "Shacl",
@@ -6241,13 +6188,6 @@ export namespace sh_NodeShapeSpecificProperties {
           kind: "Option",
         } as const,
       } as const,
-      fromRdfType: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://purl.org/shaclmate/ontology#fromRdfType",
-        ),
-        type: { itemType: { kind: "Iri" } as const, kind: "Option" } as const,
-      } as const,
       ignoredProperties: {
         kind: "Shacl",
         path: dataFactory.namedNode(
@@ -6269,6 +6209,7 @@ export namespace sh_NodeShapeSpecificProperties {
             get itemType() {
               return {
                 kind: "DiscriminatedUnion",
+                labels: { name: ["properties"] },
                 members: {
                   NamedNode: {
                     discriminantValues: ["NamedNode"],
@@ -6285,20 +6226,6 @@ export namespace sh_NodeShapeSpecificProperties {
           } as const;
         },
       } as const,
-      rdfType: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://purl.org/shaclmate/ontology#rdfType",
-        ),
-        type: { itemType: { kind: "Iri" } as const, kind: "Option" } as const,
-      } as const,
-      toRdfTypes: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://purl.org/shaclmate/ontology#toRdfType",
-        ),
-        type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
-      } as const,
       tsImports: {
         kind: "Shacl",
         path: dataFactory.namedNode(
@@ -6310,6 +6237,7 @@ export namespace sh_NodeShapeSpecificProperties {
         } as const,
       } as const,
     },
+    shaclTypes: [dataFactory.namedNode("http://www.w3.org/ns/shacl#NodeShape")],
   } as const;
 
   export type Schema = typeof schema;
@@ -6416,6 +6344,7 @@ export namespace sh_NodeShape {
       sh_BaseShape.schema,
       sh_NodeShapeSpecificProperties.schema,
     ] as const,
+    shaclTypes: [dataFactory.namedNode("http://www.w3.org/ns/shacl#NodeShape")],
   } as const;
 
   export type Schema = typeof schema;
@@ -6525,6 +6454,7 @@ export namespace shaclmate_OperationInput {
       sh_NodeShape.schema,
       ShaclmateOperationInputSpecificProperties.schema,
     ] as const,
+    shaclTypes: [dataFactory.namedNode("http://www.w3.org/ns/shacl#NodeShape")],
   } as const;
 
   export type Schema = typeof schema;
@@ -7153,6 +7083,7 @@ export namespace shaclmate_OperationError {
       sh_NodeShape.schema,
       ShaclmateOperationErrorSpecificProperties.schema,
     ] as const,
+    shaclTypes: [dataFactory.namedNode("http://www.w3.org/ns/shacl#NodeShape")],
   } as const;
 
   export type Schema = typeof schema;
@@ -7506,6 +7437,7 @@ export namespace shaclmate_Operation {
             get itemType() {
               return {
                 kind: "DiscriminatedUnion",
+                labels: { name: ["errors"] },
                 members: {
                   NamedNode: {
                     discriminantValues: ["NamedNode"],
@@ -7722,7 +7654,7 @@ export namespace sh_PropertyGroup {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        sh_PropertyGroup.schema.properties.$rdfType.toRdfTypes,
+        sh_PropertyGroup.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -7850,12 +7782,6 @@ export namespace sh_PropertyGroup {
         kind: "Identifier",
         type: { kind: "Identifier" } as const,
       } as const,
-      $rdfType: {
-        kind: "RdfType",
-        toRdfTypes: [
-          dataFactory.namedNode("http://www.w3.org/ns/shacl#PropertyGroup"),
-        ],
-      } as const,
       comment: {
         kind: "Shacl",
         path: $rdfs_comment,
@@ -7867,6 +7793,9 @@ export namespace sh_PropertyGroup {
         type: { itemType: { kind: "Literal" } as const, kind: "Set" } as const,
       } as const,
     },
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/ns/shacl#PropertyGroup"),
+    ],
   } as const;
 
   export type Schema = typeof schema;
@@ -7979,7 +7908,7 @@ export namespace rdfs_Class {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        rdfs_Class.schema.properties.$rdfType.toRdfTypes,
+        rdfs_Class.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -8189,11 +8118,6 @@ export namespace rdfs_Class {
         kind: "Identifier",
         type: { kind: "Iri" } as const,
       } as const,
-      $rdfType: {
-        fromRdfType: $rdfs_Class,
-        kind: "RdfType",
-        toRdfTypes: [$rdfs_Class],
-      } as const,
       comment: {
         kind: "Shacl",
         path: $rdfs_comment,
@@ -8228,6 +8152,7 @@ export namespace rdfs_Class {
         type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
       } as const,
     },
+    shaclTypes: [$rdfs_Class],
   } as const;
 
   export type Schema = typeof schema;
@@ -8289,7 +8214,7 @@ export namespace rdf_Statement {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        rdf_Statement.schema.properties.$rdfType.toRdfTypes,
+        rdf_Statement.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -8510,11 +8435,6 @@ export namespace rdf_Statement {
         kind: "Identifier",
         type: { kind: "Identifier" } as const,
       } as const,
-      $rdfType: {
-        fromRdfType: $rdf_Statement,
-        kind: "RdfType",
-        toRdfTypes: [$rdf_Statement],
-      } as const,
       comment: {
         kind: "Shacl",
         path: $rdfs_comment,
@@ -8565,6 +8485,7 @@ export namespace rdf_Statement {
         type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
       } as const,
     },
+    shaclTypes: [$rdf_Statement],
   } as const;
 
   export type Schema = typeof schema;
@@ -8626,7 +8547,7 @@ export namespace rdf_Property {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        rdf_Property.schema.properties.$rdfType.toRdfTypes,
+        rdf_Property.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -8880,11 +8801,6 @@ export namespace rdf_Property {
         kind: "Identifier",
         type: { kind: "Iri" } as const,
       } as const,
-      $rdfType: {
-        fromRdfType: $rdf_Property,
-        kind: "RdfType",
-        toRdfTypes: [$rdf_Property],
-      } as const,
       comment: {
         kind: "Shacl",
         path: $rdfs_comment,
@@ -8929,6 +8845,7 @@ export namespace rdf_Property {
         type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
       } as const,
     },
+    shaclTypes: [$rdf_Property],
   } as const;
 
   export type Schema = typeof schema;
@@ -8978,7 +8895,7 @@ export namespace owl_Ontology {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        owl_Ontology.schema.properties.$rdfType.toRdfTypes,
+        owl_Ontology.schema.shaclTypes,
         parameters.graph,
       );
     }
@@ -9105,15 +9022,6 @@ export namespace owl_Ontology {
         kind: "Identifier",
         type: { kind: "Iri" } as const,
       } as const,
-      $rdfType: {
-        fromRdfType: dataFactory.namedNode(
-          "http://www.w3.org/2002/07/owl#Ontology",
-        ),
-        kind: "RdfType",
-        toRdfTypes: [
-          dataFactory.namedNode("http://www.w3.org/2002/07/owl#Ontology"),
-        ],
-      } as const,
       comment: {
         kind: "Shacl",
         path: $rdfs_comment,
@@ -9125,6 +9033,9 @@ export namespace owl_Ontology {
         type: { itemType: { kind: "Literal" } as const, kind: "Set" } as const,
       } as const,
     },
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/2002/07/owl#Ontology"),
+    ],
   } as const;
 
   export type Schema = typeof schema;
