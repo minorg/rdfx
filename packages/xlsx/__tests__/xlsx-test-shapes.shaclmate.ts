@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/noUnusedVariables: namespace declaration merging
 import type {
   BlankNode,
   DatasetCore,
@@ -47,183 +48,379 @@ export type $_ToRdfResourceFunction<
   resourceSet: ResourceSet;
 }) => void;
 
-function $arrayFromJsonArray<ItemJsonValueT, ItemT, ItemSchemaT>(
-  itemFromJsonValue: $FromJsonFunction<ItemJsonValueT, ItemT, ItemSchemaT>,
-): $FromJsonFunction<
-  ItemJsonValueT[] | undefined,
-  ItemT[],
-  $CollectionSchema<ItemSchemaT>
-> {
-  return (jsonArray, options) => {
-    if (jsonArray === undefined) {
-      return Either.of([]);
-    }
-    const { schema, ...otherOptions } = options;
-    const itemFromJsonValueOptions = {
-      schema: schema.itemType,
-      ...otherOptions,
+namespace $Array {
+  export function filter<ItemT, ItemFilterT>(
+    filterItem: (itemFilter: ItemFilterT, item: ItemT) => boolean,
+  ) {
+    return (
+      filter: $Collection.Filter<ItemFilterT>,
+      values: readonly ItemT[],
+    ): boolean => {
+      for (const value of values) {
+        if (!filterItem(filter, value)) {
+          return false;
+        }
+      }
+
+      if (filter.$maxCount !== undefined && values.length > filter.$maxCount) {
+        return false;
+      }
+
+      if (filter.$minCount !== undefined && values.length < filter.$minCount) {
+        return false;
+      }
+
+      return true;
     };
-    return Either.sequence(
-      jsonArray.map((itemJsonValue) =>
-        itemFromJsonValue(itemJsonValue, itemFromJsonValueOptions),
-      ),
-    );
+  }
+}
+
+namespace $Array {
+  export function fromJson<ItemJsonValueT, ItemT, ItemSchemaT>(
+    itemFromJsonValue: $FromJsonFunction<ItemJsonValueT, ItemT, ItemSchemaT>,
+  ): $FromJsonFunction<
+    ItemJsonValueT[] | undefined,
+    ItemT[],
+    $Collection.Schema<ItemSchemaT>
+  > {
+    return (jsonArray, options) => {
+      if (jsonArray === undefined) {
+        return Either.of([]);
+      }
+      const { schema, ...otherOptions } = options;
+      const itemFromJsonValueOptions = {
+        schema: schema.itemType,
+        ...otherOptions,
+      };
+      return Either.sequence(
+        jsonArray.map((itemJsonValue) =>
+          itemFromJsonValue(itemJsonValue, itemFromJsonValueOptions),
+        ),
+      );
+    };
+  }
+}
+
+namespace $Array {
+  export function is<ItemT>(
+    itemTypeGuard: $TypeGuardFunction<ItemT>,
+  ): $TypeGuardFunction<readonly ItemT[]> {
+    return (value): value is readonly ItemT[] =>
+      Array.isArray(value) &&
+      (value as readonly unknown[]).every(itemTypeGuard);
+  }
+}
+
+namespace $Array {
+  export function validate<ItemSchemaT, ItemValueT>(
+    validateItem: $ValidationFunction<ItemSchemaT, ItemValueT>,
+  ): $ValidationFunction<
+    $Collection.Schema<ItemSchemaT>,
+    readonly ItemValueT[]
+  > {
+    return (schema, valueArray) => {
+      if (
+        schema.minCount !== undefined &&
+        valueArray.length < schema.minCount
+      ) {
+        return Left(
+          new Error(
+            `value array has length (${valueArray.length}) less than minCount (${schema.minCount})`,
+          ),
+        ) as Either<Error, readonly ItemValueT[]>;
+      }
+
+      return Either.sequence(
+        valueArray.map((value) => validateItem(schema.itemType, value)),
+      ) as Either<Error, readonly ItemValueT[]>;
+    };
+  }
+}
+
+namespace $BigDecimal {
+  export const filter: $FilterFunction<
+    $Numeric.Filter<BigDecimal>,
+    BigDecimal
+  > = (filter, value) => {
+    if (
+      filter.in !== undefined &&
+      !filter.in.some((inValue) => inValue.equals(value))
+    ) {
+      return false;
+    }
+
+    if (
+      filter.maxExclusive !== undefined &&
+      value.greaterThanOrEqualTo(filter.maxExclusive)
+    ) {
+      return false;
+    }
+
+    if (
+      filter.maxInclusive !== undefined &&
+      value.greaterThan(filter.maxInclusive)
+    ) {
+      return false;
+    }
+
+    if (
+      filter.minExclusive !== undefined &&
+      value.lessThanOrEqualTo(filter.minExclusive)
+    ) {
+      return false;
+    }
+
+    if (
+      filter.minInclusive !== undefined &&
+      value.lessThan(filter.minInclusive)
+    ) {
+      return false;
+    }
+
+    return true;
   };
 }
 
-function $arrayToJsonArray<ItemT, ItemJsonValueT>(
-  itemToJsonValue: $ToJsonFunction<ItemT, ItemJsonValueT>,
-): $ToJsonFunction<readonly ItemT[], ItemJsonValueT[]> {
-  return (array) => array.map(itemToJsonValue);
+namespace $BigDecimal {
+  export const fromJs: $FromJsFunction<
+    number | string | BigDecimal,
+    BigDecimal
+  > = (value) => Either.encase(() => new BigDecimal(value));
 }
 
-const $bigDecimalFromJsonString: $FromJsonFunction<
-  string,
-  BigDecimal,
-  $NumericSchema<BigDecimal>
-> = (jsonValue) => Either.encase(() => new BigDecimal(jsonValue));
+namespace $BigDecimal {
+  export const fromJsonString: $FromJsonFunction<
+    string,
+    BigDecimal,
+    $Numeric.Schema<BigDecimal>
+  > = (jsonValue) => Either.encase(() => new BigDecimal(jsonValue));
+}
 
-const $bigDecimalFromRdfResourceValues: $FromRdfResourceValuesFunction<
-  BigDecimal,
-  $NumericSchema<BigDecimal>
-> = (values, options) =>
-  $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) => value.toBigDecimal(options.schema.in)),
-  );
+namespace $BigDecimal {
+  export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
+    BigDecimal,
+    $Numeric.Schema<BigDecimal>
+  > = (values, options) =>
+    $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) => value.toBigDecimal(options.schema.in)),
+      );
+}
 
-const $bigDecimalJsonSchema = z
-  .union([z.string(), z.number()])
-  .transform((v, ctx) => {
-    try {
-      const d = new BigDecimal(v);
-      if (!d.isFinite()) {
-        throw new Error("not finite");
+namespace $BigDecimal {
+  export const is: $TypeGuardFunction<BigDecimal> = (value) =>
+    BigDecimal.isDecimal(value);
+}
+
+namespace $BigDecimal {
+  export const jsonSchema = z
+    .union([z.string(), z.number()])
+    .transform((v, ctx) => {
+      try {
+        const d = new BigDecimal(v);
+        if (!d.isFinite()) {
+          throw new Error("not finite");
+        }
+        return d.toFixed();
+      } catch {
+        ctx.issues.push({
+          code: "custom",
+          message: "Invalid decimal",
+          input: v,
+        });
+        return z.NEVER;
       }
-      return d.toFixed();
-    } catch {
-      ctx.issues.push({ code: "custom", message: "Invalid decimal", input: v });
-      return z.NEVER;
+    }) as unknown as z.ZodType<string, string>;
+}
+
+namespace $BigDecimal {
+  export const toJsonString: $ToJsonFunction<BigDecimal, string> = (
+    bigDecimal,
+  ) => bigDecimal.toFixed();
+}
+
+namespace $BigInt {
+  export const fromJs: $FromJsFunction<bigint | number | string, bigint> = (
+    value,
+  ) => Either.encase(() => BigInt(value));
+}
+
+namespace $BigInt {
+  export function fromJsonString<
+    JsonValueT extends string,
+    BigIntT extends bigint,
+  >(
+    jsonValue: JsonValueT,
+    options: Parameters<
+      $FromJsonFunction<string, BigIntT, $Numeric.Schema<BigIntT>>
+    >[1],
+  ): Either<Error, BigIntT> {
+    const { schema } = options;
+    return Either.encase(() => BigInt(jsonValue) as BigIntT).chain((value) =>
+      $constrainPrimitive<BigIntT, bigint>(value, schema.in),
+    ) as Either<Error, BigIntT>;
+  }
+}
+
+namespace $BigInt {
+  export function fromRdfResourceValues<BigIntT extends bigint>(
+    values: Resource.Values,
+    options: Parameters<
+      $FromRdfResourceValuesFunction<BigIntT, $Numeric.Schema<BigIntT>>
+    >[1],
+  ): Either<Error, Resource.Values<BigIntT>> {
+    return $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) =>
+          options.schema.in
+            ? value.toBigInt(options.schema.in)
+            : (value.toBigInt() as Either<Error, BigIntT>),
+        ),
+      );
+  }
+}
+
+namespace $BigInt {
+  export const is: $TypeGuardFunction<bigint> = (value) =>
+    typeof value === "bigint";
+}
+
+namespace $BigInt {
+  export const jsonSchema = z
+    .union([z.string().regex(/^-?\d+$/), z.number().int()])
+    .transform((v) => BigInt(v).toString()) as unknown as z.ZodType<
+    string,
+    string
+  >;
+}
+
+namespace $BigInt {
+  export const toJsonString: $ToJsonFunction<bigint, string> = (bigInt) =>
+    bigInt.toString();
+}
+
+namespace $BlankNode {
+  export const fromJsonObject: $FromJsonFunction<
+    $Identifier.JsonObject,
+    BlankNode,
+    undefined
+  > = (jsonObject) => $BlankNode.fromJsonString(jsonObject["@id"]);
+}
+
+namespace $BlankNode {
+  export const fromJsonString: $FromJsonFunction<
+    string,
+    BlankNode,
+    undefined
+  > = (jsonValue) => Right(dataFactory.blankNode(jsonValue.substring(2)));
+}
+
+namespace $BlankNode {
+  export const is: $TypeGuardFunction<BlankNode> = (
+    value,
+  ): value is BlankNode =>
+    typeof value === "object" &&
+    value !== null &&
+    "termType" in value &&
+    value["termType"] === "BlankNode" &&
+    "equals" in value &&
+    typeof value["equals"] === "function" &&
+    "value" in value &&
+    typeof value["value"] === "string";
+}
+
+namespace $BlankNode {
+  export const toJsonObject: $ToJsonFunction<
+    BlankNode,
+    $Identifier.JsonObject
+  > = (blankNode) => ({
+    "@id": $BlankNode.toJsonString(blankNode),
+  });
+}
+
+namespace $BlankNode {
+  export const toJsonString: $ToJsonFunction<BlankNode, string> = (blankNode) =>
+    `_:${blankNode.value}`;
+}
+
+namespace $Boolean {
+  export const filter: $FilterFunction<$Boolean.Filter, boolean> = (
+    filter,
+    value,
+  ) => {
+    if (filter.value !== undefined && value !== filter.value) {
+      return false;
     }
-  }) as unknown as z.ZodType<string, string>;
 
-/**
- * Create a Literal from a BigDecimal.
- */
-function $bigDecimalLiteral(value: BigDecimal): Literal {
-  return dataFactory.literal(value.toFixed(), $xsd_decimal);
+    return true;
+  };
 }
 
-const $bigDecimalToJsonString: $ToJsonFunction<BigDecimal, string> = (
-  bigDecimal,
-) => bigDecimal.toFixed();
-
-function $bigIntFromJsonString<
-  JsonValueT extends string,
-  BigIntT extends bigint,
->(
-  jsonValue: JsonValueT,
-  options: Parameters<
-    $FromJsonFunction<string, BigIntT, $NumericSchema<BigIntT>>
-  >[1],
-): Either<Error, BigIntT> {
-  const { schema } = options;
-  return Either.encase(() => BigInt(jsonValue) as BigIntT).chain((value) =>
-    $constrainPrimitive<BigIntT, bigint>(value, schema.in),
-  ) as Either<Error, BigIntT>;
+namespace $Boolean {
+  export interface Filter {
+    readonly value?: boolean;
+  }
 }
 
-function $bigIntFromRdfResourceValues<BigIntT extends bigint>(
-  values: Resource.Values,
-  options: Parameters<
-    $FromRdfResourceValuesFunction<BigIntT, $NumericSchema<BigIntT>>
-  >[1],
-): Either<Error, Resource.Values<BigIntT>> {
-  return $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      options.schema.in
-        ? value.toBigInt(options.schema.in)
-        : (value.toBigInt() as Either<Error, BigIntT>),
-    ),
-  );
+namespace $Boolean {
+  export function fromJsonBoolean<BooleanT extends boolean>(
+    jsonBoolean: BooleanT,
+    _options: Parameters<
+      $FromJsonFunction<BooleanT, BooleanT, $Boolean.Schema<BooleanT>>
+    >[1],
+  ): Either<Error, BooleanT> {
+    return Either.of(jsonBoolean);
+  }
 }
 
-const $bigIntJsonSchema = z
-  .union([z.string().regex(/^-?\d+$/), z.number().int()])
-  .transform((v) => BigInt(v).toString()) as unknown as z.ZodType<
-  string,
-  string
->;
-
-const $bigIntToJsonString: $ToJsonFunction<bigint, string> = (bigInt) =>
-  bigInt.toString();
-
-const $blankNodeFromJsonObject: $FromJsonFunction<
-  $IdentifierJsonObject,
-  BlankNode,
-  undefined
-> = (jsonObject) => $blankNodeFromJsonString(jsonObject["@id"]);
-
-const $blankNodeFromJsonString: $FromJsonFunction<
-  string,
-  BlankNode,
-  undefined
-> = (jsonValue) => Right(dataFactory.blankNode(jsonValue.substring(2)));
-
-const $blankNodeToJsonObject: $ToJsonFunction<
-  BlankNode,
-  $IdentifierJsonObject
-> = (blankNode) => ({
-  "@id": $blankNodeToJsonString(blankNode),
-});
-
-const $blankNodeToJsonString: $ToJsonFunction<BlankNode, string> = (
-  blankNode,
-) => `_:${blankNode.value}`;
-
-interface $BooleanFilter {
-  readonly value?: boolean;
+namespace $Boolean {
+  export function fromRdfResourceValues<BooleanT extends boolean>(
+    values: Resource.Values,
+    options: Parameters<
+      $FromRdfResourceValuesFunction<BooleanT, $Boolean.Schema<BooleanT>>
+    >[1],
+  ): Either<Error, Resource.Values<BooleanT>> {
+    return $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) =>
+          options.schema.in
+            ? value.toBoolean(options.schema.in)
+            : (value.toBoolean() as Either<Error, BooleanT>),
+        ),
+      );
+  }
 }
 
-function $booleanFromJsonBoolean<BooleanT extends boolean>(
-  jsonBoolean: BooleanT,
-  _options: Parameters<
-    $FromJsonFunction<BooleanT, BooleanT, $BooleanSchema<BooleanT>>
-  >[1],
-): Either<Error, BooleanT> {
-  return Either.of(jsonBoolean);
+namespace $Boolean {
+  export const is: $TypeGuardFunction<boolean> = (value) =>
+    typeof value === "boolean";
 }
 
-function $booleanFromRdfResourceValues<BooleanT extends boolean>(
-  values: Resource.Values,
-  options: Parameters<
-    $FromRdfResourceValuesFunction<BooleanT, $BooleanSchema<BooleanT>>
-  >[1],
-): Either<Error, Resource.Values<BooleanT>> {
-  return $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      options.schema.in
-        ? value.toBoolean(options.schema.in)
-        : (value.toBoolean() as Either<Error, BooleanT>),
-    ),
-  );
+namespace $Boolean {
+  export interface Schema<BooleanT extends boolean> {
+    readonly datatype: NamedNode;
+    readonly hasValue?: Literal;
+    readonly in?: readonly BooleanT[];
+    readonly kind: "Boolean";
+  }
 }
 
-interface $BooleanSchema<BooleanT extends boolean> {
-  readonly datatype: NamedNode;
-  readonly hasValues?: readonly Literal[];
-  readonly in?: readonly BooleanT[];
-  readonly kind: "Boolean";
+namespace $Collection {
+  export type Filter<ItemFilterT> = ItemFilterT & {
+    readonly $maxCount?: number;
+    readonly $minCount?: number;
+  };
 }
 
-type $CollectionFilter<ItemFilterT> = ItemFilterT & {
-  readonly $maxCount?: number;
-  readonly $minCount?: number;
-};
-
-interface $CollectionSchema<ItemSchemaT> {
-  readonly itemType: ItemSchemaT;
-  readonly kind: "List" | "Set";
-  readonly minCount?: number;
+namespace $Collection {
+  export interface Schema<ItemSchemaT> {
+    readonly itemType: ItemSchemaT;
+    readonly kind: "List" | "Set";
+    readonly minCount?: number;
+  }
 }
 
 /**
@@ -260,248 +457,43 @@ function $constrainPrimitive<
   return Either.of<Error, UnconstrainedT>(value as ConstrainedT);
 }
 
-type $ConversionFunction<
-  SourceT,
-  TargetT,
-  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
-> = (
-  source: SourceT,
-  defaultNamespace?: DefaultNamespaceT,
-) => Either<Error, TargetT>;
-
-const $convertToBigDecimal: $ConversionFunction<
-  number | string | BigDecimal,
-  BigDecimal
-> = (value) => Either.encase(() => new BigDecimal(value));
-
-const $convertToBigInt: $ConversionFunction<
-  bigint | number | string,
-  bigint
-> = (value) => Either.encase(() => BigInt(value));
-
-function $convertToIdentifierProperty<
-  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
->(
-  identifier:
-    | (() => BlankNode | NamedNode)
-    | BlankNode
-    | NamedNode
-    | (keyof DefaultNamespaceT & string)
-    | undefined,
-  defaultNamespace?: DefaultNamespaceT,
-): Either<Error, () => BlankNode | NamedNode> {
-  switch (typeof identifier) {
-    case "function":
-      return Either.of(identifier);
-    case "object": {
-      const captureIdentifier = identifier;
-      return Either.of(() => captureIdentifier);
-    }
-    case "string":
-      return expandIri(identifier, {
-        dataFactory: dataFactory,
-        defaultNamespace,
-      }).map((iri) => () => iri);
-    case "undefined": {
-      const captureIdentifier = dataFactory.blankNode();
-      return Either.of(() => captureIdentifier);
-    }
-  }
-}
-
-function $convertToIri<
-  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
->(
-  value: NamedNode | (keyof DefaultNamespaceT & string),
-  defaultNamespace?: DefaultNamespaceT,
-): Either<Error, NamedNode> {
-  switch (typeof value) {
-    case "object":
-      return Either.of(value);
-    case "string":
-      return expandIri(value, { dataFactory: dataFactory, defaultNamespace });
-  }
-}
-
-function $convertToIriIdentifierProperty<
-  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
->(
-  identifier:
-    | (() => NamedNode)
-    | NamedNode
-    | (keyof DefaultNamespaceT & string),
-  defaultNamespace?: DefaultNamespaceT,
-): Either<Error, () => NamedNode> {
-  switch (typeof identifier) {
-    case "function":
-      return Either.of(identifier);
-    case "object": {
-      const captureIdentifier = identifier;
-      return Either.of(() => captureIdentifier);
-    }
-    case "string": {
-      return expandIri(identifier, {
-        dataFactory: dataFactory,
-        defaultNamespace,
-      }).map((iri) => () => iri);
-    }
-  }
-}
-
-const $convertToLangString: $ConversionFunction<Literal, Literal> = (value) => {
-  if (!value.datatype.equals($rdf_langString)) {
-    return Left(
-      new Error(
-        `expected Literal to have rdf:langString datatype, not ${value.datatype.value}`,
-      ),
-    );
-  }
-
-  if (value.language.length === 0) {
-    return Left(new Error("expected Literal to have non-empty language"));
-  }
-
-  return Either.of(value);
-};
-
-function $convertToLazy<PartialT, ResolvedT>(
-  resolvedToPartial: (resolved: ResolvedT) => PartialT,
-): $ConversionFunction<
-  $Lazy<PartialT, ResolvedT> | ResolvedT,
-  $Lazy<PartialT, ResolvedT>
-> {
-  return (value) => {
-    if (value instanceof $Lazy) {
-      return Either.of(value);
-    }
-
-    const resolved = value as ResolvedT;
-    return Either.of(
-      new $Lazy({
-        partial: resolvedToPartial(resolved),
-        resolver: async () => Right(resolved),
-      }),
-    );
-  };
-}
-
-const $convertToLiteral: $ConversionFunction<
-  bigint | boolean | Date | number | string | Literal,
-  Literal
-> = (value) => {
-  if (typeof value === "object") {
-    if (value instanceof Date) {
-      return Either.of($literalFactory.date(value));
-    }
-    return Either.of(value);
-  }
-
-  return Either.of($literalFactory.primitive(value));
-};
-
-function $convertToScalarSet<
-  DefaultNamespaceT extends NamespaceBuilder,
-  ItemSourceT,
-  ItemTargetT,
->(
-  convertToItem: $ConversionFunction<
-    ItemSourceT,
-    ItemTargetT,
-    DefaultNamespaceT
-  >,
-): $ConversionFunction<
-  ItemSourceT | readonly ItemSourceT[] | undefined,
-  readonly ItemTargetT[],
-  DefaultNamespaceT
-> {
-  return (value, defaultNamespace) => {
-    if (typeof value === "undefined") {
-      return Either.of<Error, readonly ItemTargetT[]>(
-        [] as unknown as readonly ItemTargetT[],
-      );
-    }
-    if (Array.isArray(value)) {
-      return Either.sequence(
-        value.map((value) => convertToItem(value, defaultNamespace)),
-      ) as Either<Error, readonly ItemTargetT[]>;
-    }
-    return convertToItem(value as ItemSourceT).map((value) => [
-      value,
-    ]) as Either<Error, readonly ItemTargetT[]>;
-  };
-}
-
-interface $DateFilter {
-  readonly in?: readonly Date[];
-  readonly maxExclusive?: Date;
-  readonly maxInclusive?: Date;
-  readonly minExclusive?: Date;
-  readonly minInclusive?: Date;
-}
-
-const $dateFromJsonString: $FromJsonFunction<string, Date, $DateSchema> = (
-  jsonValue,
-) => Either.encase(() => new Date(jsonValue));
-
-const $dateFromRdfResourceValues: $FromRdfResourceValuesFunction<
-  Date,
-  $DateSchema
-> = (values, options) =>
-  $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      options.schema.in ? value.toDate(options.schema.in) : value.toDate(),
-    ),
-  );
-
-const $dateJsonSchema = z.coerce
-  .date()
-  .transform((v) => v.toISOString().slice(0, 10));
-
-interface $DateSchema {
-  readonly datatype: NamedNode;
-  readonly hasValues?: readonly Literal[];
-  readonly in?: readonly Date[];
-  readonly kind: "Date" | "DateTime";
-}
-
-const $dateTimeFromRdfResourceValues: $FromRdfResourceValuesFunction<
-  Date,
-  $DateSchema
-> = (values, options) =>
-  $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      options.schema.in
-        ? value.toDateTime(options.schema.in)
-        : value.toDateTime(),
-    ),
-  );
-
-const $dateTimeJsonSchema = z.coerce.date().transform((v) => v.toISOString());
-
-const $dateTimeToJsonString: $ToJsonFunction<Date, string> = (date) =>
-  date.toISOString();
-
-const $dateToJsonString: $ToJsonFunction<Date, string> = (date) =>
-  $toIsoDateString(date);
-
-function $filterArray<ItemT, ItemFilterT>(
-  filterItem: (itemFilter: ItemFilterT, item: ItemT) => boolean,
-) {
-  return (
-    filter: $CollectionFilter<ItemFilterT>,
-    values: readonly ItemT[],
-  ): boolean => {
-    for (const value of values) {
-      if (!filterItem(filter, value)) {
-        return false;
-      }
-    }
-
-    if (filter.$maxCount !== undefined && values.length > filter.$maxCount) {
+namespace $Date {
+  export const filter: $FilterFunction<$Date.Filter, Date> = (
+    filter,
+    value,
+  ) => {
+    if (
+      filter.in !== undefined &&
+      !filter.in.some((inValue) => inValue.getTime() === value.getTime())
+    ) {
       return false;
     }
 
-    if (filter.$minCount !== undefined && values.length < filter.$minCount) {
+    if (
+      filter.maxExclusive !== undefined &&
+      value.getTime() >= filter.maxExclusive.getTime()
+    ) {
+      return false;
+    }
+
+    if (
+      filter.maxInclusive !== undefined &&
+      value.getTime() > filter.maxInclusive.getTime()
+    ) {
+      return false;
+    }
+
+    if (
+      filter.minExclusive !== undefined &&
+      value.getTime() <= filter.minExclusive.getTime()
+    ) {
+      return false;
+    }
+
+    if (
+      filter.minInclusive !== undefined &&
+      value.getTime() < filter.minInclusive.getTime()
+    ) {
       return false;
     }
 
@@ -509,248 +501,139 @@ function $filterArray<ItemT, ItemFilterT>(
   };
 }
 
-const $filterBigDecimal: $FilterFunction<
-  $NumericFilter<BigDecimal>,
-  BigDecimal
-> = (filter, value) => {
-  if (
-    filter.in !== undefined &&
-    !filter.in.some((inValue) => inValue.equals(value))
-  ) {
-    return false;
+namespace $Date {
+  export interface Filter {
+    readonly in?: readonly Date[];
+    readonly maxExclusive?: Date;
+    readonly maxInclusive?: Date;
+    readonly minExclusive?: Date;
+    readonly minInclusive?: Date;
   }
+}
 
-  if (
-    filter.maxExclusive !== undefined &&
-    value.greaterThanOrEqualTo(filter.maxExclusive)
-  ) {
-    return false;
+namespace $Date {
+  export const fromJsonString: $FromJsonFunction<string, Date, $Date.Schema> = (
+    jsonValue,
+  ) => Either.encase(() => new Date(jsonValue));
+}
+
+namespace $Date {
+  export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
+    Date,
+    $Date.Schema
+  > = (values, options) =>
+    $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) =>
+          options.schema.in ? value.toDate(options.schema.in) : value.toDate(),
+        ),
+      );
+}
+
+namespace $Date {
+  export const is: $TypeGuardFunction<Date> = (value) => value instanceof Date;
+}
+
+namespace $Date {
+  export const jsonSchema = z.coerce
+    .date()
+    .transform((v) => v.toISOString().slice(0, 10));
+}
+
+namespace $Date {
+  export interface Schema {
+    readonly datatype: NamedNode;
+    readonly hasValue?: Literal;
+    readonly in?: readonly Date[];
+    readonly kind: "Date" | "DateTime";
   }
+}
 
-  if (
-    filter.maxInclusive !== undefined &&
-    value.greaterThan(filter.maxInclusive)
-  ) {
-    return false;
+namespace $Date {
+  export function toIsoDateString(date: Date): string {
+    return date.toISOString().replace(/T.*$/, "");
   }
+}
 
-  if (
-    filter.minExclusive !== undefined &&
-    value.lessThanOrEqualTo(filter.minExclusive)
-  ) {
-    return false;
-  }
+namespace $Date {
+  export const toJsonString: $ToJsonFunction<Date, string> = (date) =>
+    $Date.toIsoDateString(date);
+}
 
-  if (
-    filter.minInclusive !== undefined &&
-    value.lessThan(filter.minInclusive)
-  ) {
-    return false;
-  }
+namespace $DateTime {
+  export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
+    Date,
+    $Date.Schema
+  > = (values, options) =>
+    $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) =>
+          options.schema.in
+            ? value.toDateTime(options.schema.in)
+            : value.toDateTime(),
+        ),
+      );
+}
 
-  return true;
-};
+namespace $DateTime {
+  export const jsonSchema = z.coerce.date().transform((v) => v.toISOString());
+}
 
-const $filterBoolean: $FilterFunction<$BooleanFilter, boolean> = (
-  filter,
-  value,
-) => {
-  if (filter.value !== undefined && value !== filter.value) {
-    return false;
-  }
-
-  return true;
-};
-
-const $filterDate: $FilterFunction<$DateFilter, Date> = (filter, value) => {
-  if (
-    filter.in !== undefined &&
-    !filter.in.some((inValue) => inValue.getTime() === value.getTime())
-  ) {
-    return false;
-  }
-
-  if (
-    filter.maxExclusive !== undefined &&
-    value.getTime() >= filter.maxExclusive.getTime()
-  ) {
-    return false;
-  }
-
-  if (
-    filter.maxInclusive !== undefined &&
-    value.getTime() > filter.maxInclusive.getTime()
-  ) {
-    return false;
-  }
-
-  if (
-    filter.minExclusive !== undefined &&
-    value.getTime() <= filter.minExclusive.getTime()
-  ) {
-    return false;
-  }
-
-  if (
-    filter.minInclusive !== undefined &&
-    value.getTime() < filter.minInclusive.getTime()
-  ) {
-    return false;
-  }
-
-  return true;
-};
+namespace $DateTime {
+  export const toJsonString: $ToJsonFunction<Date, string> = (date) =>
+    date.toISOString();
+}
 
 export type $FilterFunction<FilterT, ValueT> = (
   filter: FilterT,
   value: ValueT,
 ) => boolean;
 
-const $filterIdentifier: $FilterFunction<
-  $IdentifierFilter,
-  BlankNode | NamedNode
-> = (filter, value) => {
-  if (
-    filter.in !== undefined &&
-    !filter.in.some((inValue) => inValue.equals(value))
-  ) {
-    return false;
+namespace $Float {
+  export function fromJsonNumber<FloatT extends number>(
+    jsonNumber: FloatT,
+    _options: Parameters<
+      $FromJsonFunction<FloatT, FloatT, $Numeric.Schema<FloatT>>
+    >[1],
+  ): Either<Error, FloatT> {
+    return Either.of(jsonNumber);
   }
-
-  if (filter.type !== undefined && value.termType !== filter.type) {
-    return false;
-  }
-
-  return true;
-};
-
-const $filterIri: $FilterFunction<$IriFilter, NamedNode> = (filter, value) => {
-  if (
-    filter.in !== undefined &&
-    !filter.in.some((inValue) => inValue.equals(value))
-  ) {
-    return false;
-  }
-
-  return true;
-};
-
-const $filterLiteral: $FilterFunction<$LiteralFilter, Literal> = $filterTerm;
-
-function $filterNumeric<NumericT extends bigint | number>(
-  filter: $NumericFilter<NumericT>,
-  value: NumericT,
-) {
-  if (
-    filter.in !== undefined &&
-    !filter.in.some((inValue) => inValue === value)
-  ) {
-    return false;
-  }
-
-  if (filter.maxExclusive !== undefined && value >= filter.maxExclusive) {
-    return false;
-  }
-
-  if (filter.maxInclusive !== undefined && value > filter.maxInclusive) {
-    return false;
-  }
-
-  if (filter.minExclusive !== undefined && value <= filter.minExclusive) {
-    return false;
-  }
-
-  if (filter.minInclusive !== undefined && value < filter.minInclusive) {
-    return false;
-  }
-
-  return true;
 }
 
-const $filterString: $FilterFunction<$StringFilter, string> = (
-  filter,
-  value,
-) => {
-  if (
-    filter.in !== undefined &&
-    !filter.in.some((inValue) => inValue === value)
-  ) {
-    return false;
+namespace $Float {
+  export function fromRdfResourceValues<FloatT extends number>(
+    values: Resource.Values,
+    options: Parameters<
+      $FromRdfResourceValuesFunction<FloatT, $Numeric.Schema<FloatT>>
+    >[1],
+  ): Either<Error, Resource.Values<FloatT>> {
+    return $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) =>
+          options.schema.in
+            ? value.toFloat(options.schema.in)
+            : (value.toFloat() as Either<Error, FloatT>),
+        ),
+      );
   }
-
-  if (filter.maxLength !== undefined && value.length > filter.maxLength) {
-    return false;
-  }
-
-  if (filter.minLength !== undefined && value.length < filter.minLength) {
-    return false;
-  }
-
-  return true;
-};
-
-function $filterTerm<TermT extends BlankNode | Literal | NamedNode>(
-  filter: $TermFilter<TermT>,
-  value: BlankNode | Literal | NamedNode,
-): boolean {
-  if (
-    filter.datatypeIn !== undefined &&
-    (value.termType !== "Literal" ||
-      !filter.datatypeIn.some((inDatatype) =>
-        inDatatype.equals(value.datatype),
-      ))
-  ) {
-    return false;
-  }
-
-  if (
-    filter.in !== undefined &&
-    !filter.in.some((inTerm) => inTerm.equals(value))
-  ) {
-    return false;
-  }
-
-  if (
-    filter.languageIn !== undefined &&
-    (value.termType !== "Literal" ||
-      !filter.languageIn.some((inLanguage) => inLanguage === value.language))
-  ) {
-    return false;
-  }
-
-  if (
-    filter.typeIn !== undefined &&
-    !filter.typeIn.some((inType) => inType === value.termType)
-  ) {
-    return false;
-  }
-
-  return true;
 }
 
-function $floatFromJsonNumber<FloatT extends number>(
-  jsonNumber: FloatT,
-  _options: Parameters<
-    $FromJsonFunction<FloatT, FloatT, $NumericSchema<FloatT>>
-  >[1],
-): Either<Error, FloatT> {
-  return Either.of(jsonNumber);
+namespace $Float {
+  export const is: $TypeGuardFunction<number> = (value) =>
+    typeof value === "number";
 }
 
-function $floatFromRdfResourceValues<FloatT extends number>(
-  values: Resource.Values,
-  options: Parameters<
-    $FromRdfResourceValuesFunction<FloatT, $NumericSchema<FloatT>>
-  >[1],
-): Either<Error, Resource.Values<FloatT>> {
-  return $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      options.schema.in
-        ? value.toFloat(options.schema.in)
-        : (value.toFloat() as Either<Error, FloatT>),
-    ),
-  );
-}
+type $FromJsFunction<
+  SourceT,
+  TargetT,
+  DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+> = (
+  source: SourceT,
+  options: { defaultNamespace: DefaultNamespaceT | undefined },
+) => Either<Error, TargetT>;
 
 export type $FromJsonFunction<JsonValueT, ValueT, ValueSchemaT> = [
   ValueSchemaT,
@@ -801,52 +684,128 @@ export type $FromRdfResourceValuesFunction<ValueT, ValueSchemaT> = (
   },
 ) => Either<Error, Resource.Values<ValueT>>;
 
-interface $IdentifierFilter {
-  readonly in?: readonly (BlankNode | NamedNode)[];
-  readonly type?: "BlankNode" | "NamedNode";
+type $Identifier = BlankNode | NamedNode;
+
+namespace $Identifier {
+  export const filter: $FilterFunction<$Identifier.Filter, $Identifier> = (
+    filter,
+    value,
+  ) => {
+    if (
+      filter.in !== undefined &&
+      !filter.in.some((inValue) => inValue.equals(value))
+    ) {
+      return false;
+    }
+
+    if (filter.type !== undefined && value.termType !== filter.type) {
+      return false;
+    }
+
+    return true;
+  };
 }
 
-const $identifierFromJsonString: $FromJsonFunction<
-  string,
-  BlankNode | NamedNode,
-  $IdentifierSchema
-> = (jsonString, options) =>
-  jsonString.startsWith("_:")
-    ? ($blankNodeFromJsonString(jsonString, options) as Either<
-        Error,
-        BlankNode | NamedNode
-      >)
-    : ($iriFromJsonString(jsonString, options) as Either<
-        Error,
-        BlankNode | NamedNode
-      >);
-
-const $identifierFromRdfResourceValues: $FromRdfResourceValuesFunction<
-  BlankNode | NamedNode,
-  $IdentifierSchema
-> = (values, options) =>
-  $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) => value.toIdentifier()),
-  );
-
-interface $IdentifierJsonObject<IdT extends string = string> {
-  "@id": IdT;
+namespace $Identifier {
+  export interface Filter {
+    readonly in?: readonly $Identifier[];
+    readonly type?: "BlankNode" | "NamedNode";
+  }
 }
 
-namespace $IdentifierJsonObject {
-  export const schema = z.object({ "@id": z.string().min(1) });
+namespace $Identifier {
+  export const fromJsonString: $FromJsonFunction<
+    string,
+    $Identifier,
+    $Identifier.Schema
+  > = (jsonString, options) =>
+    jsonString.startsWith("_:")
+      ? ($BlankNode.fromJsonString(jsonString, options) as Either<
+          Error,
+          $Identifier
+        >)
+      : ($NamedNode.fromJsonString(jsonString, options) as Either<
+          Error,
+          $Identifier
+        >);
 }
 
-interface $IdentifierSchema {
-  readonly hasValues?: readonly NamedNode[];
-  readonly kind: "Identifier";
+namespace $Identifier {
+  export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
+    $Identifier,
+    $Identifier.Schema
+  > = (values, options) =>
+    $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) => values.chainMap((value) => value.toIdentifier()));
+}
+
+namespace $Identifier {
+  export const is: $TypeGuardFunction<$Identifier> = (value) =>
+    $BlankNode.is(value) || $NamedNode.is(value);
+}
+
+namespace $Identifier {
+  export interface JsonObject<IdT extends string = string> {
+    "@id": IdT;
+  }
+
+  export namespace JsonObject {
+    export const schema = z.object({ "@id": z.string().min(1) });
+  }
+}
+
+namespace $Identifier {
+  export const parse = NTriplesIdentifier.parser(dataFactory);
+}
+
+namespace $Identifier {
+  export interface Schema {
+    readonly hasValue?: NamedNode;
+    readonly kind: "Identifier";
+  }
+}
+
+namespace $Identifier {
+  export type Thunk = () => $Identifier;
+
+  export namespace Thunk {
+    export function fromJs<
+      DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+    >(
+      identifier:
+        | Thunk
+        | $Identifier
+        | (keyof DefaultNamespaceT & string)
+        | undefined,
+      { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
+    ): Either<Error, Thunk> {
+      switch (typeof identifier) {
+        case "function":
+          return Either.of(identifier);
+        case "object": {
+          const captureIdentifier = identifier;
+          return Either.of(() => captureIdentifier);
+        }
+        case "string":
+          return expandIri(identifier, {
+            dataFactory: dataFactory,
+            defaultNamespace,
+          }).map((iri) => () => iri);
+        case "undefined": {
+          const captureIdentifier = dataFactory.blankNode();
+          return Either.of(() => captureIdentifier);
+        }
+      }
+    }
+  }
 }
 
 class $IdentifierSet {
   private readonly blankNodeValues = new Set<string>();
   private readonly namedNodeValues = new Set<string>();
 
-  add(identifier: BlankNode | NamedNode): this {
+  add(identifier: $Identifier): this {
     switch (identifier.termType) {
       case "BlankNode":
         this.blankNodeValues.add(identifier.value);
@@ -857,7 +816,7 @@ class $IdentifierSet {
     }
   }
 
-  has(identifier: BlankNode | NamedNode): boolean {
+  has(identifier: $Identifier): boolean {
     switch (identifier.termType) {
       case "BlankNode":
         return this.blankNodeValues.has(identifier.value);
@@ -867,9 +826,9 @@ class $IdentifierSet {
   }
 }
 
-function $identityConversionFunction<T>(
+function $identityFromJsFunction<T>(
   value: T,
-  _defaultNamespace?: NamespaceBuilder,
+  _options: { defaultNamespace: NamespaceBuilder | undefined },
 ): Either<Error, T> {
   return Either.of(value);
 }
@@ -881,121 +840,118 @@ function $identityValidationFunction<T>(
   return Either.of(value);
 }
 
-function $intFromJsonNumber<IntT extends number>(
-  jsonNumber: IntT,
-  _options: Parameters<$FromJsonFunction<IntT, IntT, $NumericSchema<IntT>>>[1],
-): Either<Error, IntT> {
-  return Either.of(jsonNumber);
+namespace $Int {
+  export function fromJsonNumber<IntT extends number>(
+    jsonNumber: IntT,
+    _options: Parameters<
+      $FromJsonFunction<IntT, IntT, $Numeric.Schema<IntT>>
+    >[1],
+  ): Either<Error, IntT> {
+    return Either.of(jsonNumber);
+  }
 }
 
-function $intFromRdfResourceValues<IntT extends number>(
-  values: Resource.Values,
-  options: Parameters<
-    $FromRdfResourceValuesFunction<IntT, $NumericSchema<IntT>>
-  >[1],
-): Either<Error, Resource.Values<IntT>> {
-  return $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      options.schema.in
-        ? value.toInt(options.schema.in)
-        : (value.toInt() as Either<Error, IntT>),
-    ),
-  );
+namespace $Int {
+  export function fromRdfResourceValues<IntT extends number>(
+    values: Resource.Values,
+    options: Parameters<
+      $FromRdfResourceValuesFunction<IntT, $Numeric.Schema<IntT>>
+    >[1],
+  ): Either<Error, Resource.Values<IntT>> {
+    return $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) =>
+          options.schema.in
+            ? value.toInt(options.schema.in)
+            : (value.toInt() as Either<Error, IntT>),
+        ),
+      );
+  }
 }
 
-interface $IriFilter {
-  readonly in?: readonly NamedNode[];
+namespace $Int {
+  export const isInt: $TypeGuardFunction<number> = (value): value is number =>
+    Number.isInteger(value);
 }
 
-function $iriFromJsonObject(
-  jsonObject: $IdentifierJsonObject,
-  options: Parameters<
-    $FromJsonFunction<$IdentifierJsonObject, NamedNode, $IriSchema>
-  >[1],
-): Either<Error, NamedNode> {
-  return $iriFromJsonString(jsonObject["@id"], options);
+namespace $LangString {
+  export const fromJs: $FromJsFunction<Literal, Literal> = (value) => {
+    if (!value.datatype.equals($rdf_langString)) {
+      return Left(
+        new Error(
+          `expected Literal to have rdf:langString datatype, not ${value.datatype.value}`,
+        ),
+      );
+    }
+
+    if (value.language.length === 0) {
+      return Left(new Error("expected Literal to have non-empty language"));
+    }
+
+    return Either.of(value);
+  };
 }
 
-function $iriFromJsonString(
-  jsonString: string,
-  options: Parameters<$FromJsonFunction<string, NamedNode, object>>[1],
-): Either<Error, NamedNode> {
-  return expandIri(jsonString, { ...options, dataFactory: dataFactory });
+namespace $LangString {
+  export const fromJsonObject: $FromJsonFunction<
+    $LangString.JsonObject,
+    Literal,
+    $LangString.Schema
+  > = (jsonObject) =>
+    Either.of<Error, Literal>(
+      dataFactory.literal(jsonObject["@value"], jsonObject["@language"]),
+    );
 }
 
-function $iriFromRdfResourceValues<IriT extends string = string>(
-  values: Resource.Values,
-  options: Parameters<
-    $FromRdfResourceValuesFunction<NamedNode<IriT>, $IriSchema<IriT>>
-  >[1],
-): Either<Error, Resource.Values<NamedNode<IriT>>> {
-  return $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      options.schema.in
-        ? value.toIri(options.schema.in)
-        : (value.toIri() as Either<Error, NamedNode<IriT>>),
-    ),
-  );
+namespace $LangString {
+  export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
+    Literal,
+    $LangString.Schema
+  > = (values, options) =>
+    $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) => value.toLangString(options.schema.in)),
+      );
 }
 
-interface $IriSchema<IriT extends string = string> {
-  readonly hasValues?: readonly NamedNode[];
-  readonly in?: readonly NamedNode<IriT>[];
-  readonly kind: "Iri";
+namespace $LangString {
+  export const is: $TypeGuardFunction<Literal> = (value): value is Literal =>
+    $Literal.is(value) &&
+    value.datatype.equals($rdf_langString) &&
+    value.language.length > 0;
 }
 
-function $iriToJsonObject<IriT extends string = string>(
-  iri: NamedNode<IriT>,
-): $IdentifierJsonObject<IriT> {
-  return { "@id": $iriToJsonString(iri) };
+namespace $LangString {
+  export interface JsonObject {
+    "@language": string;
+    "@value": string;
+  }
+
+  export namespace JsonObject {
+    export const schema = z.object({
+      "@language": z.string().min(1),
+      "@value": z.string().min(1),
+    });
+  }
 }
 
-function $iriToJsonString<IriT extends string = string>(
-  iri: NamedNode<IriT>,
-): IriT {
-  return iri.value;
+namespace $LangString {
+  export type Schema = Omit<$Literal.Schema, "kind"> & {
+    readonly kind: "LangString";
+  };
 }
 
-const $langStringFromJsonObject: $FromJsonFunction<
-  $LangStringJsonObject,
-  Literal,
-  $LangStringSchema
-> = (jsonObject) =>
-  Either.of<Error, Literal>(
-    dataFactory.literal(jsonObject["@value"], jsonObject["@language"]),
-  );
-
-const $langStringFromRdfResourceValues: $FromRdfResourceValuesFunction<
-  Literal,
-  $LangStringSchema
-> = (values, options) =>
-  $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) => value.toLangString(options.schema.in)),
-  );
-
-interface $LangStringJsonObject {
-  "@language": string;
-  "@value": string;
-}
-
-namespace $LangStringJsonObject {
-  export const schema = z.object({
-    "@language": z.string().min(1),
-    "@value": z.string().min(1),
+namespace $LangString {
+  export const toJsonObject: $ToJsonFunction<
+    Literal,
+    $LangString.JsonObject
+  > = (literal) => ({
+    "@language": literal.language,
+    "@value": literal.value,
   });
 }
-
-type $LangStringSchema = Omit<$LiteralSchema, "kind"> & {
-  readonly kind: "LangString";
-};
-
-const $langStringToJsonObject: $ToJsonFunction<
-  Literal,
-  $LangStringJsonObject
-> = (literal) => ({
-  "@language": literal.language,
-  "@value": literal.value,
-});
 
 /**
  * Type of lazy properties that return a single required value. This is a class instead of an interface so it can be instanceof'd elsewhere.
@@ -1034,86 +990,166 @@ export class $Lazy<PartialT, ResolvedT> {
   }
 }
 
+export namespace $Lazy {
+  export function fromJs<PartialT, ResolvedT>(
+    resolvedToPartial: (resolved: ResolvedT) => PartialT,
+  ): $FromJsFunction<
+    $Lazy<PartialT, ResolvedT> | ResolvedT,
+    $Lazy<PartialT, ResolvedT>
+  > {
+    return (value) => {
+      if (value instanceof $Lazy) {
+        return Either.of(value);
+      }
+
+      const resolved = value as ResolvedT;
+      return Either.of(
+        new $Lazy({
+          partial: resolvedToPartial(resolved),
+          resolver: async () => Right(resolved),
+        }),
+      );
+    };
+  }
+}
+
 interface $LazySchema<PartialSchemaT> {
   readonly kind: "Lazy" | "LazyOption" | "LazySet";
   readonly partialType: PartialSchemaT;
 }
 
-const $literalFactory = new LiteralFactory({ dataFactory: dataFactory });
-
-type $LiteralFilter = Omit<$TermFilter<Literal>, "typeIn">;
-
-const $literalFromJsonObject: $FromJsonFunction<
-  $LiteralJsonObject,
-  Literal,
-  undefined
-> = (jsonObject) =>
-  Right(
-    dataFactory.literal(
-      jsonObject["@value"],
-      jsonObject["@language"] !== undefined
-        ? jsonObject["@language"]
-        : jsonObject["@type"] !== undefined
-          ? dataFactory.namedNode(jsonObject["@type"]!)
-          : undefined,
-    ),
-  );
-
-const $literalFromRdfResourceValues: $FromRdfResourceValuesFunction<
-  Literal,
-  $LiteralSchema
-> = (values, options) =>
-  $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) => value.toLiteral(options.schema.in)),
-  );
-
-interface $LiteralJsonObject {
-  "@language"?: string;
-  "@type"?: string;
-  "@value": string;
+namespace $Literal {
+  export const filter: $FilterFunction<$Literal.Filter, Literal> = (
+    filter,
+    value,
+  ) => $Term.filter(filter, value);
 }
 
-namespace $LiteralJsonObject {
-  export const schema = z.object({
-    "@language": z.string().min(1).optional(),
-    "@type": z.string().min(1).optional(),
-    "@value": z.string().min(1),
-  });
+namespace $Literal {
+  export type Filter = Omit<$Term.Filter<Literal>, "typeIn">;
 }
 
-const $literalJsonValueSchema = z
-  .union([z.boolean(), z.number(), $LiteralJsonObject.schema, z.string()])
-  .transform((v): $LiteralJsonObject => {
-    if (typeof v === "object") {
-      return v;
+namespace $Literal {
+  export const fromJs: $FromJsFunction<
+    bigint | boolean | Date | number | string | Literal,
+    Literal
+  > = (value) => {
+    if (typeof value === "object") {
+      if (value instanceof Date) {
+        return Either.of($literalFactory.date(value));
+      }
+      return Either.of(value);
     }
 
-    const literal = $literalFactory.primitive(v);
-    return { "@type": literal.datatype.value, "@value": literal.value };
-  }) as unknown as z.ZodType<
-  $LiteralJsonObject,
-  boolean | number | $LiteralJsonObject | string
->;
-
-interface $LiteralSchema {
-  readonly hasValues?: readonly Literal[];
-  readonly in?: readonly Literal[];
-  readonly kind: "Literal";
-  readonly languageIn?: readonly string[];
+    return Either.of($literalFactory.primitive(value));
+  };
 }
 
-const $literalToJsonObject: $ToJsonFunction<Literal, $LiteralJsonObject> = (
-  literal,
-) => {
-  const jsonObject: $LiteralJsonObject = { "@value": literal.value };
-  if (literal.language.length > 0) {
-    jsonObject["@language"] = literal.language;
+namespace $Literal {
+  export const fromJsonObject: $FromJsonFunction<
+    $Literal.JsonObject,
+    Literal,
+    undefined
+  > = (jsonObject) =>
+    Right(
+      dataFactory.literal(
+        jsonObject["@value"],
+        jsonObject["@language"] !== undefined
+          ? jsonObject["@language"]
+          : jsonObject["@type"] !== undefined
+            ? dataFactory.namedNode(jsonObject["@type"]!)
+            : undefined,
+      ),
+    );
+}
+
+namespace $Literal {
+  export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
+    Literal,
+    $Literal.Schema
+  > = (values, options) =>
+    $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) => value.toLiteral(options.schema.in)),
+      );
+}
+
+namespace $Literal {
+  export const is: $TypeGuardFunction<Literal> = (value): value is Literal =>
+    typeof value === "object" &&
+    value !== null &&
+    "termType" in value &&
+    value["termType"] === "Literal" &&
+    "datatype" in value &&
+    $NamedNode.is(value["datatype"]) &&
+    "equals" in value &&
+    typeof value["equals"] === "function" &&
+    "language" in value &&
+    typeof value["language"] === "string" &&
+    "value" in value &&
+    typeof value["value"] === "string";
+}
+
+namespace $Literal {
+  export interface JsonObject {
+    "@language"?: string;
+    "@type"?: string;
+    "@value": string;
   }
-  if (literal.datatype.value !== "http://www.w3.org/2001/XMLSchema#string") {
-    jsonObject["@type"] = literal.datatype.value;
+
+  export namespace JsonObject {
+    export const schema = z.object({
+      "@language": z.string().min(1).optional(),
+      "@type": z.string().min(1).optional(),
+      "@value": z.string().min(1),
+    });
   }
-  return jsonObject;
-};
+}
+
+namespace $Literal {
+  export namespace JsonValue {
+    export const schema = z
+      .union([z.boolean(), z.number(), $Literal.JsonObject.schema, z.string()])
+      .transform((v): $Literal.JsonObject => {
+        if (typeof v === "object") {
+          return v;
+        }
+
+        const literal = $literalFactory.primitive(v);
+        return { "@type": literal.datatype.value, "@value": literal.value };
+      }) as unknown as z.ZodType<
+      $Literal.JsonObject,
+      boolean | number | $Literal.JsonObject | string
+    >;
+  }
+}
+
+namespace $Literal {
+  export interface Schema {
+    readonly hasValue?: Literal;
+    readonly in?: readonly Literal[];
+    readonly kind: "Literal";
+    readonly languageIn?: readonly string[];
+  }
+}
+
+namespace $Literal {
+  export const toJsonObject: $ToJsonFunction<Literal, $Literal.JsonObject> = (
+    literal,
+  ) => {
+    const jsonObject: $Literal.JsonObject = { "@value": literal.value };
+    if (literal.language.length > 0) {
+      jsonObject["@language"] = literal.language;
+    }
+    if (literal.datatype.value !== "http://www.w3.org/2001/XMLSchema#string") {
+      jsonObject["@type"] = literal.datatype.value;
+    }
+    return jsonObject;
+  };
+}
+
+const $literalFactory = new LiteralFactory({ dataFactory: dataFactory });
 
 async function $missingResolver<ResolvedT>(): Promise<
   Either<Error, ResolvedT>
@@ -1150,41 +1186,230 @@ function $monkeyPatchObject<T extends object>(
   return obj;
 }
 
-interface $NumericFilter<T> {
-  readonly in?: readonly T[];
-  readonly maxExclusive?: T;
-  readonly maxInclusive?: T;
-  readonly minExclusive?: T;
-  readonly minInclusive?: T;
+namespace $NamedNode {
+  export const filter: $FilterFunction<$NamedNode.Filter, NamedNode> = (
+    filter,
+    value,
+  ) => {
+    if (
+      filter.in !== undefined &&
+      !filter.in.some((inValue) => inValue.equals(value))
+    ) {
+      return false;
+    }
+
+    return true;
+  };
 }
 
-interface $NumericSchema<T> {
-  readonly datatype: NamedNode;
-  readonly hasValues?: readonly Literal[];
-  readonly in?: readonly T[];
-  readonly kind: "BigDecimal" | "BigInt" | "Float" | "Int";
+namespace $NamedNode {
+  export interface Filter {
+    readonly in?: readonly NamedNode[];
+  }
 }
 
-export type $ObjectTypeGuardFunction<ObjectT extends $Object> = (
-  object: $Object,
-) => object is ObjectT;
+namespace $NamedNode {
+  export function fromJs<
+    DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    value: NamedNode | (keyof DefaultNamespaceT & string),
+    { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
+  ): Either<Error, NamedNode> {
+    switch (typeof value) {
+      case "object":
+        return Either.of(value);
+      case "string":
+        return expandIri(value, { dataFactory: dataFactory, defaultNamespace });
+    }
+  }
+}
 
-const $parseIdentifier = NTriplesIdentifier.parser(dataFactory);
+namespace $NamedNode {
+  export function fromJsonObject(
+    jsonObject: $Identifier.JsonObject,
+    options: Parameters<
+      $FromJsonFunction<$Identifier.JsonObject, NamedNode, $NamedNode.Schema>
+    >[1],
+  ): Either<Error, NamedNode> {
+    return $NamedNode.fromJsonString(jsonObject["@id"], options);
+  }
+}
 
-export function $parseIri(identifier: string): Either<Error, NamedNode> {
-  return $parseIdentifier(identifier).chain((identifier) =>
-    identifier.termType === "NamedNode"
-      ? Right(identifier)
-      : Left(new Error("expected identifier to be NamedNode")),
-  ) as Either<Error, NamedNode>;
+namespace $NamedNode {
+  export function fromJsonString(
+    jsonString: string,
+    options: Parameters<$FromJsonFunction<string, NamedNode, object>>[1],
+  ): Either<Error, NamedNode> {
+    return expandIri(jsonString, { ...options, dataFactory: dataFactory });
+  }
+}
+
+namespace $NamedNode {
+  export function fromRdfResourceValues<IriT extends string = string>(
+    values: Resource.Values,
+    options: Parameters<
+      $FromRdfResourceValuesFunction<NamedNode<IriT>, $NamedNode.Schema<IriT>>
+    >[1],
+  ): Either<Error, Resource.Values<NamedNode<IriT>>> {
+    return $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) =>
+          options.schema.in
+            ? value.toIri(options.schema.in)
+            : (value.toIri() as Either<Error, NamedNode<IriT>>),
+        ),
+      );
+  }
+}
+
+namespace $NamedNode {
+  export const is: $TypeGuardFunction<NamedNode> = (
+    value,
+  ): value is NamedNode =>
+    typeof value === "object" &&
+    value !== null &&
+    "termType" in value &&
+    value["termType"] === "NamedNode" &&
+    "equals" in value &&
+    typeof value["equals"] === "function" &&
+    "value" in value &&
+    typeof value["value"] === "string";
+}
+
+namespace $NamedNode {
+  export function parse(identifier: string): Either<Error, NamedNode> {
+    return $Identifier
+      .parse(identifier)
+      .chain((identifier) =>
+        identifier.termType === "NamedNode"
+          ? Right(identifier)
+          : Left(new Error("expected identifier to be NamedNode")),
+      ) as Either<Error, NamedNode>;
+  }
+}
+
+namespace $NamedNode {
+  export interface Schema<IriT extends string = string> {
+    readonly hasValue?: NamedNode;
+    readonly in?: readonly NamedNode<IriT>[];
+    readonly kind: "Iri";
+  }
+}
+
+namespace $NamedNode {
+  export type Thunk = () => NamedNode;
+
+  export namespace Thunk {
+    export function fromJs<
+      DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+    >(
+      identifier: Thunk | NamedNode | (keyof DefaultNamespaceT & string),
+      { defaultNamespace }: { defaultNamespace: DefaultNamespaceT | undefined },
+    ): Either<Error, Thunk> {
+      switch (typeof identifier) {
+        case "function":
+          return Either.of(identifier);
+        case "object": {
+          const captureIdentifier = identifier;
+          return Either.of(() => captureIdentifier);
+        }
+        case "string": {
+          return expandIri(identifier, {
+            dataFactory: dataFactory,
+            defaultNamespace,
+          }).map((iri) => () => iri);
+        }
+      }
+    }
+  }
+}
+
+namespace $NamedNode {
+  export function toJsonObject<IriT extends string = string>(
+    namedNode: NamedNode<IriT>,
+  ): $Identifier.JsonObject<IriT> {
+    return { "@id": $NamedNode.toJsonString(namedNode) };
+  }
+}
+
+namespace $NamedNode {
+  export function toJsonString<IriT extends string = string>(
+    namedNode: NamedNode<IriT>,
+  ): IriT {
+    return namedNode.value;
+  }
+}
+
+namespace $NonEmptyArray {
+  export function toJson<ItemT, ItemJsonValueT>(
+    itemToJsonValue: $ToJsonFunction<ItemT, ItemJsonValueT>,
+  ): $ToJsonFunction<readonly ItemT[], ItemJsonValueT[]> {
+    return (array) => array.map(itemToJsonValue);
+  }
+}
+
+type $Numeric = bigint | number;
+
+namespace $Numeric {
+  export function filter<NumericT extends $Numeric>(
+    filter: $Numeric.Filter<NumericT>,
+    value: NumericT,
+  ) {
+    if (
+      filter.in !== undefined &&
+      !filter.in.some((inValue) => inValue === value)
+    ) {
+      return false;
+    }
+
+    if (filter.maxExclusive !== undefined && value >= filter.maxExclusive) {
+      return false;
+    }
+
+    if (filter.maxInclusive !== undefined && value > filter.maxInclusive) {
+      return false;
+    }
+
+    if (filter.minExclusive !== undefined && value <= filter.minExclusive) {
+      return false;
+    }
+
+    if (filter.minInclusive !== undefined && value < filter.minInclusive) {
+      return false;
+    }
+
+    return true;
+  }
+}
+
+namespace $Numeric {
+  export interface Filter<T> {
+    readonly in?: readonly T[];
+    readonly maxExclusive?: T;
+    readonly maxInclusive?: T;
+    readonly minExclusive?: T;
+    readonly minInclusive?: T;
+  }
+}
+
+namespace $Numeric {
+  export interface Schema<T> {
+    readonly datatype: NamedNode;
+    readonly hasValue?: Literal;
+    readonly in?: readonly T[];
+    readonly kind: "BigDecimal" | "BigInt" | "Float" | "Int";
+  }
 }
 
 type $Primitive = bigint | boolean | number | string;
 
-function $primitiveToJsonValue<PrimitiveT extends boolean | number | string>(
-  primitive: PrimitiveT,
-): PrimitiveT {
-  return primitive;
+namespace $Primitive {
+  export function toJsonValue<PrimitiveT extends boolean | number | string>(
+    primitive: PrimitiveT,
+  ): PrimitiveT {
+    return primitive;
+  }
 }
 
 export type $PropertyPath = RdfxResourcePropertyPath;
@@ -1229,6 +1454,83 @@ export namespace $PropertyPath {
   ];
 
   export const $toString = RdfxResourcePropertyPath.toString;
+
+  export const is: $TypeGuardFunction<$PropertyPath> = (
+    value,
+  ): value is $PropertyPath => {
+    if (
+      typeof value !== "object" ||
+      value === null ||
+      !("termType" in value) ||
+      typeof value["termType"] !== "string"
+    ) {
+      return false;
+    }
+
+    switch (value["termType"]) {
+      case "AlternativePath":
+      case "SequencePath":
+        return (
+          "members" in value &&
+          Array.isArray(value["members"]) &&
+          (value["members"] as readonly unknown[]).every(is)
+        );
+      case "InversePath":
+      case "OneOrMorePath":
+      case "ZeroOrMorePath":
+      case "ZeroOrOnePath":
+        return "path" in value && is(value["path"]);
+      case "NamedNode":
+        return "value" in value && typeof value["value"] === "string";
+      default:
+        return false;
+    }
+  };
+}
+
+namespace $PropertyShapeProperty {
+  export function fromRdf<TypeT, TypeSchemaT>({
+    focusResource,
+    graph,
+    propertySchema,
+    typeFromRdfResourceValues,
+    ...otherParameters
+  }: {
+    propertySchema: $PropertyShapeProperty.Schema<TypeSchemaT>;
+    typeFromRdfResourceValues: $FromRdfResourceValuesFunction<
+      TypeT,
+      TypeSchemaT
+    >;
+  } & Omit<
+    Parameters<$FromRdfResourceValuesFunction<TypeT, TypeSchemaT>>[1],
+    "propertyPath" | "schema"
+  >): Either<Error, TypeT> {
+    return typeFromRdfResourceValues(
+      focusResource.values(propertySchema.path, { graph, unique: true }),
+      {
+        ...otherParameters,
+        focusResource,
+        graph,
+        propertyPath: propertySchema.path,
+        schema: propertySchema.type,
+      },
+    ).chain((values) => values.head());
+  }
+}
+
+namespace $PropertyShapeProperty {
+  export interface Schema<TypeSchemaT> {
+    readonly kind: "Shacl";
+    readonly labels?: {
+      readonly alternative?: readonly (string | Literal)[];
+      readonly hidden?: readonly (string | Literal)[];
+      readonly name?: readonly (string | Literal)[];
+      readonly preferred?: readonly (string | Literal)[];
+      readonly unqualified?: readonly (string | Literal)[];
+    };
+    readonly path: $PropertyPath;
+    readonly type: TypeSchemaT;
+  }
 }
 
 const $rdf_langString = dataFactory.namedNode(
@@ -1268,324 +1570,428 @@ function $sequenceRecord<T extends Record<string, unknown>>(
   return Right(result as T);
 }
 
-function $setFromRdfResourceValues<ItemT, ItemSchemaT>(
-  itemFromRdfResourceValues: $FromRdfResourceValuesFunction<ItemT, ItemSchemaT>,
-): $FromRdfResourceValuesFunction<
-  readonly ItemT[],
-  $CollectionSchema<ItemSchemaT>
-> {
-  return (values, options) =>
-    itemFromRdfResourceValues(values, {
-      ...options,
-      schema: options.schema.itemType,
-    })
-      .map((values) => values.toArray())
-      .map((valuesArray) =>
-        Resource.Values.fromValue(valuesArray, {
-          focusResource: options.focusResource,
-          propertyPath: options.propertyPath,
-        }),
+namespace $Set {
+  export function fromJsScalar<
+    DefaultNamespaceT extends NamespaceBuilder,
+    ItemSourceT,
+    ItemTargetT,
+  >(
+    itemFromJs: $FromJsFunction<ItemSourceT, ItemTargetT, DefaultNamespaceT>,
+  ): $FromJsFunction<
+    ItemSourceT | readonly ItemSourceT[] | undefined,
+    readonly ItemTargetT[],
+    DefaultNamespaceT
+  > {
+    return (value, options) => {
+      if (typeof value === "undefined") {
+        return Either.of<Error, readonly ItemTargetT[]>(
+          [] as unknown as readonly ItemTargetT[],
+        );
+      }
+      if (Array.isArray(value)) {
+        return Either.sequence(
+          value.map((value) => itemFromJs(value, options)),
+        ) as Either<Error, readonly ItemTargetT[]>;
+      }
+      return itemFromJs(value as ItemSourceT, options).map((value) => [
+        value,
+      ]) as Either<Error, readonly ItemTargetT[]>;
+    };
+  }
+}
+
+namespace $Set {
+  export function fromRdfResourceValues<ItemT, ItemSchemaT>(
+    itemFromRdfResourceValues: $FromRdfResourceValuesFunction<
+      ItemT,
+      ItemSchemaT
+    >,
+  ): $FromRdfResourceValuesFunction<
+    readonly ItemT[],
+    $Collection.Schema<ItemSchemaT>
+  > {
+    return (values, options) =>
+      itemFromRdfResourceValues(values, {
+        ...options,
+        schema: options.schema.itemType,
+      })
+        .map((values) => values.toArray())
+        .map((valuesArray) => Resource.Values.fromValue(valuesArray, options));
+  }
+}
+
+namespace $String {
+  export const filter: $FilterFunction<$String.Filter, string> = (
+    filter,
+    value,
+  ) => {
+    if (
+      filter.in !== undefined &&
+      !filter.in.some((inValue) => inValue === value)
+    ) {
+      return false;
+    }
+
+    if (filter.maxLength !== undefined && value.length > filter.maxLength) {
+      return false;
+    }
+
+    if (filter.minLength !== undefined && value.length < filter.minLength) {
+      return false;
+    }
+
+    return true;
+  };
+}
+
+namespace $String {
+  export interface Filter {
+    readonly in?: readonly string[];
+    readonly maxLength?: number;
+    readonly minLength?: number;
+  }
+}
+
+namespace $String {
+  export function fromJsonString<StringT extends string>(
+    jsonString: StringT,
+    _options: Parameters<
+      $FromJsonFunction<StringT, StringT, $String.Schema<StringT>>
+    >[1],
+  ): Either<Error, StringT> {
+    return Either.of(jsonString);
+  }
+}
+
+namespace $String {
+  export function fromRdfResourceValues<StringT extends string>(
+    values: Resource.Values,
+    options: Parameters<
+      $FromRdfResourceValuesFunction<StringT, $String.Schema<StringT>>
+    >[1],
+  ): Either<Error, Resource.Values<StringT>> {
+    return $TermLike
+      .fromRdfResourceValues(values, options)
+      .chain((values) =>
+        values.chainMap((value) =>
+          options.schema.in
+            ? value.toString(options.schema.in)
+            : (value.toString() as Either<Error, StringT>),
+        ),
       );
-}
-
-function $shaclPropertyFromRdf<TypeT, TypeSchemaT>({
-  focusResource,
-  graph,
-  propertySchema,
-  typeFromRdfResourceValues,
-  ...otherParameters
-}: {
-  propertySchema: $ShaclPropertySchema<TypeSchemaT>;
-  typeFromRdfResourceValues: $FromRdfResourceValuesFunction<TypeT, TypeSchemaT>;
-} & Omit<
-  Parameters<$FromRdfResourceValuesFunction<TypeT, TypeSchemaT>>[1],
-  "propertyPath" | "schema"
->): Either<Error, TypeT> {
-  return typeFromRdfResourceValues(
-    focusResource.values(propertySchema.path, { graph, unique: true }),
-    {
-      ...otherParameters,
-      focusResource,
-      graph,
-      propertyPath: propertySchema.path,
-      schema: propertySchema.type,
-    },
-  ).chain((values) => values.head());
-}
-
-export interface $ShaclPropertySchema<TypeSchemaT> {
-  readonly kind: "Shacl";
-  readonly path: $PropertyPath;
-  readonly type: TypeSchemaT;
-}
-
-interface $StringFilter {
-  readonly in?: readonly string[];
-  readonly maxLength?: number;
-  readonly minLength?: number;
-}
-
-function $stringFromJsonString<StringT extends string>(
-  jsonString: StringT,
-  _options: Parameters<
-    $FromJsonFunction<StringT, StringT, $StringSchema<StringT>>
-  >[1],
-): Either<Error, StringT> {
-  return Either.of(jsonString);
-}
-
-function $stringFromRdfResourceValues<StringT extends string>(
-  values: Resource.Values,
-  options: Parameters<
-    $FromRdfResourceValuesFunction<StringT, $StringSchema<StringT>>
-  >[1],
-): Either<Error, Resource.Values<StringT>> {
-  return $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      options.schema.in
-        ? value.toString(options.schema.in)
-        : (value.toString() as Either<Error, StringT>),
-    ),
-  );
-}
-
-interface $StringSchema<StringT extends string> {
-  readonly datatype: NamedNode;
-  readonly hasValues?: readonly Literal[];
-  readonly in?: readonly StringT[];
-  readonly languageIn?: readonly string[];
-  readonly kind: "String";
-}
-
-interface $TermFilter<TermT extends BlankNode | Literal | NamedNode> {
-  readonly datatypeIn?: readonly NamedNode[];
-  readonly in?: readonly Exclude<TermT, BlankNode>[];
-  readonly languageIn?: readonly string[];
-  readonly typeIn?: readonly TermT["termType"][];
-}
-
-function $termFromJsonObject<TermT extends BlankNode | Literal | NamedNode>(
-  jsonObject: $TermJsonObject,
-  options: Parameters<
-    $FromJsonFunction<$TermJsonObject, TermT, $TermSchema<TermT>>
-  >[1],
-): Either<Error, TermT> {
-  const { schema } = options;
-
-  for (const termType of schema.types) {
-    switch (termType) {
-      case "BlankNode": {
-        if ("@id" in jsonObject && jsonObject["@id"].startsWith("_:")) {
-          return $blankNodeFromJsonObject(jsonObject) as Either<Error, TermT>;
-        }
-        break;
-      }
-      case "Literal": {
-        if ("@value" in jsonObject) {
-          return $literalFromJsonObject(jsonObject) as Either<Error, TermT>;
-        }
-        break;
-      }
-      case "NamedNode": {
-        if ("@id" in jsonObject && !jsonObject["@id"].startsWith("_:")) {
-          return $iriFromJsonObject(jsonObject, {
-            ...options,
-            schema: { kind: "Iri" },
-          }) as Either<Error, TermT>;
-        }
-        break;
-      }
-    }
   }
-
-  return Left(new Error("unable to deserialize term from JSON"));
 }
 
-function $termFromRdfResourceValues<
-  TermT extends BlankNode | Literal | NamedNode,
->(
-  values: Resource.Values,
-  options: Parameters<
-    $FromRdfResourceValuesFunction<TermT, $TermSchema<TermT>>
-  >[1],
-): Either<Error, Resource.Values<TermT>> {
-  const { focusResource, propertyPath, schema } = options;
-  return $termLikeFromRdfResourceValues(values, options).chain((values) =>
-    values.chainMap((value) =>
-      value.toTerm().chain((term) => {
-        if (
-          schema.in &&
-          schema.in.length > 0 &&
-          !schema.in.some((in_) => in_.equals(term))
-        ) {
-          return Left(
-            new Resource.MistypedValueError({
-              actualValue: term,
-              expectedValueType: "Term in",
-              focusResource,
-              propertyPath,
-            }),
-          );
-        }
-
-        if (!schema.types.some((type) => term.termType === type)) {
-          return Left(
-            new Resource.MistypedValueError({
-              actualValue: term,
-              expectedValueType: "BlankNode | Literal | NamedNode",
-              focusResource,
-              propertyPath,
-            }),
-          );
-        }
-
-        return Right(term as TermT);
-      }),
-    ),
-  );
+namespace $String {
+  export const is: $TypeGuardFunction<string> = (value) =>
+    typeof value === "string";
 }
 
-type $TermJsonObject = $IdentifierJsonObject | $LiteralJsonObject;
-
-namespace $TermJsonObject {
-  export const schema = z.union([
-    $IdentifierJsonObject.schema,
-    $LiteralJsonObject.schema,
-  ]);
-}
-
-const $termJsonValueSchema = z
-  .union([z.boolean(), z.number(), $TermJsonObject.schema, z.string()])
-  .transform((v): $TermJsonObject => {
-    if (typeof v === "object") {
-      return v;
-    }
-
-    switch (typeof v) {
-      case "boolean":
-      case "number": {
-        const literal = $literalFactory.primitive(v);
-        return { "@type": literal.datatype.value, "@value": literal.value };
-      }
-      case "string": {
-        if (validateAbsoluteIri(v).isRight()) {
-          return { "@id": v };
-        }
-        // Otherwise assume the string is a literal
-        return { "@value": v };
-      }
-      default:
-        v satisfies never;
-        throw new Error("should never reach this point");
-    }
-  }) as unknown as z.ZodType<
-  $TermJsonObject,
-  boolean | number | $TermJsonObject | string
->;
-
-const $termLikeFromRdfResourceValues: $FromRdfResourceValuesFunction<
-  Resource.Value,
-  {
-    readonly hasValues?: readonly (Literal | NamedNode)[];
+namespace $String {
+  export interface Schema<StringT extends string> {
+    readonly datatype: NamedNode;
+    readonly hasValue?: Literal;
+    readonly in?: readonly StringT[];
     readonly languageIn?: readonly string[];
+    readonly kind: "String";
   }
-> = (values, { preferredLanguages, schema: { hasValues, languageIn } }) => {
-  let chain = Either.of<Error, Resource.Values>(values);
+}
 
-  if (hasValues && hasValues.length > 0) {
-    chain = chain.chain((values) =>
-      Either.sequence(
-        hasValues.map((hasValue) =>
-          values.find((value) => value.term.equals(hasValue)),
-        ),
-      ).map(() => values),
-    );
+type $Term = BlankNode | Literal | NamedNode;
+
+namespace $Term {
+  export function filter<TermT extends $Term>(
+    filter: $Term.Filter<TermT>,
+    value: $Term,
+  ): boolean {
+    if (
+      filter.datatypeIn !== undefined &&
+      (value.termType !== "Literal" ||
+        !filter.datatypeIn.some((inDatatype) =>
+          inDatatype.equals(value.datatype),
+        ))
+    ) {
+      return false;
+    }
+
+    if (
+      filter.in !== undefined &&
+      !filter.in.some((inTerm) => inTerm.equals(value))
+    ) {
+      return false;
+    }
+
+    if (
+      filter.languageIn !== undefined &&
+      (value.termType !== "Literal" ||
+        !filter.languageIn.some((inLanguage) => inLanguage === value.language))
+    ) {
+      return false;
+    }
+
+    if (
+      filter.typeIn !== undefined &&
+      !filter.typeIn.some((inType) => inType === value.termType)
+    ) {
+      return false;
+    }
+
+    return true;
   }
+}
 
-  if (languageIn && languageIn.length > 0) {
-    chain = chain.chain((values) =>
+namespace $Term {
+  export interface Filter<TermT extends $Term> {
+    readonly datatypeIn?: readonly NamedNode[];
+    readonly in?: readonly Exclude<TermT, BlankNode>[];
+    readonly languageIn?: readonly string[];
+    readonly typeIn?: readonly TermT["termType"][];
+  }
+}
+
+namespace $Term {
+  export function fromJsonObject<TermT extends $Term>(
+    jsonObject: $Term.JsonObject,
+    options: Parameters<
+      $FromJsonFunction<$Term.JsonObject, TermT, $Term.Schema<TermT>>
+    >[1],
+  ): Either<Error, TermT> {
+    const { schema } = options;
+
+    for (const termType of schema.types) {
+      switch (termType) {
+        case "BlankNode": {
+          if ("@id" in jsonObject && jsonObject["@id"].startsWith("_:")) {
+            return $BlankNode.fromJsonObject(jsonObject) as Either<
+              Error,
+              TermT
+            >;
+          }
+          break;
+        }
+        case "Literal": {
+          if ("@value" in jsonObject) {
+            return $Literal.fromJsonObject(jsonObject) as Either<Error, TermT>;
+          }
+          break;
+        }
+        case "NamedNode": {
+          if ("@id" in jsonObject && !jsonObject["@id"].startsWith("_:")) {
+            return $NamedNode.fromJsonObject(jsonObject, {
+              ...options,
+              schema: { kind: "Iri" },
+            }) as Either<Error, TermT>;
+          }
+          break;
+        }
+      }
+    }
+
+    return Left(new Error("unable to deserialize term from JSON"));
+  }
+}
+
+namespace $Term {
+  export function fromRdfResourceValues<TermT extends $Term>(
+    values: Resource.Values,
+    options: Parameters<
+      $FromRdfResourceValuesFunction<TermT, $Term.Schema<TermT>>
+    >[1],
+  ): Either<Error, Resource.Values<TermT>> {
+    const { focusResource, propertyPath, schema } = options;
+    return $TermLike.fromRdfResourceValues(values, options).chain((values) =>
       values.chainMap((value) =>
-        value.toLiteral().chain((literal) =>
-          languageIn.includes(literal.language)
-            ? Right(value)
-            : Left(
-                new Resource.MistypedValueError({
-                  actualValue: literal,
-                  expectedValueType: "Literal",
-                  focusResource: value.focusResource,
-                  propertyPath: value.propertyPath,
-                }),
-              ),
-        ),
+        value.toTerm().chain((term) => {
+          if (
+            schema.in &&
+            schema.in.length > 0 &&
+            !schema.in.some((in_) => in_.equals(term))
+          ) {
+            return Left(
+              new Resource.MistypedValueError({
+                actualValue: term,
+                expectedValueType: "Term in",
+                focusResource,
+                propertyPath,
+              }),
+            );
+          }
+
+          if (!schema.types.some((type) => term.termType === type)) {
+            return Left(
+              new Resource.MistypedValueError({
+                actualValue: term,
+                expectedValueType: "BlankNode | Literal | NamedNode",
+                focusResource,
+                propertyPath,
+              }),
+            );
+          }
+
+          return Right(term as TermT);
+        }),
       ),
     );
   }
-
-  if (preferredLanguages && preferredLanguages.length > 0) {
-    chain = chain.chain((values) => {
-      const literals: Literal[] = [];
-      const literalValues: Resource.Value[] = [];
-      const nonLiteralValues: Resource.Value[] = [];
-
-      for (const value of values) {
-        const term = value.toTerm().unsafeCoerce();
-        if (term.termType === "Literal") {
-          literals.push(term);
-          literalValues.push(value);
-        } else {
-          nonLiteralValues.push(value);
-        }
-      }
-
-      // Return all literals for the first preferredLanguage, then all literals for the second preferredLanguage, etc.
-      // Within a preferredLanguage the literals may be in any order.
-      const preferredLanguageLiteralValues: Resource.Value[] = [];
-      for (const preferredLanguage of preferredLanguages) {
-        for (let literalI = 0; literalI < literals.length; literalI++) {
-          if (literals[literalI].language === preferredLanguage) {
-            preferredLanguageLiteralValues.push(literalValues[literalI]);
-          }
-        }
-      }
-
-      return Right(
-        Resource.Values.fromArray(
-          nonLiteralValues.concat(preferredLanguageLiteralValues),
-          {
-            focusResource: values.focusResource,
-            propertyPath: values.propertyPath,
-          },
-        ),
-      );
-    });
-  }
-
-  return chain;
-};
-
-interface $TermSchema<TermT extends BlankNode | Literal | NamedNode> {
-  readonly hasValues?: readonly Exclude<TermT, BlankNode>[];
-  readonly in?: readonly Exclude<TermT, BlankNode>[];
-  readonly kind: "Term";
-  readonly types: readonly TermT["termType"][];
 }
 
-const $termToJsonObject: $ToJsonFunction<
-  BlankNode | Literal | NamedNode,
-  $TermJsonObject
-> = (term) => {
-  switch (term.termType) {
-    case "BlankNode":
-      return $blankNodeToJsonObject(term);
-    case "NamedNode":
-      return $iriToJsonObject(term);
-    case "Literal":
-      return $literalToJsonObject(term);
-  }
-};
+namespace $Term {
+  export const is: $TypeGuardFunction<$Term> = (value) =>
+    $BlankNode.is(value) || $Literal.is(value) || $NamedNode.is(value);
+}
 
-export function $toIsoDateString(date: Date): string {
-  return date.toISOString().replace(/T.*$/, "");
+namespace $Term {
+  export type JsonObject = $Identifier.JsonObject | $Literal.JsonObject;
+
+  export namespace JsonObject {
+    export const schema = z.union([
+      $Identifier.JsonObject.schema,
+      $Literal.JsonObject.schema,
+    ]);
+  }
+}
+
+namespace $Term {
+  export namespace JsonValue {
+    export const schema = z
+      .union([z.boolean(), z.number(), $Term.JsonObject.schema, z.string()])
+      .transform((v): $Term.JsonObject => {
+        if (typeof v === "object") {
+          return v;
+        }
+
+        switch (typeof v) {
+          case "boolean":
+          case "number": {
+            const literal = $literalFactory.primitive(v);
+            return { "@type": literal.datatype.value, "@value": literal.value };
+          }
+          case "string": {
+            if (validateAbsoluteIri(v).isRight()) {
+              return { "@id": v };
+            }
+            // Otherwise assume the string is a literal
+            return { "@value": v };
+          }
+          default:
+            v satisfies never;
+            throw new Error("should never reach this point");
+        }
+      }) as unknown as z.ZodType<
+      $Term.JsonObject,
+      boolean | number | $Term.JsonObject | string
+    >;
+  }
+}
+
+namespace $Term {
+  export interface Schema<TermT extends $Term> {
+    readonly hasValue?: Exclude<TermT, BlankNode>;
+    readonly in?: readonly Exclude<TermT, BlankNode>[];
+    readonly kind: "Term";
+    readonly types: readonly TermT["termType"][];
+  }
+}
+
+namespace $Term {
+  export const toJsonObject: $ToJsonFunction<$Term, $Term.JsonObject> = (
+    term,
+  ) => {
+    switch (term.termType) {
+      case "BlankNode":
+        return $BlankNode.toJsonObject(term);
+      case "NamedNode":
+        return $NamedNode.toJsonObject(term);
+      case "Literal":
+        return $Literal.toJsonObject(term);
+    }
+  };
+}
+
+namespace $TermLike {
+  export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
+    Resource.Value,
+    {
+      readonly hasValue?: Literal | NamedNode;
+      readonly languageIn?: readonly string[];
+    }
+  > = (values, { preferredLanguages, schema }) => {
+    let chain = Either.of<Error, Resource.Values>(values);
+
+    const hasValue = schema.hasValue;
+    if (hasValue) {
+      chain = chain.chain((values) => {
+        if (!values.some((value) => value.term.equals(hasValue))) {
+          return Left(
+            new Resource.ValueError({
+              focusResource: values.focusResource,
+              message: `values missing ${hasValue}`,
+              propertyPath: values.propertyPath,
+            }),
+          );
+        }
+        return Right(values);
+      });
+    }
+
+    const languageIn = schema.languageIn ?? [];
+    if (languageIn.length > 0) {
+      chain = chain.chain((values) =>
+        values.chainMap((value) =>
+          value.toLiteral().chain((literal) =>
+            languageIn.includes(literal.language)
+              ? Right(value)
+              : Left(
+                  new Resource.MistypedValueError({
+                    actualValue: literal,
+                    expectedValueType: "Literal",
+                    focusResource: value.focusResource,
+                    propertyPath: value.propertyPath,
+                  }),
+                ),
+          ),
+        ),
+      );
+    }
+
+    if (preferredLanguages && preferredLanguages.length > 0) {
+      chain = chain.chain((values) => {
+        const literals: Literal[] = [];
+        const literalValues: Resource.Value[] = [];
+        const nonLiteralValues: Resource.Value[] = [];
+
+        for (const value of values) {
+          const term = value.toTerm().unsafeCoerce();
+          if (term.termType === "Literal") {
+            literals.push(term);
+            literalValues.push(value);
+          } else {
+            nonLiteralValues.push(value);
+          }
+        }
+
+        // Return all literals for the first preferredLanguage, then all literals for the second preferredLanguage, etc.
+        // Within a preferredLanguage the literals may be in any order.
+        const preferredLanguageLiteralValues: Resource.Value[] = [];
+        for (const preferredLanguage of preferredLanguages) {
+          for (let literalI = 0; literalI < literals.length; literalI++) {
+            if (literals[literalI].language === preferredLanguage) {
+              preferredLanguageLiteralValues.push(literalValues[literalI]);
+            }
+          }
+        }
+
+        return Right(
+          Resource.Values.fromArray(
+            nonLiteralValues.concat(preferredLanguageLiteralValues),
+            values,
+          ),
+        );
+      });
+    }
+
+    return chain;
+  };
 }
 
 export type $ToJsonFunction<T, JsonT> = (value: T) => JsonT;
@@ -1604,10 +2010,7 @@ export type $ToRdfResourceFunction<
 
 export type $ToRdfResourceValuesFunction<
   ValueT,
-  ReturnT extends BlankNode | Literal | NamedNode =
-    | BlankNode
-    | Literal
-    | NamedNode,
+  ReturnT extends $Term = $Term,
 > = (
   value: ValueT,
   options: {
@@ -1623,23 +2026,7 @@ export type $ToStringFunction<T> = (value: T) => string;
 
 export type $ToStringRecordFunction<T> = (value: T) => Record<string, string>;
 
-function $validateArray<ItemSchemaT, ItemValueT>(
-  validateItem: $ValidationFunction<ItemSchemaT, ItemValueT>,
-): $ValidationFunction<$CollectionSchema<ItemSchemaT>, readonly ItemValueT[]> {
-  return (schema, valueArray) => {
-    if (schema.minCount !== undefined && valueArray.length < schema.minCount) {
-      return Left(
-        new Error(
-          `value array has length (${valueArray.length}) less than minCount (${schema.minCount})`,
-        ),
-      ) as Either<Error, readonly ItemValueT[]>;
-    }
-
-    return Either.sequence(
-      valueArray.map((value) => validateItem(schema.itemType, value)),
-    ) as Either<Error, readonly ItemValueT[]>;
-  };
-}
+type $TypeGuardFunction<T> = (value: unknown) => value is T;
 
 type $ValidationFunction<SchemaT, ValueT> = (
   schema: SchemaT,
@@ -1739,53 +2126,79 @@ const $xsd_string = dataFactory.namedNode(
   "http://www.w3.org/2001/XMLSchema#string",
 );
 
-export type $DefaultPartial = {
-  readonly $identifier: () => $DefaultPartial.Identifier;
+export type NodeShape2 = {
+  readonly $identifier: () => NodeShape2.Identifier;
+  readonly label: readonly Literal[];
 };
 
-export namespace $DefaultPartial {
+export namespace NodeShape2 {
   export const _fromRdfResource: $_FromRdfResourceFunction<
-    $DefaultPartial.Discriminated
+    NodeShape2.Discriminated
   > = (resource, options) =>
     $sequenceRecord({
-      $identifier: $identifierFromRdfResourceValues(
-        $rdfResourceIdentifierValues(resource),
-        {
+      $identifier: $Identifier
+        .fromRdfResourceValues($rdfResourceIdentifierValues(resource), {
           ...options,
           focusResource: resource,
           propertyPath: $rdf_subject,
-          schema: $DefaultPartial.schema.properties.$identifier.type,
-        },
-      ).chain((values) => values.head()),
-    }).chain((properties) => $DefaultPartial.create(properties));
+          schema: NodeShape2.schema.properties.$identifier.type,
+        })
+        .chain((values) => values.head()),
+      label: $PropertyShapeProperty.fromRdf<
+        readonly Literal[],
+        $Collection.Schema<$LangString.Schema>
+      >({
+        ...options,
+        focusResource: resource,
+        ignoreRdfType: true,
+        propertySchema: NodeShape2.schema.properties.label,
+        typeFromRdfResourceValues: $Set.fromRdfResourceValues<
+          Literal,
+          $LangString.Schema
+        >($LangString.fromRdfResourceValues),
+      }),
+    }).chain((properties) => NodeShape2.create(properties));
 
   export const _toRdfResource: $_ToRdfResourceFunction<
-    $DefaultPartial.Identifier,
-    $DefaultPartial
+    NodeShape2.Identifier,
+    NodeShape2
   > = (parameters) => {
+    parameters.resource.add(
+      NodeShape2.schema.properties.label.path,
+      parameters.object.label.flatMap((item) => [item]),
+      parameters.graph,
+    );
     return parameters.resource;
   };
 
-  export const $toString: $ToStringFunction<$DefaultPartial> = (
-    _defaultPartial,
-  ) =>
-    `$DefaultPartial(${JSON.stringify($DefaultPartial.toStringRecord(_defaultPartial))})`;
+  export const $toString: $ToStringFunction<Pick<NodeShape2, "$identifier">> = (
+    _nodeShape2,
+  ) => `NodeShape2(${JSON.stringify(NodeShape2.toStringRecord(_nodeShape2))})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: $DefaultPartial.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, $DefaultPartial.Discriminated> = (parameters = {}) =>
+    parameters: NodeShape2.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, NodeShape2.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(
-        parameters.$identifier,
-        parameters.$defaultNamespace,
-      ),
-      $type: Right("DefaultPartial" as const),
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      $type: Right("NodeShape2" as const),
+      label: $Set
+        .fromJsScalar($LangString.fromJs)(parameters.label, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            NodeShape2.schema.properties.label.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, {
-        toJson: $DefaultPartial.toJson,
-        $toString: $DefaultPartial.$toString,
+        toJson: NodeShape2.toJson,
+        $toString: NodeShape2.$toString,
       }),
     );
 
@@ -1794,76 +2207,104 @@ export namespace $DefaultPartial {
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier?:
-      | (() => $DefaultPartial.Identifier)
+      | (() => NodeShape2.Identifier)
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
+    readonly label: Literal | readonly Literal[];
   };
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: $DefaultPartial.CreateParameters<$DefaultNamespaceT>,
-  ) => $DefaultPartial.Discriminated = (parameters) =>
+    parameters: NodeShape2.CreateParameters<$DefaultNamespaceT>,
+  ) => NodeShape2.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
-  export type Discriminated = $DefaultPartial & {
-    readonly $type: "DefaultPartial";
-  };
+  export type Discriminated = NodeShape2 & { readonly $type: "NodeShape2" };
 
-  export const filter: $FilterFunction<
-    $DefaultPartial.Filter,
-    $DefaultPartial
-  > = (filter, value) => {
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      NodeShape2.is(value) &&
+      "$type" in value &&
+      value["$type"] === "NodeShape2";
+  }
+
+  export const filter: $FilterFunction<NodeShape2.Filter, NodeShape2> = (
+    filter,
+    value,
+  ) => {
     if (
       filter.$identifier !== undefined &&
-      !$filterIdentifier(filter.$identifier, value.$identifier())
+      !$Identifier.filter(filter.$identifier, value.$identifier())
+    ) {
+      return false;
+    }
+    if (
+      filter.label !== undefined &&
+      !$Array.filter<Literal, $Literal.Filter>($Literal.filter)(
+        filter.label,
+        value.label,
+      )
     ) {
       return false;
     }
     return true;
   };
 
-  export type Filter = { readonly $identifier?: $IdentifierFilter };
+  export type Filter = {
+    readonly $identifier?: $Identifier.Filter;
+    readonly label?: $Collection.Filter<$Literal.Filter>;
+  };
 
   export const fromJson: $FromJsonFunction<
-    $DefaultPartial.Json,
-    $DefaultPartial.Discriminated,
+    NodeShape2.Json,
+    NodeShape2.Discriminated,
     undefined
   > = (jsonObject, options = {}) =>
     $sequenceRecord({
-      $identifier: $identifierFromJsonString(jsonObject["@id"], {
+      $identifier: $Identifier.fromJsonString(jsonObject["@id"], {
         ...options,
-        schema: $DefaultPartial.schema.properties.$identifier.type,
+        schema: NodeShape2.schema.properties.$identifier.type,
       }),
-    }).chain($DefaultPartial.create);
+      label: $Array.fromJson($LangString.fromJsonObject)(jsonObject["label"], {
+        ...options,
+        schema: NodeShape2.schema.properties.label.type,
+      }),
+    }).chain(NodeShape2.create);
 
-  export const fromRdfResource: $FromRdfResourceFunction<$DefaultPartial.Discriminated> =
-    $wrap_FromRdfResourceFunction($DefaultPartial._fromRdfResource);
+  export const fromRdfResource: $FromRdfResourceFunction<NodeShape2.Discriminated> =
+    $wrap_FromRdfResourceFunction(NodeShape2._fromRdfResource);
 
   export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
-    $DefaultPartial.Discriminated,
-    $DefaultPartial.Schema
+    NodeShape2.Discriminated,
+    NodeShape2.Schema
   > = (values, options) =>
     values.chainMap((value) =>
       value
         .toResource()
-        .chain((resource) =>
-          $DefaultPartial.fromRdfResource(resource, options),
-        ),
+        .chain((resource) => NodeShape2.fromRdfResource(resource, options)),
     );
 
-  export type Identifier = BlankNode | NamedNode;
+  export type Identifier = $Identifier;
   export namespace Identifier {
-    export const parse = $parseIdentifier;
+    export const parse = $Identifier.parse;
   }
 
-  export const is$DefaultPartial: $ObjectTypeGuardFunction<
-    $DefaultPartial.Discriminated
-  > = (object): object is $DefaultPartial.Discriminated =>
-    object.$type === "DefaultPartial";
+  export const is: $TypeGuardFunction<NodeShape2> = (
+    value: unknown,
+  ): value is NodeShape2 =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]()) &&
+    "label" in value &&
+    $Array.is($LangString.is)(value["label"]);
 
-  export type Json = { "@id": string };
+  export type Json = { "@id": string; label: $LangString.JsonObject[] };
 
   export namespace Json {
     export function parse(json: unknown): Either<Error, Json> {
@@ -1875,19 +2316,18 @@ export namespace $DefaultPartial {
     }
 
     export function schema() {
-      return z.union([
-        z.object({
-          "@id": z
-            .string()
-            .min(1)
-            .default(() => `_:${dataFactory.blankNode().value}`),
-        }),
-        z
+      return z.object({
+        "@id": z
           .string()
           .min(1)
-          .default(() => `_:${dataFactory.blankNode().value}`)
-          .transform((id) => ({ "@id": id })),
-      ]) as unknown as z.ZodType<Json, Json | string>;
+          .default(() => `_:${dataFactory.blankNode().value}`),
+        label: z
+          .preprocess(
+            (v) => (v === undefined ? v : Array.isArray(v) ? v : [v]),
+            z.array($LangString.JsonObject.schema).min(1),
+          )
+          .meta({ title: "label" }),
+      }) satisfies z.ZodType<Json>;
     }
   }
 
@@ -1898,45 +2338,56 @@ export namespace $DefaultPartial {
         kind: "Identifier",
         type: { kind: "Identifier" } as const,
       } as const,
+      label: {
+        kind: "Shacl",
+        path: $rdfs_label,
+        type: {
+          itemType: { kind: "LangString" } as const,
+          kind: "Set",
+          minCount: 1,
+        } as const,
+      } as const,
     },
   } as const;
 
   export type Schema = typeof schema;
 
-  export const toJson: $ToJsonFunction<
-    $DefaultPartial,
-    $DefaultPartial.Json
-  > = (_defaultPartial) =>
+  export const toJson: $ToJsonFunction<NodeShape2, NodeShape2.Json> = (
+    _nodeShape2,
+  ) =>
     JSON.parse(
       JSON.stringify({
         "@id":
-          _defaultPartial.$identifier().termType === "BlankNode"
-            ? `_:${_defaultPartial.$identifier().value}`
-            : _defaultPartial.$identifier().value,
+          _nodeShape2.$identifier().termType === "BlankNode"
+            ? `_:${_nodeShape2.$identifier().value}`
+            : _nodeShape2.$identifier().value,
+        label: $NonEmptyArray.toJson($LangString.toJsonObject)(
+          _nodeShape2.label,
+        ),
       }),
     );
 
   export const toRdfResource: $ToRdfResourceFunction<
-    $DefaultPartial.Identifier,
-    $DefaultPartial
-  > = $wrap_ToRdfResourceFunction<$DefaultPartial.Identifier, $DefaultPartial>(
-    $DefaultPartial._toRdfResource,
+    NodeShape2.Identifier,
+    NodeShape2
+  > = $wrap_ToRdfResourceFunction<NodeShape2.Identifier, NodeShape2>(
+    NodeShape2._toRdfResource,
   );
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
-    $DefaultPartial,
+    NodeShape2,
     BlankNode | NamedNode
   > = (value, options) => [
-    $DefaultPartial.toRdfResource(value, {
+    NodeShape2.toRdfResource(value, {
       graph: options.graph,
       resourceSet: options.resourceSet,
     }).identifier,
   ];
 
-  export const toStringRecord: $ToStringRecordFunction<$DefaultPartial> = (
-    _defaultPartial,
-  ) =>
-    $compactRecord({ $identifier: _defaultPartial.$identifier().toString() });
+  export const toStringRecord: $ToStringRecordFunction<
+    Pick<NodeShape2, "$identifier">
+  > = (_nodeShape2) =>
+    $compactRecord({ $identifier: _nodeShape2.$identifier().toString() });
 }
 
 export type NodeShape1 = {
@@ -1974,101 +2425,115 @@ export namespace NodeShape1 {
     NodeShape1.Discriminated
   > = (resource, options) =>
     $sequenceRecord({
-      $identifier: $iriFromRdfResourceValues<string>(
-        $rdfResourceIdentifierValues(resource),
-        {
+      $identifier: $NamedNode
+        .fromRdfResourceValues<string>($rdfResourceIdentifierValues(resource), {
           ...options,
           focusResource: resource,
           propertyPath: $rdf_subject,
           schema: NodeShape1.schema.properties.$identifier.type,
-        },
-      ).chain((values) => values.head()),
-      booleanProperty: $shaclPropertyFromRdf<boolean, $BooleanSchema<boolean>>({
+        })
+        .chain((values) => values.head()),
+      booleanProperty: $PropertyShapeProperty.fromRdf<
+        boolean,
+        $Boolean.Schema<boolean>
+      >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.booleanProperty,
-        typeFromRdfResourceValues: $booleanFromRdfResourceValues<boolean>,
+        typeFromRdfResourceValues: $Boolean.fromRdfResourceValues<boolean>,
       }),
-      dateProperty: $shaclPropertyFromRdf<Date, $DateSchema>({
+      dateProperty: $PropertyShapeProperty.fromRdf<Date, $Date.Schema>({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.dateProperty,
-        typeFromRdfResourceValues: $dateFromRdfResourceValues,
+        typeFromRdfResourceValues: $Date.fromRdfResourceValues,
       }),
-      dateTimeProperty: $shaclPropertyFromRdf<Date, $DateSchema>({
+      dateTimeProperty: $PropertyShapeProperty.fromRdf<Date, $Date.Schema>({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.dateTimeProperty,
-        typeFromRdfResourceValues: $dateTimeFromRdfResourceValues,
+        typeFromRdfResourceValues: $DateTime.fromRdfResourceValues,
       }),
-      decimalProperty: $shaclPropertyFromRdf<
+      decimalProperty: $PropertyShapeProperty.fromRdf<
         BigDecimal,
-        $NumericSchema<BigDecimal>
+        $Numeric.Schema<BigDecimal>
       >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.decimalProperty,
-        typeFromRdfResourceValues: $bigDecimalFromRdfResourceValues,
+        typeFromRdfResourceValues: $BigDecimal.fromRdfResourceValues,
       }),
-      doubleProperty: $shaclPropertyFromRdf<number, $NumericSchema<number>>({
+      doubleProperty: $PropertyShapeProperty.fromRdf<
+        number,
+        $Numeric.Schema<number>
+      >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.doubleProperty,
-        typeFromRdfResourceValues: $floatFromRdfResourceValues<number>,
+        typeFromRdfResourceValues: $Float.fromRdfResourceValues<number>,
       }),
-      integerProperty: $shaclPropertyFromRdf<bigint, $NumericSchema<bigint>>({
+      integerProperty: $PropertyShapeProperty.fromRdf<
+        bigint,
+        $Numeric.Schema<bigint>
+      >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.integerProperty,
-        typeFromRdfResourceValues: $bigIntFromRdfResourceValues<bigint>,
+        typeFromRdfResourceValues: $BigInt.fromRdfResourceValues<bigint>,
       }),
-      intProperty: $shaclPropertyFromRdf<number, $NumericSchema<number>>({
+      intProperty: $PropertyShapeProperty.fromRdf<
+        number,
+        $Numeric.Schema<number>
+      >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.intProperty,
-        typeFromRdfResourceValues: $intFromRdfResourceValues<number>,
+        typeFromRdfResourceValues: $Int.fromRdfResourceValues<number>,
       }),
-      iriProperty: $shaclPropertyFromRdf<NamedNode, $IriSchema<string>>({
+      iriProperty: $PropertyShapeProperty.fromRdf<
+        NamedNode,
+        $NamedNode.Schema<string>
+      >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.iriProperty,
-        typeFromRdfResourceValues: $iriFromRdfResourceValues<string>,
+        typeFromRdfResourceValues: $NamedNode.fromRdfResourceValues<string>,
       }),
-      langStringSetProperty: $shaclPropertyFromRdf<
+      langStringSetProperty: $PropertyShapeProperty.fromRdf<
         readonly Literal[],
-        $CollectionSchema<$LangStringSchema>
+        $Collection.Schema<$LangString.Schema>
       >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.langStringSetProperty,
-        typeFromRdfResourceValues: $setFromRdfResourceValues<
+        typeFromRdfResourceValues: $Set.fromRdfResourceValues<
           Literal,
-          $LangStringSchema
-        >($langStringFromRdfResourceValues),
+          $LangString.Schema
+        >($LangString.fromRdfResourceValues),
       }),
-      literalSetProperty: $shaclPropertyFromRdf<
+      literalSetProperty: $PropertyShapeProperty.fromRdf<
         readonly Literal[],
-        $CollectionSchema<$LiteralSchema>
+        $Collection.Schema<$Literal.Schema>
       >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.literalSetProperty,
-        typeFromRdfResourceValues: $setFromRdfResourceValues<
+        typeFromRdfResourceValues: $Set.fromRdfResourceValues<
           Literal,
-          $LiteralSchema
-        >($literalFromRdfResourceValues),
+          $Literal.Schema
+        >($Literal.fromRdfResourceValues),
       }),
-      nodeProperty: $shaclPropertyFromRdf<
+      nodeProperty: $PropertyShapeProperty.fromRdf<
         $Lazy<$DefaultPartial, NodeShape2>,
         $LazySchema<$DefaultPartial.Schema>
       >({
@@ -2101,25 +2566,28 @@ export namespace NodeShape1 {
               ),
             ),
       }),
-      stringProperty: $shaclPropertyFromRdf<string, $StringSchema<string>>({
+      stringProperty: $PropertyShapeProperty.fromRdf<
+        string,
+        $String.Schema<string>
+      >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.stringProperty,
-        typeFromRdfResourceValues: $stringFromRdfResourceValues<string>,
+        typeFromRdfResourceValues: $String.fromRdfResourceValues<string>,
       }),
-      termSetProperty: $shaclPropertyFromRdf<
+      termSetProperty: $PropertyShapeProperty.fromRdf<
         readonly (BlankNode | NamedNode | Literal)[],
-        $CollectionSchema<$TermSchema<BlankNode | NamedNode | Literal>>
+        $Collection.Schema<$Term.Schema<BlankNode | NamedNode | Literal>>
       >({
         ...options,
         focusResource: resource,
         ignoreRdfType: true,
         propertySchema: NodeShape1.schema.properties.termSetProperty,
-        typeFromRdfResourceValues: $setFromRdfResourceValues<
+        typeFromRdfResourceValues: $Set.fromRdfResourceValues<
           BlankNode | NamedNode | Literal,
-          $TermSchema<BlankNode | NamedNode | Literal>
-        >($termFromRdfResourceValues<BlankNode | NamedNode | Literal>),
+          $Term.Schema<BlankNode | NamedNode | Literal>
+        >($Term.fromRdfResourceValues<BlankNode | NamedNode | Literal>),
       }),
     }).chain((properties) => NodeShape1.create(properties));
 
@@ -2149,7 +2617,7 @@ export namespace NodeShape1 {
     );
     parameters.resource.add(
       NodeShape1.schema.properties.decimalProperty.path,
-      [$bigDecimalLiteral(parameters.object.decimalProperty)],
+      [$literalFactory.bigdecimal(parameters.object.decimalProperty)],
       parameters.graph,
     );
     parameters.resource.add(
@@ -2219,59 +2687,60 @@ export namespace NodeShape1 {
     parameters: NodeShape1.CreateParameters<$DefaultNamespaceT>,
   ) => Either<Error, NodeShape1.Discriminated> = (parameters) =>
     $sequenceRecord({
-      $identifier: $convertToIriIdentifierProperty(
-        parameters.$identifier,
-        parameters.$defaultNamespace,
-      ),
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
       $type: Right("NodeShape1" as const),
       booleanProperty: Either.of(parameters.booleanProperty),
       dateProperty: Either.of(parameters.dateProperty),
       dateTimeProperty: Either.of(parameters.dateTimeProperty),
-      decimalProperty: $convertToBigDecimal(
-        parameters.decimalProperty,
-        parameters.$defaultNamespace,
-      ),
+      decimalProperty: $BigDecimal.fromJs(parameters.decimalProperty, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
       doubleProperty: Either.of(parameters.doubleProperty),
-      integerProperty: $convertToBigInt(
-        parameters.integerProperty,
-        parameters.$defaultNamespace,
-      ),
+      integerProperty: $BigInt.fromJs(parameters.integerProperty, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
       intProperty: Either.of(parameters.intProperty),
-      iriProperty: $convertToIri(
-        parameters.iriProperty,
-        parameters.$defaultNamespace,
-      ),
-      langStringSetProperty: $convertToScalarSet($convertToLangString)(
-        parameters.langStringSetProperty,
-        parameters.$defaultNamespace,
-      ).chain((value) =>
-        $validateArray($identityValidationFunction)(
-          NodeShape1.schema.properties.langStringSetProperty.type,
-          value,
+      iriProperty: $NamedNode.fromJs(parameters.iriProperty, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      langStringSetProperty: $Set
+        .fromJsScalar($LangString.fromJs)(parameters.langStringSetProperty, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            NodeShape1.schema.properties.langStringSetProperty.type,
+            value,
+          ),
         ),
-      ),
-      literalSetProperty: $convertToScalarSet($convertToLiteral)(
-        parameters.literalSetProperty,
-        parameters.$defaultNamespace,
-      ).chain((value) =>
-        $validateArray($identityValidationFunction)(
-          NodeShape1.schema.properties.literalSetProperty.type,
-          value,
+      literalSetProperty: $Set
+        .fromJsScalar($Literal.fromJs)(parameters.literalSetProperty, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            NodeShape1.schema.properties.literalSetProperty.type,
+            value,
+          ),
         ),
-      ),
-      nodeProperty: $convertToLazy<$DefaultPartial, NodeShape2>(
+      nodeProperty: $Lazy.fromJs<$DefaultPartial, NodeShape2>(
         $DefaultPartial.createUnsafe,
-      )(parameters.nodeProperty, parameters.$defaultNamespace),
+      )(parameters.nodeProperty, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
       stringProperty: Either.of(parameters.stringProperty),
-      termSetProperty: $convertToScalarSet($identityConversionFunction)(
-        parameters.termSetProperty,
-        parameters.$defaultNamespace,
-      ).chain((value) =>
-        $validateArray($identityValidationFunction)(
-          NodeShape1.schema.properties.termSetProperty.type,
-          value,
+      termSetProperty: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.termSetProperty, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            NodeShape1.schema.properties.termSetProperty.type,
+            value,
+          ),
         ),
-      ),
     }).map((object) =>
       $monkeyPatchObject(object, {
         toJson: NodeShape1.toJson,
@@ -2320,67 +2789,76 @@ export namespace NodeShape1 {
 
   export type Discriminated = NodeShape1 & { readonly $type: "NodeShape1" };
 
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      NodeShape1.is(value) &&
+      "$type" in value &&
+      value["$type"] === "NodeShape1";
+  }
+
   export const filter: $FilterFunction<NodeShape1.Filter, NodeShape1> = (
     filter,
     value,
   ) => {
     if (
       filter.$identifier !== undefined &&
-      !$filterIri(filter.$identifier, value.$identifier())
+      !$NamedNode.filter(filter.$identifier, value.$identifier())
     ) {
       return false;
     }
     if (
       filter.booleanProperty !== undefined &&
-      !$filterBoolean(filter.booleanProperty, value.booleanProperty)
+      !$Boolean.filter(filter.booleanProperty, value.booleanProperty)
     ) {
       return false;
     }
     if (
       filter.dateProperty !== undefined &&
-      !$filterDate(filter.dateProperty, value.dateProperty)
+      !$Date.filter(filter.dateProperty, value.dateProperty)
     ) {
       return false;
     }
     if (
       filter.dateTimeProperty !== undefined &&
-      !$filterDate(filter.dateTimeProperty, value.dateTimeProperty)
+      !$Date.filter(filter.dateTimeProperty, value.dateTimeProperty)
     ) {
       return false;
     }
     if (
       filter.decimalProperty !== undefined &&
-      !$filterBigDecimal(filter.decimalProperty, value.decimalProperty)
+      !$BigDecimal.filter(filter.decimalProperty, value.decimalProperty)
     ) {
       return false;
     }
     if (
       filter.doubleProperty !== undefined &&
-      !$filterNumeric<number>(filter.doubleProperty, value.doubleProperty)
+      !$Numeric.filter<number>(filter.doubleProperty, value.doubleProperty)
     ) {
       return false;
     }
     if (
       filter.integerProperty !== undefined &&
-      !$filterNumeric<bigint>(filter.integerProperty, value.integerProperty)
+      !$Numeric.filter<bigint>(filter.integerProperty, value.integerProperty)
     ) {
       return false;
     }
     if (
       filter.intProperty !== undefined &&
-      !$filterNumeric<number>(filter.intProperty, value.intProperty)
+      !$Numeric.filter<number>(filter.intProperty, value.intProperty)
     ) {
       return false;
     }
     if (
       filter.iriProperty !== undefined &&
-      !$filterIri(filter.iriProperty, value.iriProperty)
+      !$NamedNode.filter(filter.iriProperty, value.iriProperty)
     ) {
       return false;
     }
     if (
       filter.langStringSetProperty !== undefined &&
-      !$filterArray<Literal, $LiteralFilter>($filterLiteral)(
+      !$Array.filter<Literal, $Literal.Filter>($Literal.filter)(
         filter.langStringSetProperty,
         value.langStringSetProperty,
       )
@@ -2389,7 +2867,7 @@ export namespace NodeShape1 {
     }
     if (
       filter.literalSetProperty !== undefined &&
-      !$filterArray<Literal, $LiteralFilter>($filterLiteral)(
+      !$Array.filter<Literal, $Literal.Filter>($Literal.filter)(
         filter.literalSetProperty,
         value.literalSetProperty,
       )
@@ -2407,16 +2885,16 @@ export namespace NodeShape1 {
     }
     if (
       filter.stringProperty !== undefined &&
-      !$filterString(filter.stringProperty, value.stringProperty)
+      !$String.filter(filter.stringProperty, value.stringProperty)
     ) {
       return false;
     }
     if (
       filter.termSetProperty !== undefined &&
-      !$filterArray<
+      !$Array.filter<
         BlankNode | NamedNode | Literal,
-        $TermFilter<BlankNode | NamedNode | Literal>
-      >($filterTerm)(filter.termSetProperty, value.termSetProperty)
+        $Term.Filter<BlankNode | NamedNode | Literal>
+      >($Term.filter)(filter.termSetProperty, value.termSetProperty)
     ) {
       return false;
     }
@@ -2424,21 +2902,21 @@ export namespace NodeShape1 {
   };
 
   export type Filter = {
-    readonly $identifier?: $IriFilter;
-    readonly booleanProperty?: $BooleanFilter;
-    readonly dateProperty?: $DateFilter;
-    readonly dateTimeProperty?: $DateFilter;
-    readonly decimalProperty?: $NumericFilter<BigDecimal>;
-    readonly doubleProperty?: $NumericFilter<number>;
-    readonly integerProperty?: $NumericFilter<bigint>;
-    readonly intProperty?: $NumericFilter<number>;
-    readonly iriProperty?: $IriFilter;
-    readonly langStringSetProperty?: $CollectionFilter<$LiteralFilter>;
-    readonly literalSetProperty?: $CollectionFilter<$LiteralFilter>;
+    readonly $identifier?: $NamedNode.Filter;
+    readonly booleanProperty?: $Boolean.Filter;
+    readonly dateProperty?: $Date.Filter;
+    readonly dateTimeProperty?: $Date.Filter;
+    readonly decimalProperty?: $Numeric.Filter<BigDecimal>;
+    readonly doubleProperty?: $Numeric.Filter<number>;
+    readonly integerProperty?: $Numeric.Filter<bigint>;
+    readonly intProperty?: $Numeric.Filter<number>;
+    readonly iriProperty?: $NamedNode.Filter;
+    readonly langStringSetProperty?: $Collection.Filter<$Literal.Filter>;
+    readonly literalSetProperty?: $Collection.Filter<$Literal.Filter>;
     readonly nodeProperty?: $DefaultPartial.Filter;
-    readonly stringProperty?: $StringFilter;
-    readonly termSetProperty?: $CollectionFilter<
-      $TermFilter<BlankNode | NamedNode | Literal>
+    readonly stringProperty?: $String.Filter;
+    readonly termSetProperty?: $Collection.Filter<
+      $Term.Filter<BlankNode | NamedNode | Literal>
     >;
   };
 
@@ -2448,62 +2926,62 @@ export namespace NodeShape1 {
     undefined
   > = (jsonObject, options = {}) =>
     $sequenceRecord({
-      $identifier: $iriFromJsonString(jsonObject["@id"], {
+      $identifier: $NamedNode.fromJsonString(jsonObject["@id"], {
         ...options,
         schema: NodeShape1.schema.properties.$identifier.type,
       }),
-      booleanProperty: $booleanFromJsonBoolean<boolean>(
+      booleanProperty: $Boolean.fromJsonBoolean<boolean>(
         jsonObject["booleanProperty"],
         {
           ...options,
           schema: NodeShape1.schema.properties.booleanProperty.type,
         },
       ),
-      dateProperty: $dateFromJsonString(jsonObject["dateProperty"], {
+      dateProperty: $Date.fromJsonString(jsonObject["dateProperty"], {
         ...options,
         schema: NodeShape1.schema.properties.dateProperty.type,
       }),
-      dateTimeProperty: $dateFromJsonString(jsonObject["dateTimeProperty"], {
+      dateTimeProperty: $Date.fromJsonString(jsonObject["dateTimeProperty"], {
         ...options,
         schema: NodeShape1.schema.properties.dateTimeProperty.type,
       }),
-      decimalProperty: $bigDecimalFromJsonString(
+      decimalProperty: $BigDecimal.fromJsonString(
         jsonObject["decimalProperty"],
         {
           ...options,
           schema: NodeShape1.schema.properties.decimalProperty.type,
         },
       ),
-      doubleProperty: $floatFromJsonNumber<number>(
+      doubleProperty: $Float.fromJsonNumber<number>(
         jsonObject["doubleProperty"],
         {
           ...options,
           schema: NodeShape1.schema.properties.doubleProperty.type,
         },
       ),
-      integerProperty: $bigIntFromJsonString<string, bigint>(
+      integerProperty: $BigInt.fromJsonString<string, bigint>(
         jsonObject["integerProperty"],
         {
           ...options,
           schema: NodeShape1.schema.properties.integerProperty.type,
         },
       ),
-      intProperty: $intFromJsonNumber<number>(jsonObject["intProperty"], {
+      intProperty: $Int.fromJsonNumber<number>(jsonObject["intProperty"], {
         ...options,
         schema: NodeShape1.schema.properties.intProperty.type,
       }),
-      iriProperty: $iriFromJsonString(jsonObject["iriProperty"], {
+      iriProperty: $NamedNode.fromJsonString(jsonObject["iriProperty"], {
         ...options,
         schema: NodeShape1.schema.properties.iriProperty.type,
       }),
-      langStringSetProperty: $arrayFromJsonArray($langStringFromJsonObject)(
+      langStringSetProperty: $Array.fromJson($LangString.fromJsonObject)(
         jsonObject["langStringSetProperty"],
         {
           ...options,
           schema: NodeShape1.schema.properties.langStringSetProperty.type,
         },
       ),
-      literalSetProperty: $arrayFromJsonArray($literalFromJsonObject)(
+      literalSetProperty: $Array.fromJson($Literal.fromJsonObject)(
         jsonObject["literalSetProperty"],
         {
           ...options,
@@ -2535,15 +3013,15 @@ export namespace NodeShape1 {
         ...options,
         schema: NodeShape1.schema.properties.nodeProperty.type,
       }),
-      stringProperty: $stringFromJsonString<string>(
+      stringProperty: $String.fromJsonString<string>(
         jsonObject["stringProperty"],
         {
           ...options,
           schema: NodeShape1.schema.properties.stringProperty.type,
         },
       ),
-      termSetProperty: $arrayFromJsonArray(
-        $termFromJsonObject<BlankNode | NamedNode | Literal>,
+      termSetProperty: $Array.fromJson(
+        $Term.fromJsonObject<BlankNode | NamedNode | Literal>,
       )(jsonObject["termSetProperty"], {
         ...options,
         schema: NodeShape1.schema.properties.termSetProperty.type,
@@ -2565,13 +3043,46 @@ export namespace NodeShape1 {
 
   export type Identifier = NamedNode;
   export namespace Identifier {
-    export const parse = $parseIri;
+    export const parse = $NamedNode.parse;
   }
 
-  export const isNodeShape1: $ObjectTypeGuardFunction<
-    NodeShape1.Discriminated
-  > = (object): object is NodeShape1.Discriminated =>
-    object.$type === "NodeShape1";
+  export const is: $TypeGuardFunction<NodeShape1> = (
+    value: unknown,
+  ): value is NodeShape1 =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "booleanProperty" in value &&
+    $Boolean.is(value["booleanProperty"]) &&
+    "dateProperty" in value &&
+    $Date.is(value["dateProperty"]) &&
+    "dateTimeProperty" in value &&
+    $Date.is(value["dateTimeProperty"]) &&
+    "decimalProperty" in value &&
+    $BigDecimal.is(value["decimalProperty"]) &&
+    "doubleProperty" in value &&
+    $Float.is(value["doubleProperty"]) &&
+    "integerProperty" in value &&
+    $BigInt.is(value["integerProperty"]) &&
+    "intProperty" in value &&
+    $Int.isInt(value["intProperty"]) &&
+    "iriProperty" in value &&
+    $NamedNode.is(value["iriProperty"]) &&
+    "langStringSetProperty" in value &&
+    $Array.is($LangString.is)(value["langStringSetProperty"]) &&
+    "literalSetProperty" in value &&
+    $Array.is($Literal.is)(value["literalSetProperty"]) &&
+    "nodeProperty" in value &&
+    ((value): value is $Lazy<$DefaultPartial, NodeShape2> =>
+      value instanceof $Lazy && $DefaultPartial.is(value.partial))(
+      value["nodeProperty"],
+    ) &&
+    "stringProperty" in value &&
+    $String.is(value["stringProperty"]) &&
+    "termSetProperty" in value &&
+    $Array.is($Term.is)(value["termSetProperty"]);
 
   export type Json = {
     "@id": string;
@@ -2583,11 +3094,11 @@ export namespace NodeShape1 {
     integerProperty: string;
     intProperty: number;
     iriProperty: string;
-    langStringSetProperty: $LangStringJsonObject[];
-    literalSetProperty: $LiteralJsonObject[];
+    langStringSetProperty: $LangString.JsonObject[];
+    literalSetProperty: $Literal.JsonObject[];
     nodeProperty: $DefaultPartial.Json;
     stringProperty: string;
-    termSetProperty: $TermJsonObject[];
+    termSetProperty: $Term.JsonObject[];
   };
 
   export namespace Json {
@@ -2603,26 +3114,26 @@ export namespace NodeShape1 {
       return z.object({
         "@id": z.string().min(1),
         booleanProperty: z.boolean(),
-        dateProperty: $dateJsonSchema,
-        dateTimeProperty: $dateTimeJsonSchema,
-        decimalProperty: $bigDecimalJsonSchema,
+        dateProperty: $Date.jsonSchema,
+        dateTimeProperty: $DateTime.jsonSchema,
+        decimalProperty: $BigDecimal.jsonSchema,
         doubleProperty: z.number(),
-        integerProperty: $bigIntJsonSchema,
+        integerProperty: $BigInt.jsonSchema,
         intProperty: z.number(),
         iriProperty: z.string().min(1),
         langStringSetProperty: z.preprocess(
           (v) => (v === undefined ? v : Array.isArray(v) ? v : [v]),
-          z.array($LangStringJsonObject.schema).min(1),
+          z.array($LangString.JsonObject.schema).min(1),
         ),
         literalSetProperty: z.preprocess(
           (v) => (v === undefined ? v : Array.isArray(v) ? v : [v]),
-          z.array($literalJsonValueSchema).min(1),
+          z.array($Literal.JsonValue.schema).min(1),
         ),
         nodeProperty: $DefaultPartial.Json.schema(),
         stringProperty: z.string(),
         termSetProperty: z.preprocess(
           (v) => (v === undefined ? v : Array.isArray(v) ? v : [v]),
-          z.array($termJsonValueSchema).min(1),
+          z.array($Term.JsonValue.schema).min(1),
         ),
       }) satisfies z.ZodType<Json>;
     }
@@ -2733,31 +3244,31 @@ export namespace NodeShape1 {
     JSON.parse(
       JSON.stringify({
         "@id": _nodeShape1.$identifier().value,
-        booleanProperty: $primitiveToJsonValue<boolean>(
+        booleanProperty: $Primitive.toJsonValue<boolean>(
           _nodeShape1.booleanProperty,
         ),
-        dateProperty: $dateToJsonString(_nodeShape1.dateProperty),
-        dateTimeProperty: $dateTimeToJsonString(_nodeShape1.dateTimeProperty),
-        decimalProperty: $bigDecimalToJsonString(_nodeShape1.decimalProperty),
-        doubleProperty: $primitiveToJsonValue<number>(
+        dateProperty: $Date.toJsonString(_nodeShape1.dateProperty),
+        dateTimeProperty: $DateTime.toJsonString(_nodeShape1.dateTimeProperty),
+        decimalProperty: $BigDecimal.toJsonString(_nodeShape1.decimalProperty),
+        doubleProperty: $Primitive.toJsonValue<number>(
           _nodeShape1.doubleProperty,
         ),
-        integerProperty: $bigIntToJsonString(_nodeShape1.integerProperty),
-        intProperty: $primitiveToJsonValue<number>(_nodeShape1.intProperty),
-        iriProperty: $iriToJsonString<string>(_nodeShape1.iriProperty),
-        langStringSetProperty: $arrayToJsonArray($langStringToJsonObject)(
+        integerProperty: $BigInt.toJsonString(_nodeShape1.integerProperty),
+        intProperty: $Primitive.toJsonValue<number>(_nodeShape1.intProperty),
+        iriProperty: $NamedNode.toJsonString<string>(_nodeShape1.iriProperty),
+        langStringSetProperty: $NonEmptyArray.toJson($LangString.toJsonObject)(
           _nodeShape1.langStringSetProperty,
         ),
-        literalSetProperty: $arrayToJsonArray($literalToJsonObject)(
+        literalSetProperty: $NonEmptyArray.toJson($Literal.toJsonObject)(
           _nodeShape1.literalSetProperty,
         ),
         nodeProperty: ((value) => $DefaultPartial.toJson(value.partial))(
           _nodeShape1.nodeProperty,
         ),
-        stringProperty: $primitiveToJsonValue<string>(
+        stringProperty: $Primitive.toJsonValue<string>(
           _nodeShape1.stringProperty,
         ),
-        termSetProperty: $arrayToJsonArray($termToJsonObject)(
+        termSetProperty: $NonEmptyArray.toJson($Term.toJsonObject)(
           _nodeShape1.termSetProperty,
         ),
       }),
@@ -2786,80 +3297,51 @@ export namespace NodeShape1 {
     $compactRecord({ $identifier: _nodeShape1.$identifier().toString() });
 }
 
-export type NodeShape2 = {
-  readonly $identifier: () => NodeShape2.Identifier;
-  readonly label: readonly Literal[];
+export type $DefaultPartial = {
+  readonly $identifier: () => $DefaultPartial.Identifier;
 };
 
-export namespace NodeShape2 {
+export namespace $DefaultPartial {
   export const _fromRdfResource: $_FromRdfResourceFunction<
-    NodeShape2.Discriminated
+    $DefaultPartial.Discriminated
   > = (resource, options) =>
     $sequenceRecord({
-      $identifier: $identifierFromRdfResourceValues(
-        $rdfResourceIdentifierValues(resource),
-        {
+      $identifier: $Identifier
+        .fromRdfResourceValues($rdfResourceIdentifierValues(resource), {
           ...options,
           focusResource: resource,
           propertyPath: $rdf_subject,
-          schema: NodeShape2.schema.properties.$identifier.type,
-        },
-      ).chain((values) => values.head()),
-      label: $shaclPropertyFromRdf<
-        readonly Literal[],
-        $CollectionSchema<$LangStringSchema>
-      >({
-        ...options,
-        focusResource: resource,
-        ignoreRdfType: true,
-        propertySchema: NodeShape2.schema.properties.label,
-        typeFromRdfResourceValues: $setFromRdfResourceValues<
-          Literal,
-          $LangStringSchema
-        >($langStringFromRdfResourceValues),
-      }),
-    }).chain((properties) => NodeShape2.create(properties));
+          schema: $DefaultPartial.schema.properties.$identifier.type,
+        })
+        .chain((values) => values.head()),
+    }).chain((properties) => $DefaultPartial.create(properties));
 
   export const _toRdfResource: $_ToRdfResourceFunction<
-    NodeShape2.Identifier,
-    NodeShape2
+    $DefaultPartial.Identifier,
+    $DefaultPartial
   > = (parameters) => {
-    parameters.resource.add(
-      NodeShape2.schema.properties.label.path,
-      parameters.object.label.flatMap((item) => [item]),
-      parameters.graph,
-    );
     return parameters.resource;
   };
 
-  export const $toString: $ToStringFunction<Pick<NodeShape2, "$identifier">> = (
-    _nodeShape2,
-  ) => `NodeShape2(${JSON.stringify(NodeShape2.toStringRecord(_nodeShape2))})`;
+  export const $toString: $ToStringFunction<$DefaultPartial> = (
+    _defaultPartial,
+  ) =>
+    `$DefaultPartial(${JSON.stringify($DefaultPartial.toStringRecord(_defaultPartial))})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters: NodeShape2.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, NodeShape2.Discriminated> = (parameters) =>
+    parameters?: $DefaultPartial.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, $DefaultPartial.Discriminated> = (parameters = {}) =>
     $sequenceRecord({
-      $identifier: $convertToIdentifierProperty(
-        parameters.$identifier,
-        parameters.$defaultNamespace,
-      ),
-      $type: Right("NodeShape2" as const),
-      label: $convertToScalarSet($convertToLangString)(
-        parameters.label,
-        parameters.$defaultNamespace,
-      ).chain((value) =>
-        $validateArray($identityValidationFunction)(
-          NodeShape2.schema.properties.label.type,
-          value,
-        ),
-      ),
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      $type: Right("DefaultPartial" as const),
     }).map((object) =>
       $monkeyPatchObject(object, {
-        toJson: NodeShape2.toJson,
-        $toString: NodeShape2.$toString,
+        toJson: $DefaultPartial.toJson,
+        $toString: $DefaultPartial.$toString,
       }),
     );
 
@@ -2868,92 +3350,89 @@ export namespace NodeShape2 {
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier?:
-      | (() => NodeShape2.Identifier)
+      | (() => $DefaultPartial.Identifier)
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
-    readonly label: Literal | readonly Literal[];
   };
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters: NodeShape2.CreateParameters<$DefaultNamespaceT>,
-  ) => NodeShape2.Discriminated = (parameters) =>
+    parameters?: $DefaultPartial.CreateParameters<$DefaultNamespaceT>,
+  ) => $DefaultPartial.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
-  export type Discriminated = NodeShape2 & { readonly $type: "NodeShape2" };
+  export type Discriminated = $DefaultPartial & {
+    readonly $type: "DefaultPartial";
+  };
 
-  export const filter: $FilterFunction<NodeShape2.Filter, NodeShape2> = (
-    filter,
-    value,
-  ) => {
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      $DefaultPartial.is(value) &&
+      "$type" in value &&
+      value["$type"] === "DefaultPartial";
+  }
+
+  export const filter: $FilterFunction<
+    $DefaultPartial.Filter,
+    $DefaultPartial
+  > = (filter, value) => {
     if (
       filter.$identifier !== undefined &&
-      !$filterIdentifier(filter.$identifier, value.$identifier())
-    ) {
-      return false;
-    }
-    if (
-      filter.label !== undefined &&
-      !$filterArray<Literal, $LiteralFilter>($filterLiteral)(
-        filter.label,
-        value.label,
-      )
+      !$Identifier.filter(filter.$identifier, value.$identifier())
     ) {
       return false;
     }
     return true;
   };
 
-  export type Filter = {
-    readonly $identifier?: $IdentifierFilter;
-    readonly label?: $CollectionFilter<$LiteralFilter>;
-  };
+  export type Filter = { readonly $identifier?: $Identifier.Filter };
 
   export const fromJson: $FromJsonFunction<
-    NodeShape2.Json,
-    NodeShape2.Discriminated,
+    $DefaultPartial.Json,
+    $DefaultPartial.Discriminated,
     undefined
   > = (jsonObject, options = {}) =>
     $sequenceRecord({
-      $identifier: $identifierFromJsonString(jsonObject["@id"], {
+      $identifier: $Identifier.fromJsonString(jsonObject["@id"], {
         ...options,
-        schema: NodeShape2.schema.properties.$identifier.type,
+        schema: $DefaultPartial.schema.properties.$identifier.type,
       }),
-      label: $arrayFromJsonArray($langStringFromJsonObject)(
-        jsonObject["label"],
-        {
-          ...options,
-          schema: NodeShape2.schema.properties.label.type,
-        },
-      ),
-    }).chain(NodeShape2.create);
+    }).chain($DefaultPartial.create);
 
-  export const fromRdfResource: $FromRdfResourceFunction<NodeShape2.Discriminated> =
-    $wrap_FromRdfResourceFunction(NodeShape2._fromRdfResource);
+  export const fromRdfResource: $FromRdfResourceFunction<$DefaultPartial.Discriminated> =
+    $wrap_FromRdfResourceFunction($DefaultPartial._fromRdfResource);
 
   export const fromRdfResourceValues: $FromRdfResourceValuesFunction<
-    NodeShape2.Discriminated,
-    NodeShape2.Schema
+    $DefaultPartial.Discriminated,
+    $DefaultPartial.Schema
   > = (values, options) =>
     values.chainMap((value) =>
       value
         .toResource()
-        .chain((resource) => NodeShape2.fromRdfResource(resource, options)),
+        .chain((resource) =>
+          $DefaultPartial.fromRdfResource(resource, options),
+        ),
     );
 
-  export type Identifier = BlankNode | NamedNode;
+  export type Identifier = $Identifier;
   export namespace Identifier {
-    export const parse = $parseIdentifier;
+    export const parse = $Identifier.parse;
   }
 
-  export const isNodeShape2: $ObjectTypeGuardFunction<
-    NodeShape2.Discriminated
-  > = (object): object is NodeShape2.Discriminated =>
-    object.$type === "NodeShape2";
+  export const is: $TypeGuardFunction<$DefaultPartial> = (
+    value: unknown,
+  ): value is $DefaultPartial =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $Identifier.is(value["$identifier"]());
 
-  export type Json = { "@id": string; label: $LangStringJsonObject[] };
+  export type Json = { "@id": string };
 
   export namespace Json {
     export function parse(json: unknown): Either<Error, Json> {
@@ -2965,16 +3444,19 @@ export namespace NodeShape2 {
     }
 
     export function schema() {
-      return z.object({
-        "@id": z
+      return z.union([
+        z.object({
+          "@id": z
+            .string()
+            .min(1)
+            .default(() => `_:${dataFactory.blankNode().value}`),
+        }),
+        z
           .string()
           .min(1)
-          .default(() => `_:${dataFactory.blankNode().value}`),
-        label: z.preprocess(
-          (v) => (v === undefined ? v : Array.isArray(v) ? v : [v]),
-          z.array($LangStringJsonObject.schema).min(1),
-        ),
-      }) satisfies z.ZodType<Json>;
+          .default(() => `_:${dataFactory.blankNode().value}`)
+          .transform((id) => ({ "@id": id })),
+      ]) as unknown as z.ZodType<Json, Json | string>;
     }
   }
 
@@ -2985,54 +3467,45 @@ export namespace NodeShape2 {
         kind: "Identifier",
         type: { kind: "Identifier" } as const,
       } as const,
-      label: {
-        kind: "Shacl",
-        path: $rdfs_label,
-        type: {
-          itemType: { kind: "LangString" } as const,
-          kind: "Set",
-          minCount: 1,
-        } as const,
-      } as const,
     },
   } as const;
 
   export type Schema = typeof schema;
 
-  export const toJson: $ToJsonFunction<NodeShape2, NodeShape2.Json> = (
-    _nodeShape2,
-  ) =>
+  export const toJson: $ToJsonFunction<
+    $DefaultPartial,
+    $DefaultPartial.Json
+  > = (_defaultPartial) =>
     JSON.parse(
       JSON.stringify({
         "@id":
-          _nodeShape2.$identifier().termType === "BlankNode"
-            ? `_:${_nodeShape2.$identifier().value}`
-            : _nodeShape2.$identifier().value,
-        label: $arrayToJsonArray($langStringToJsonObject)(_nodeShape2.label),
+          _defaultPartial.$identifier().termType === "BlankNode"
+            ? `_:${_defaultPartial.$identifier().value}`
+            : _defaultPartial.$identifier().value,
       }),
     );
 
   export const toRdfResource: $ToRdfResourceFunction<
-    NodeShape2.Identifier,
-    NodeShape2
-  > = $wrap_ToRdfResourceFunction<NodeShape2.Identifier, NodeShape2>(
-    NodeShape2._toRdfResource,
+    $DefaultPartial.Identifier,
+    $DefaultPartial
+  > = $wrap_ToRdfResourceFunction<$DefaultPartial.Identifier, $DefaultPartial>(
+    $DefaultPartial._toRdfResource,
   );
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
-    NodeShape2,
+    $DefaultPartial,
     BlankNode | NamedNode
   > = (value, options) => [
-    NodeShape2.toRdfResource(value, {
+    $DefaultPartial.toRdfResource(value, {
       graph: options.graph,
       resourceSet: options.resourceSet,
     }).identifier,
   ];
 
-  export const toStringRecord: $ToStringRecordFunction<
-    Pick<NodeShape2, "$identifier">
-  > = (_nodeShape2) =>
-    $compactRecord({ $identifier: _nodeShape2.$identifier().toString() });
+  export const toStringRecord: $ToStringRecordFunction<$DefaultPartial> = (
+    _defaultPartial,
+  ) =>
+    $compactRecord({ $identifier: _defaultPartial.$identifier().toString() });
 }
 
 export type $Object =
@@ -3041,6 +3514,24 @@ export type $Object =
   | NodeShape2.Discriminated;
 
 export namespace $Object {
+  export function is$DefaultPartial(
+    object: $Object,
+  ): object is $DefaultPartial.Discriminated {
+    return object.$type === "DefaultPartial";
+  }
+
+  export function isNodeShape1(
+    object: $Object,
+  ): object is NodeShape1.Discriminated {
+    return object.$type === "NodeShape1";
+  }
+
+  export function isNodeShape2(
+    object: $Object,
+  ): object is NodeShape2.Discriminated {
+    return object.$type === "NodeShape2";
+  }
+
   export function toJson(object: $Object) {
     switch (object.$type) {
       case "DefaultPartial":
@@ -3133,10 +3624,7 @@ export interface $ObjectSet {
 }
 
 export namespace $ObjectSet {
-  export interface Query<
-    ObjectFilterT,
-    ObjectIdentifierT extends BlankNode | NamedNode,
-  > {
+  export interface Query<ObjectFilterT, ObjectIdentifierT extends $Identifier> {
     readonly filter?: ObjectFilterT;
     readonly graph?: Exclude<Quad_Graph, Variable>;
     readonly identifiers?: readonly ObjectIdentifierT[];
@@ -3238,7 +3726,7 @@ export class $RdfjsDatasetObjectSet implements $ObjectSet {
       {
         filter: NodeShape1.filter,
         fromRdfResource: NodeShape1.fromRdfResource,
-        fromRdfTypes: [],
+        shaclTypes: [],
       },
       query,
     );
@@ -3310,7 +3798,7 @@ export class $RdfjsDatasetObjectSet implements $ObjectSet {
       {
         filter: NodeShape2.filter,
         fromRdfResource: NodeShape2.fromRdfResource,
-        fromRdfTypes: [],
+        shaclTypes: [],
       },
       query,
     );
@@ -3322,12 +3810,12 @@ export class $RdfjsDatasetObjectSet implements $ObjectSet {
       $type: string;
     },
     ObjectFilterT,
-    ObjectIdentifierT extends BlankNode | NamedNode,
+    ObjectIdentifierT extends $Identifier,
   >(
     namedObjectType: {
-      filter: (filter: ObjectFilterT, value: ObjectT) => boolean;
-      fromRdfResource: $FromRdfResourceFunction<ObjectT>;
-      fromRdfTypes: readonly NamedNode[];
+      readonly filter: (filter: ObjectFilterT, value: ObjectT) => boolean;
+      readonly fromRdfResource: $FromRdfResourceFunction<ObjectT>;
+      readonly shaclTypes: readonly NamedNode[];
     },
     query?: $ObjectSet.Query<ObjectFilterT, ObjectIdentifierT>,
   ): Either<Error, readonly ObjectT[]> {
@@ -3359,14 +3847,22 @@ export class $RdfjsDatasetObjectSet implements $ObjectSet {
         resource: resourceSet.resource(identifier),
       }));
       sortResources = false;
-    } else if (namedObjectType.fromRdfTypes.length > 0) {
+    } else if (namedObjectType.shaclTypes.length > 0) {
       const identifierSet = new $IdentifierSet();
       resources = [];
       sortResources = true;
-      for (const fromRdfType of namedObjectType.fromRdfTypes) {
-        for (const resource of resourceSet.instancesOf(fromRdfType, {
-          graph,
-        })) {
+      // Use the first SHACL type to find resources, then test whether the resources are instances of the secondary SHACL types.
+      // shaclTypes is conjunctive.
+      const primaryShaclType = namedObjectType.shaclTypes[0];
+      const secondaryShaclTypes = namedObjectType.shaclTypes.slice(1);
+      for (const resource of resourceSet.instancesOf(primaryShaclType, {
+        graph,
+      })) {
+        if (
+          secondaryShaclTypes.every((shaclType) =>
+            resource.isInstanceOf(shaclType),
+          )
+        ) {
           if (!identifierSet.has(resource.identifier)) {
             identifierSet.add(resource.identifier);
             resources.push({ resource });

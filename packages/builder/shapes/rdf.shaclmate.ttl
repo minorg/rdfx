@@ -1,6 +1,4 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rdfx: <http://purl.org/rdfx/builder/ontology#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix shaclmate: <http://purl.org/shaclmate/ontology#> .
@@ -20,14 +18,16 @@ rdfx:LangStringOrString
 rdfx:RdfProperty
     shaclmate:name "rdf_Property" ;
     shaclmate:rdfType rdf:Property ;
-    a rdfs:Class, sh:NodeShape ;
+    a sh:NodeShape ;
+    sh:class rdf:Property ;
     sh:nodeKind sh:IRI ;
     sh:property rdfx:rdfType, rdfx:rdfsComment, rdfx:rdfsDomain, rdfx:rdfsIsDefinedBy, rdfx:rdfsLabel, rdfx:rdfsRange, rdfx:rdfsSeeAlso, rdfx:rdfsSubPropertyOf .
 
 rdfx:RdfStatement
     shaclmate:name "rdf_Statement" ;
     shaclmate:rdfType rdf:Statement ;
-    a rdfs:Class, sh:NodeShape ;
+    a sh:NodeShape ;
+    sh:class rdf:Statement ;
     sh:property rdfx:RdfStatement-object, rdfx:RdfStatement-predicate, rdfx:RdfStatement-subject, rdfx:rdfType, rdfx:rdfsComment, rdfx:rdfsIsDefinedBy, rdfx:rdfsLabel, rdfx:rdfsSeeAlso .
 
 rdfx:RdfStatement-object

@@ -1,16 +1,13 @@
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rdfx: <http://purl.org/rdfx/builder/ontology#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix shaclmate: <http://purl.org/shaclmate/ontology#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 rdfx:SkosConcept
     shaclmate:name "skos_Concept" ;
     shaclmate:rdfType skos:Concept ;
-    a owl:Class, sh:NodeShape ;
+    a sh:NodeShape ;
+    sh:class skos:Concept ;
     sh:nodeKind sh:IRI ;
     sh:property rdfx:SkosConcept-broader, rdfx:rdfType, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
 
@@ -29,7 +26,8 @@ rdfx:SkosConcept-broader
 rdfx:SkosConceptScheme
     shaclmate:name "skos_ConceptScheme" ;
     shaclmate:rdfType skos:ConceptScheme ;
-    a owl:Class, sh:NodeShape ;
+    a sh:NodeShape ;
+    sh:class skos:ConceptScheme ;
     sh:nodeKind sh:IRI ;
     sh:property rdfx:SkosConceptScheme-concepts, rdfx:SkosConceptScheme-topConcepts, rdfx:rdfType, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
 

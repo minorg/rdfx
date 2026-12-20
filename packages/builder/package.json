@@ -1,23 +1,23 @@
 {
   "dependencies": {
-    "@rdfx/data-factory": "0.0.79",
-    "@rdfx/iri": "0.0.79",
-    "@rdfx/literal": "0.0.79",
-    "@rdfx/logger": "0.0.79",
-    "@rdfx/resource": "0.0.79",
-    "@rdfx/string": "0.0.79",
+    "@rdfx/data-factory": "0.0.80",
+    "@rdfx/iri": "0.0.80",
+    "@rdfx/literal": "0.0.80",
+    "@rdfx/logger": "0.0.80",
+    "@rdfx/resource": "0.0.80",
+    "@rdfx/string": "0.0.80",
     "@rdfjs/types": "~2.0.1",
     "change-case": "~5.4.4",
     "purify-ts": "~2.1.4"
   },
   "description": "Builder pattern implementations for creating RDF in TypeScript for common shapes such as SHACL-SHACL and SKOS",
   "devDependencies": {
-    "@rdfx/collection": "0.0.79",
-    "@rdfx/fs": "0.0.79",
-    "@rdfx/logger": "0.0.79",
-    "@rdfx/testing": "0.0.79",
-    "@shaclmate/compiler": "4.0.120",
-    "@shaclmate/validator": "4.0.120",
+    "@rdfx/collection": "0.0.80",
+    "@rdfx/fs": "0.0.80",
+    "@rdfx/logger": "0.0.80",
+    "@rdfx/testing": "0.0.80",
+    "@shaclmate/compiler": "4.0.124",
+    "@shaclmate/validator": "4.0.124",
     "@tpluscode/rdf-ns-builders": "~7.0.0"
   },
   "files": [
@@ -44,5 +44,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.79"
+  "version": "0.0.80"
 }
