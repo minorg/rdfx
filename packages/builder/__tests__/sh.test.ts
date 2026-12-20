@@ -12,7 +12,7 @@ import { owl, rdfs } from "@tpluscode/rdf-ns-builders";
 import { exCbox, exTbox } from "./namespaces.js";
 import { shaclmateCompilerInputDataset } from "./shaclmateCompilerInputDataset.js";
 
-describe.skip("sh", () => {
+describe("sh", () => {
   const { sh } = builder({ defaultNamespace: exTbox });
 
   const shaclShaclValidator = new ZazukoValidator({
