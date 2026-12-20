@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
-import type { CompilerOptions } from "typescript";
+import type { CompilerOptions } from "typescript/sync";
 
 const VERSION = "0.0.81";
 
@@ -142,8 +142,8 @@ const tsconfigDefault: Tsconfig = {
     lib: ["ES2024"],
     module: "NodeNext" as any,
     noUncheckedIndexedAccess: false,
-    outDir: "dist",
-    rootDir: "src",
+    outDir: "dist" as any,
+    rootDir: "src" as any,
     sourceMap: true,
     target: "ES2023" as any,
     types: [],
