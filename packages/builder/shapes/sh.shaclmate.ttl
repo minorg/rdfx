@@ -75,12 +75,6 @@ rdfx:ShNodeShape-extern
     sh:maxCount 1 ;
     sh:path shaclmate:extern .
 
-rdfx:ShNodeShape-fromRdfType
-    a sh:PropertyShape ;
-    sh:maxCount 1 ;
-    sh:nodeKind sh:IRI ;
-    sh:path shaclmate:fromRdfType .
-
 rdfx:ShNodeShape-ignoredProperties
     a sh:PropertyShape ;
     sh:maxCount 1 ;
@@ -99,18 +93,6 @@ rdfx:ShNodeShape-property
         ]
     ) .
 
-rdfx:ShNodeShape-rdfType
-    a sh:PropertyShape ;
-    sh:maxCount 1 ;
-    sh:nodeKind sh:IRI ;
-    sh:path shaclmate:rdfType .
-
-rdfx:ShNodeShape-toRdfType
-    a sh:PropertyShape ;
-    sh:name "toRdfTypes" ;
-    sh:nodeKind sh:IRI ;
-    sh:path shaclmate:toRdfType .
-
 rdfx:ShNodeShape-tsImport
     a sh:PropertyShape ;
     sh:datatype xsd:string ;
@@ -121,7 +103,7 @@ rdfx:ShNodeShapeSpecificProperties
     shaclmate:name "sh_NodeShapeSpecificProperties" ;
     shaclmate:toRdfType sh:NodeShape ;
     a sh:NodeShape ;
-    sh:property rdfx:ShNodeShape-closed, rdfx:ShNodeShape-discriminantValue, rdfx:ShNodeShape-extern, rdfx:ShNodeShape-fromRdfType, rdfx:ShNodeShape-ignoredProperties, rdfx:ShNodeShape-property, rdfx:ShNodeShape-rdfType, rdfx:ShNodeShape-toRdfType, rdfx:ShNodeShape-tsImport .
+    sh:property rdfx:ShNodeShape-closed, rdfx:ShNodeShape-discriminantValue, rdfx:ShNodeShape-extern, rdfx:ShNodeShape-ignoredProperties, rdfx:ShNodeShape-property, rdfx:ShNodeShape-tsImport .
 
 rdfx:ShPropertyGroup
     shaclmate:name "sh_PropertyGroup" ;
@@ -181,6 +163,12 @@ rdfx:ShPropertyShape-group
             sh:node rdfx:ShPropertyGroup
         ]
     ) .
+
+rdfx:ShPropertyShape-jsonName
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:path shaclmate:jsonName .
 
 rdfx:ShPropertyShape-lessThan
     a sh:PropertyShape ;
@@ -265,7 +253,7 @@ rdfx:ShPropertyShapeSpecificProperties
     shaclmate:name "sh_PropertyShapeSpecificProperties" ;
     shaclmate:toRdfType sh:PropertyShape ;
     a sh:NodeShape ;
-    sh:property rdfx:ShPropertyShape-defaultValue, rdfx:ShPropertyShape-description, rdfx:ShPropertyShape-disjoint, rdfx:ShPropertyShape-display, rdfx:ShPropertyShape-equals, rdfx:ShPropertyShape-group, rdfx:ShPropertyShape-lessThan, rdfx:ShPropertyShape-lessThanOrEquals, rdfx:ShPropertyShape-maxCount, rdfx:ShPropertyShape-minCount, rdfx:ShPropertyShape-name, rdfx:ShPropertyShape-order, rdfx:ShPropertyShape-path, rdfx:ShPropertyShape-qualifiedMaxCount, rdfx:ShPropertyShape-qualifiedMinCount, rdfx:ShPropertyShape-qualifiedValueShape, rdfx:ShPropertyShape-qualifiedValueShapesDisjoint, rdfx:ShPropertyShape-resolve, rdfx:ShPropertyShape-uniqueLang .
+    sh:property rdfx:ShPropertyShape-defaultValue, rdfx:ShPropertyShape-description, rdfx:ShPropertyShape-disjoint, rdfx:ShPropertyShape-display, rdfx:ShPropertyShape-equals, rdfx:ShPropertyShape-group, rdfx:ShPropertyShape-jsonName, rdfx:ShPropertyShape-lessThan, rdfx:ShPropertyShape-lessThanOrEquals, rdfx:ShPropertyShape-maxCount, rdfx:ShPropertyShape-minCount, rdfx:ShPropertyShape-name, rdfx:ShPropertyShape-order, rdfx:ShPropertyShape-path, rdfx:ShPropertyShape-qualifiedMaxCount, rdfx:ShPropertyShape-qualifiedMinCount, rdfx:ShPropertyShape-qualifiedValueShape, rdfx:ShPropertyShape-qualifiedValueShapesDisjoint, rdfx:ShPropertyShape-resolve, rdfx:ShPropertyShape-uniqueLang .
 
 rdfx:ShSeverity
     shaclmate:name "sh_Severity" ;
