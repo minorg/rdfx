@@ -5,7 +5,7 @@ import path from "node:path";
 import url from "node:url";
 import type { CompilerOptions } from "typescript";
 
-const VERSION = "0.0.80";
+const VERSION = "0.0.81";
 
 const shaclmateVersion = "4.0.124";
 const vitestVersion = "~4.1.5";
@@ -72,7 +72,7 @@ const externalDependencies = {
   "ts-invariant": "~0.10.3",
   tsx: "~4.16.2",
   turbo: "~2.5.5",
-  typescript: "6.0.3",
+  typescript: "7.1.2",
   "typescript-memoize": "~1.1.1",
   "unbzip2-stream": "~1.4.3",
   xlsx: "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",

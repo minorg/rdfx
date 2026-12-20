@@ -1,9 +1,9 @@
 {
   "dependencies": {
-    "@rdfx/data-factory": "0.0.80",
-    "@rdfx/fs": "0.0.80",
-    "@rdfx/graph-store": "0.0.80",
-    "@rdfx/logger": "0.0.80",
+    "@rdfx/data-factory": "0.0.81",
+    "@rdfx/fs": "0.0.81",
+    "@rdfx/graph-store": "0.0.81",
+    "@rdfx/logger": "0.0.81",
     "@rdfjs/types": "~2.0.1",
     "isomorphic-git": "~1.38.3",
     "purify-ts": "~2.1.4",
@@ -35,5 +35,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.80"
+  "version": "0.0.81"
 }
