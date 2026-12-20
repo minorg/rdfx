@@ -14,6 +14,24 @@
         sh:minCount 1 ;
         sh:path :booleanProperty
     ], [
+        sh:minCount 1 ;
+        sh:path :termSetProperty
+    ], [
+        shaclmate:resolve :NodeShape2 ;
+        sh:maxCount 1 ;
+        sh:minCount 1 ;
+        sh:path :nodeProperty
+    ], [
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:minCount 1 ;
+        sh:path :stringProperty
+    ], [
+        sh:datatype xsd:date ;
+        sh:maxCount 1 ;
+        sh:minCount 1 ;
+        sh:path :dateProperty
+    ], [
         sh:datatype xsd:dateTime ;
         sh:maxCount 1 ;
         sh:minCount 1 ;
@@ -51,24 +69,6 @@
         sh:minCount 1 ;
         sh:nodeKind sh:Literal ;
         sh:path :literalSetProperty
-    ], [
-        sh:minCount 1 ;
-        sh:path :termSetProperty
-    ], [
-        shaclmate:resolve :NodeShape2 ;
-        sh:maxCount 1 ;
-        sh:minCount 1 ;
-        sh:path :nodeProperty
-    ], [
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:minCount 1 ;
-        sh:path :stringProperty
-    ], [
-        sh:datatype xsd:date ;
-        sh:maxCount 1 ;
-        sh:minCount 1 ;
-        sh:path :dateProperty
     ] .
 
 :NodeShape2
