@@ -3,9 +3,7 @@
     "exactOptionalPropertyTypes": false,
     "experimentalDecorators": true,
     "forceConsistentCasingInFileNames": true,
-    "noUncheckedIndexedAccess": false,
+    "noUncheckedIndexedAccess": false
   },
-  "extends": [
-    "@tsconfig/strictest/tsconfig.json"
-  ]
+  "extends": ["@tsconfig/strictest/tsconfig.json"]
 }

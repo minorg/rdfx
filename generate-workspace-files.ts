@@ -51,6 +51,7 @@ const externalDependencies = {
   "@types/unbzip2-stream": "~1.4.3",
   "@vitest/coverage-v8": vitestVersion,
   "change-case": "~5.4.4",
+  "cmd-ts": "0.15.0",
   "decimal.js": "~10.6.0",
   depcheck: "~1.4.7",
   "fast-formula-parser": "1.0.19",
@@ -159,14 +160,15 @@ const workspaces = {
           "@shaclmate/validator",
           "@tpluscode/rdf-ns-builders",
           "change-case",
+          "cmd-ts",
           "pino",
           "purify-ts",
         ],
         internal: ["collection", "fs", "logger", "testing"],
       },
       description: "developer command line interface",
-      private: true
-    } 
+      private: true,
+    },
   } satisfies Record<string, Workspace>,
   packages: {
     builder: {
@@ -596,15 +598,18 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
 
     fs.writeFileSync(
       path.resolve(workspaceDirectoryPath, "tsconfig.json"),
-      `${JSON.stringify({
-        ...(workspace.tsconfig ?? tsconfigDefault),
-        references: workspace.dependencies?.internal ? 
-                  workspace.dependencies.internal.map(
-            (internalDependency) => ({
-              path: `../../packages/${internalDependency}`,
-            }),
-          ) : undefined,
-      }, undefined, 2)}\n`,
+      `${JSON.stringify(
+        {
+          ...(workspace.tsconfig ?? tsconfigDefault),
+          references: workspace.dependencies?.internal
+            ? workspace.dependencies.internal.map((internalDependency) => ({
+                path: `../../packages/${internalDependency}`,
+              }))
+            : undefined,
+        },
+        undefined,
+        2,
+      )}\n`,
     );
 
     if (testsDirectoryPath !== null) {
