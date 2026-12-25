@@ -71,7 +71,6 @@ const externalDependencies = {
   tinybase: "~9.4.0",
   "ts-invariant": "~0.10.3",
   tsx: "~4.16.2",
-  turbo: "~2.5.5",
   typescript: "7.1.2",
   "typescript-memoize": "~1.1.1",
   "unbzip2-stream": "~1.4.3",
@@ -134,21 +133,18 @@ interface Workspace {
 
 const tsconfigDefault: Tsconfig = {
   compilerOptions: {
+    composite: true,
     declaration: true,
     declarationMap: true,
-    exactOptionalPropertyTypes: false,
-    experimentalDecorators: true,
-    forceConsistentCasingInFileNames: true,
     lib: ["ES2024"],
     module: "NodeNext" as any,
-    noUncheckedIndexedAccess: false,
     outDir: "dist" as any,
     rootDir: "src" as any,
     sourceMap: true,
     target: "ES2023" as any,
     types: [],
   } satisfies CompilerOptions,
-  extends: ["@tsconfig/strictest/tsconfig.json"],
+  extends: ["../../tsconfig.base.json"],
   include: ["src/**/*.ts"],
 };
 
@@ -586,7 +582,15 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
 
     fs.writeFileSync(
       path.resolve(workspaceDirectoryPath, "tsconfig.json"),
-      `${JSON.stringify(workspace.tsconfig ?? tsconfigDefault, undefined, 2)}\n`,
+      `${JSON.stringify({
+        ...(workspace.tsconfig ?? tsconfigDefault),
+        references: workspace.dependencies?.internal ? 
+                  workspace.dependencies.internal.map(
+            (internalDependency) => ({
+              path: `../../packages/${internalDependency}`,
+            }),
+          ) : undefined,
+      }, undefined, 2)}\n`,
     );
 
     if (testsDirectoryPath !== null) {
@@ -595,17 +599,29 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
         `${JSON.stringify(
           {
             compilerOptions: {
-              exactOptionalPropertyTypes: false,
-              experimentalDecorators: true,
-              forceConsistentCasingInFileNames: true,
-              noEmit: true,
-              noUncheckedIndexedAccess: false,
+              composite: true,
+              outDir: "dist",
+              rootDir: ".",
             },
             extends: [
+              "../../../tsconfig.base.json",
               "@tsconfig/node24/tsconfig.json",
-              "@tsconfig/strictest/tsconfig.json",
             ],
-            include: ["./**/*.ts", "../src/**/*"],
+            include: ["./**/*.ts"],
+            references: [".."]
+              .concat(
+                (workspace.dependencies?.internal ?? []).map(
+                  (internalDependency) =>
+                    `../../../packages/${internalDependency}`,
+                ),
+              )
+              .concat(
+                (workspace.devDependencies?.internal ?? []).map(
+                  (internalDependency) =>
+                    `../../../packages/${internalDependency}`,
+                ),
+              )
+              .map((reference) => ({ path: reference })),
             types: (workspace.dependencies?.external ?? [])
               .concat(workspace.devDependencies?.external ?? [])
               .includes("@types/node")
@@ -635,7 +651,6 @@ fs.writeFileSync(
           "depcheck",
           "rimraf",
           "tsx",
-          "turbo",
           "typescript",
           "vitest",
           "vitest-fetch-mock",
@@ -656,13 +671,13 @@ fs.writeFileSync(
       packageManager: "npm@11.11.0",
       private: true,
       scripts: {
-        build: "turbo run build",
+        build: "tsc -b",
         check: "biome check",
         "check:write": "biome check --write",
         "check:write:unsafe": "biome check --write --unsafe",
-        clean: "turbo run clean",
-        depcheck: "turbo run depcheck",
-        dev: "turbo run --concurrency 36 dev dev:tests",
+        clean: "npm run --workspaces clean",
+        depcheck: "npm run --workspaces depcheck",
+        dev: "tsc -b -w",
         test: "vitest run",
         "test:coverage": "vitest run --coverage",
       },

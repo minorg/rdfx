@@ -8,7 +8,6 @@
     "depcheck": "~1.4.7",
     "rimraf": "~6.0.1",
     "tsx": "~4.16.2",
-    "turbo": "~2.5.5",
     "typescript": "7.1.2",
     "vitest": "~4.1.5",
     "vitest-fetch-mock": "~0.4.5"
@@ -20,13 +19,13 @@
   "packageManager": "npm@11.11.0",
   "private": true,
   "scripts": {
-    "build": "turbo run build",
+    "build": "tsc -b",
     "check": "biome check",
     "check:write": "biome check --write",
     "check:write:unsafe": "biome check --write --unsafe",
-    "clean": "turbo run clean",
-    "depcheck": "turbo run depcheck",
-    "dev": "turbo run --concurrency 36 dev dev:tests",
+    "clean": "npm run --workspaces clean",
+    "depcheck": "npm run --workspaces depcheck",
+    "dev": "tsc -b -w",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
   },

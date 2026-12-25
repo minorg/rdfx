@@ -1,15 +1,12 @@
 {
   "compilerOptions": {
+    "composite": true,
     "declaration": true,
     "declarationMap": true,
-    "exactOptionalPropertyTypes": false,
-    "experimentalDecorators": true,
-    "forceConsistentCasingInFileNames": true,
     "lib": [
       "ES2024"
     ],
     "module": "NodeNext",
-    "noUncheckedIndexedAccess": false,
     "outDir": "dist",
     "rootDir": "src",
     "sourceMap": true,
@@ -17,7 +14,7 @@
     "types": []
   },
   "extends": [
-    "@tsconfig/strictest/tsconfig.json"
+    "../../tsconfig.base.json"
   ],
   "include": [
     "src/**/*.ts"
