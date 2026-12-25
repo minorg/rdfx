@@ -60,7 +60,7 @@ rdfx:ShaclmateOperationError
     a sh:NodeShape ;
     rdfs:comment "Error type associated with an operation. Must be a struct type (i.e., have at least one sh:property)." ;
     sh:and (rdfx:ShNodeShape
-        rdfx:ShaclmateOperationErrorSpecificProperties
+        rdfx:ShaclmateOperationErrorDifferentia
     ) .
 
 rdfx:ShaclmateOperationError-httpBinding
@@ -86,7 +86,7 @@ rdfx:ShaclmateOperationErrorHttpBinding-statusCode
     sh:node shaclmate:HttpErrorStatusCode ;
     sh:path shaclmate:httpStatusCode .
 
-rdfx:ShaclmateOperationErrorSpecificProperties
+rdfx:ShaclmateOperationErrorDifferentia
     a sh:NodeShape ;
     sh:property rdfx:ShaclmateOperationError-httpBinding .
 
@@ -124,7 +124,7 @@ rdfx:ShaclmateOperationInput
     a sh:NodeShape ;
     rdfs:comment "Parameter associated with an operation." ;
     sh:and (rdfx:ShNodeShape
-        rdfx:ShaclmateOperationInputSpecificProperties
+        rdfx:ShaclmateOperationInputDifferentia
     ) .
 
 rdfx:ShaclmateOperationInput-httpBinding
@@ -154,7 +154,7 @@ rdfx:ShaclmateOperationInputHttpBindingContentType
     sh:in ("application/json"
     ) .
 
-rdfx:ShaclmateOperationInputSpecificProperties
+rdfx:ShaclmateOperationInputDifferentia
     a sh:NodeShape ;
     sh:property rdfx:ShaclmateOperationInput-httpBinding .
 
@@ -163,7 +163,7 @@ rdfx:ShaclmateOperationOutput
     a sh:NodeShape ;
     rdfs:comment "Result associated with an operation." ;
     sh:and (rdfx:ShPropertyShape
-        rdfx:ShaclmateOperationOutputSpecificProperties
+        rdfx:ShaclmateOperationOutputDifferentia
     ) .
 
 rdfx:ShaclmateOperationOutput-httpBinding
@@ -193,7 +193,7 @@ rdfx:ShaclmateOperationOutputHttpBindingContentType
     sh:in ("application/json"
     ) .
 
-rdfx:ShaclmateOperationOutputSpecificProperties
+rdfx:ShaclmateOperationOutputDifferentia
     a sh:NodeShape ;
     sh:property rdfx:ShaclmateOperationOutput-httpBinding .
 

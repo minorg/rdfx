@@ -53,7 +53,7 @@ rdfx:ShIriList
 rdfx:ShNodeShape
     shaclmate:name "sh_NodeShape" ;
     sh:and (rdfx:ShBaseShape
-        rdfx:ShNodeShapeSpecificProperties
+        rdfx:ShNodeShapeDifferentia
     ) .
 
 rdfx:ShNodeShape-closed
@@ -98,8 +98,8 @@ rdfx:ShNodeShape-tsImport
     sh:name "tsImports" ;
     sh:path shaclmate:tsImport .
 
-rdfx:ShNodeShapeSpecificProperties
-    shaclmate:name "sh_NodeShapeSpecificProperties" ;
+rdfx:ShNodeShapeDifferentia
+    shaclmate:name "sh_NodeShapeDifferentia" ;
     a sh:NodeShape ;
     sh:class sh:NodeShape ;
     sh:property rdfx:ShNodeShape-closed, rdfx:ShNodeShape-discriminantValue, rdfx:ShNodeShape-extern, rdfx:ShNodeShape-ignoredProperties, rdfx:ShNodeShape-property, rdfx:ShNodeShape-tsImport .
@@ -119,7 +119,7 @@ rdfx:ShPropertyPath
 rdfx:ShPropertyShape
     shaclmate:name "sh_PropertyShape" ;
     sh:and (rdfx:ShBaseShape
-        rdfx:ShPropertyShapeSpecificProperties
+        rdfx:ShPropertyShapeDifferentia
     ) .
 
 rdfx:ShPropertyShape-defaultValue
@@ -248,8 +248,8 @@ rdfx:ShPropertyShape-uniqueLang
     sh:maxCount 1 ;
     sh:path sh:uniqueLang .
 
-rdfx:ShPropertyShapeSpecificProperties
-    shaclmate:name "sh_PropertyShapeSpecificProperties" ;
+rdfx:ShPropertyShapeDifferentia
+    shaclmate:name "sh_PropertyShapeDifferentia" ;
     a sh:NodeShape ;
     sh:class sh:PropertyShape ;
     sh:property rdfx:ShPropertyShape-defaultValue, rdfx:ShPropertyShape-description, rdfx:ShPropertyShape-disjoint, rdfx:ShPropertyShape-display, rdfx:ShPropertyShape-equals, rdfx:ShPropertyShape-group, rdfx:ShPropertyShape-jsonName, rdfx:ShPropertyShape-lessThan, rdfx:ShPropertyShape-lessThanOrEquals, rdfx:ShPropertyShape-maxCount, rdfx:ShPropertyShape-minCount, rdfx:ShPropertyShape-name, rdfx:ShPropertyShape-order, rdfx:ShPropertyShape-path, rdfx:ShPropertyShape-qualifiedMaxCount, rdfx:ShPropertyShape-qualifiedMinCount, rdfx:ShPropertyShape-qualifiedValueShape, rdfx:ShPropertyShape-qualifiedValueShapesDisjoint, rdfx:ShPropertyShape-resolve, rdfx:ShPropertyShape-uniqueLang .
