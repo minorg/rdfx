@@ -7,7 +7,7 @@ import type { CompilerOptions } from "typescript/sync";
 
 const VERSION = "0.0.82";
 
-const shaclmateVersion = "4.0.124";
+const shaclmateVersion = "4.0.129";
 const vitestVersion = "~4.1.5";
 
 const externalDependencies = {

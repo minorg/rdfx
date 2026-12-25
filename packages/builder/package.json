@@ -15,8 +15,8 @@
   "devDependencies": {
     "@rdfx/fs": "0.0.82",
     "@rdfx/testing": "0.0.82",
-    "@shaclmate/compiler": "4.0.124",
-    "@shaclmate/validator": "4.0.124"
+    "@shaclmate/compiler": "4.0.129",
+    "@shaclmate/validator": "4.0.129"
   },
   "files": [
     "LICENSE",
