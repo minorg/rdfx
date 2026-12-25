@@ -128,6 +128,7 @@ interface Workspace {
   keywords?: readonly string[];
   homepage?: string;
   scripts?: Record<string, string>;
+  private?: boolean;
   tsconfig?: Tsconfig;
 }
 
@@ -149,6 +150,24 @@ const tsconfigDefault: Tsconfig = {
 };
 
 const workspaces = {
+  apps: {
+    "dev-cli": {
+      dependencies: {
+        external: [
+          "@rdfjs/types",
+          "@shaclmate/compiler",
+          "@shaclmate/validator",
+          "@tpluscode/rdf-ns-builders",
+          "change-case",
+          "pino",
+          "purify-ts",
+        ],
+        internal: ["collection", "fs", "logger", "testing"],
+      },
+      description: "developer command line interface",
+      private: true
+    } 
+  } satisfies Record<string, Workspace>,
   packages: {
     builder: {
       dependencies: {
@@ -165,12 +184,7 @@ const workspaces = {
       description:
         "Builder pattern implementations for creating RDF in TypeScript for common shapes such as SHACL-SHACL and SKOS",
       devDependencies: {
-        external: [
-          "@shaclmate/compiler",
-          "@shaclmate/validator",
-          "@tpluscode/rdf-ns-builders",
-        ],
-        internal: ["collection", "fs", "logger", "testing"],
+        internal: ["testing"],
       },
     },
     collection: {
@@ -442,7 +456,7 @@ const myDirPath = path.dirname(url.fileURLToPath(import.meta.url));
 for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
   workspaces,
 )) {
-  const workspacesDirectoryName = workspacesDirectoryAny as "packages";
+  const workspacesDirectoryName = workspacesDirectoryAny as "apps" | "packages";
   for (const [workspaceName, workspaceAny] of Object.entries(workspaces_)) {
     const workspace = workspaceAny as Workspace;
 
@@ -535,7 +549,7 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
           main: files.size > 0 ? "./dist/index.js" : undefined,
           name: packageName,
           packageManager: "npm@11.11.0",
-          private: workspacesDirectoryName !== "packages" ? true : undefined,
+          private: workspace?.private,
           repository: {
             type: "git",
             url: "git+https://github.com/minorg/rdfx.git",
@@ -548,7 +562,7 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
                     .join(" && ")}`
                 : ""
             }`,
-            clean: "rimraf dist",
+            clean: `rimraf dist${testsDirectoryPath !== null ? "&& rimraf __tests__/dist" : ""}`,
             depcheck:
               'depcheck --ignores="@tsconfig/*,vitest,vitest-fetch-mock" .',
             dev: "tsc -w --preserveWatchOutput",

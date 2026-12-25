@@ -34,15 +34,6 @@
       "path": "../../../packages/string"
     },
     {
-      "path": "../../../packages/collection"
-    },
-    {
-      "path": "../../../packages/fs"
-    },
-    {
-      "path": "../../../packages/logger"
-    },
-    {
       "path": "../../../packages/testing"
     }
   ]

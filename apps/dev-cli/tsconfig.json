@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "lib": [
+      "ES2024"
+    ],
+    "module": "NodeNext",
+    "outDir": "dist",
+    "rootDir": "src",
+    "sourceMap": true,
+    "target": "ES2023",
+    "types": []
+  },
+  "extends": [
+    "../../tsconfig.base.json"
+  ],
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../../packages/collection"
+    },
+    {
+      "path": "../../packages/fs"
+    },
+    {
+      "path": "../../packages/logger"
+    },
+    {
+      "path": "../../packages/testing"
+    }
+  ]
+}

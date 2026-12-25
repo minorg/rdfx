@@ -30,6 +30,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "workspaces": [
+    "apps/dev-cli",
     "packages/builder",
     "packages/collection",
     "packages/data-factory",

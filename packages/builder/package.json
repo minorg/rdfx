@@ -12,13 +12,7 @@
   },
   "description": "Builder pattern implementations for creating RDF in TypeScript for common shapes such as SHACL-SHACL and SKOS",
   "devDependencies": {
-    "@rdfx/collection": "0.0.81",
-    "@rdfx/fs": "0.0.81",
-    "@rdfx/logger": "0.0.81",
-    "@rdfx/testing": "0.0.81",
-    "@shaclmate/compiler": "4.0.124",
-    "@shaclmate/validator": "4.0.124",
-    "@tpluscode/rdf-ns-builders": "~7.0.0"
+    "@rdfx/testing": "0.0.81"
   },
   "files": [
     "LICENSE",
@@ -36,7 +30,7 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "clean": "rimraf dist",
+    "clean": "rimraf dist&& rimraf __tests__/dist",
     "depcheck": "depcheck --ignores=\"@tsconfig/*,vitest,vitest-fetch-mock\" .",
     "dev": "tsc -w --preserveWatchOutput",
     "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
