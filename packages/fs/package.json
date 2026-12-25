@@ -1,14 +1,15 @@
 {
   "dependencies": {
-    "@rdfx/collection": "0.0.81",
-    "@rdfx/data-factory": "0.0.81",
-    "@rdfx/format": "0.0.81",
-    "@rdfx/graph-store": "0.0.81",
-    "@rdfx/logger": "0.0.81",
-    "@rdfx/parser": "0.0.81",
-    "@rdfx/serializer": "0.0.81",
-    "@rdfx/stream": "0.0.81",
-    "@rdfx/string": "0.0.81",
+    "@rdfx/collection": "0.0.82",
+    "@rdfx/data-factory": "0.0.82",
+    "@rdfx/format": "0.0.82",
+    "@rdfx/graph-store": "0.0.82",
+    "@rdfx/iri": "0.0.82",
+    "@rdfx/logger": "0.0.82",
+    "@rdfx/parser": "0.0.82",
+    "@rdfx/serializer": "0.0.82",
+    "@rdfx/stream": "0.0.82",
+    "@rdfx/string": "0.0.82",
     "@rdfjs/types": "~2.0.1",
     "@types/node": "^24",
     "@types/unbzip2-stream": "~1.4.3",
@@ -18,7 +19,7 @@
   },
   "description": "Read and write RDF from and to the file system",
   "devDependencies": {
-    "@rdfx/testing": "0.0.81"
+    "@rdfx/testing": "0.0.82"
   },
   "files": [
     "LICENSE",
@@ -35,14 +36,10 @@
     "url": "git+https://github.com/minorg/rdfx.git"
   },
   "scripts": {
-    "build": "tsc -b",
-    "clean": "rimraf dist",
     "depcheck": "depcheck --ignores=\"@tsconfig/*,vitest,vitest-fetch-mock\" .",
-    "dev": "tsc -w --preserveWatchOutput",
-    "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
     "test": "cd ../.. && vitest run packages/fs/__tests__"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.81"
+  "version": "0.0.82"
 }

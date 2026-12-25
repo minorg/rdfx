@@ -1,9 +1,10 @@
 {
   "dependencies": {
-    "@rdfx/data-factory": "0.0.81",
-    "@rdfx/fs": "0.0.81",
-    "@rdfx/graph-store": "0.0.81",
-    "@rdfx/logger": "0.0.81",
+    "@rdfx/data-factory": "0.0.82",
+    "@rdfx/format": "0.0.82",
+    "@rdfx/fs": "0.0.82",
+    "@rdfx/graph-store": "0.0.82",
+    "@rdfx/logger": "0.0.82",
     "@rdfjs/types": "~2.0.1",
     "isomorphic-git": "~1.38.3",
     "purify-ts": "~2.1.4",
@@ -26,14 +27,10 @@
     "url": "git+https://github.com/minorg/rdfx.git"
   },
   "scripts": {
-    "build": "tsc -b",
-    "clean": "rimraf dist",
     "depcheck": "depcheck --ignores=\"@tsconfig/*,vitest,vitest-fetch-mock\" .",
-    "dev": "tsc -w --preserveWatchOutput",
-    "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
     "test": "cd ../.. && vitest run packages/git/__tests__"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.81"
+  "version": "0.0.82"
 }

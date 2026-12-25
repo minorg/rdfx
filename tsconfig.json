@@ -1,11 +1,125 @@
 {
   "compilerOptions": {
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "extends": [
-    "@tsconfig/node24/tsconfig.json",
-    "@tsconfig/strictest/tsconfig.json"
+    "./tsconfig.base.json",
+    "@tsconfig/node24/tsconfig.json"
   ],
-  "include": ["*.ts", "packages/builder/generate.ts"]
+  "include": [
+    "generate-workspace-files.ts"
+  ],
+  "references": [
+    {
+      "path": "apps/dev-cli"
+    },
+    {
+      "path": "packages/builder"
+    },
+    {
+      "path": "packages/builder/__tests__"
+    },
+    {
+      "path": "packages/collection"
+    },
+    {
+      "path": "packages/data-factory"
+    },
+    {
+      "path": "packages/data-factory/__tests__"
+    },
+    {
+      "path": "packages/format"
+    },
+    {
+      "path": "packages/format/__tests__"
+    },
+    {
+      "path": "packages/fs"
+    },
+    {
+      "path": "packages/fs/__tests__"
+    },
+    {
+      "path": "packages/git"
+    },
+    {
+      "path": "packages/git/__tests__"
+    },
+    {
+      "path": "packages/graph-store"
+    },
+    {
+      "path": "packages/graph-store/__tests__"
+    },
+    {
+      "path": "packages/iri"
+    },
+    {
+      "path": "packages/iri/__tests__"
+    },
+    {
+      "path": "packages/literal"
+    },
+    {
+      "path": "packages/literal/__tests__"
+    },
+    {
+      "path": "packages/logger"
+    },
+    {
+      "path": "packages/logger/__tests__"
+    },
+    {
+      "path": "packages/parser"
+    },
+    {
+      "path": "packages/parser/__tests__"
+    },
+    {
+      "path": "packages/resource"
+    },
+    {
+      "path": "packages/resource/__tests__"
+    },
+    {
+      "path": "packages/serializer"
+    },
+    {
+      "path": "packages/serializer/__tests__"
+    },
+    {
+      "path": "packages/sparql-client"
+    },
+    {
+      "path": "packages/sparql-client/__tests__"
+    },
+    {
+      "path": "packages/stream"
+    },
+    {
+      "path": "packages/string"
+    },
+    {
+      "path": "packages/string/__tests__"
+    },
+    {
+      "path": "packages/testing"
+    },
+    {
+      "path": "packages/tinybase"
+    },
+    {
+      "path": "packages/tinybase/__tests__"
+    },
+    {
+      "path": "packages/xlsx"
+    },
+    {
+      "path": "packages/xlsx/__tests__"
+    }
+  ]
 }

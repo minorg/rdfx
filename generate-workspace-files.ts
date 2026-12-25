@@ -5,7 +5,7 @@ import path from "node:path";
 import url from "node:url";
 import type { CompilerOptions } from "typescript/sync";
 
-const VERSION = "0.0.81";
+const VERSION = "0.0.82";
 
 const shaclmateVersion = "4.0.124";
 const vitestVersion = "~4.1.5";
@@ -51,6 +51,7 @@ const externalDependencies = {
   "@types/unbzip2-stream": "~1.4.3",
   "@vitest/coverage-v8": vitestVersion,
   "change-case": "~5.4.4",
+  "cmd-ts": "0.15.0",
   "decimal.js": "~10.6.0",
   depcheck: "~1.4.7",
   "fast-formula-parser": "1.0.19",
@@ -71,7 +72,6 @@ const externalDependencies = {
   tinybase: "~9.4.0",
   "ts-invariant": "~0.10.3",
   tsx: "~4.16.2",
-  turbo: "~2.5.5",
   typescript: "7.1.2",
   "typescript-memoize": "~1.1.1",
   "unbzip2-stream": "~1.4.3",
@@ -129,39 +129,54 @@ interface Workspace {
   keywords?: readonly string[];
   homepage?: string;
   scripts?: Record<string, string>;
+  private?: boolean;
   tsconfig?: Tsconfig;
 }
 
 const tsconfigDefault: Tsconfig = {
   compilerOptions: {
+    composite: true,
     declaration: true,
     declarationMap: true,
-    exactOptionalPropertyTypes: false,
-    experimentalDecorators: true,
-    forceConsistentCasingInFileNames: true,
     lib: ["ES2024"],
     module: "NodeNext" as any,
-    noUncheckedIndexedAccess: false,
     outDir: "dist" as any,
     rootDir: "src" as any,
     sourceMap: true,
     target: "ES2023" as any,
     types: [],
   } satisfies CompilerOptions,
-  extends: ["@tsconfig/strictest/tsconfig.json"],
+  extends: ["../../tsconfig.base.json"],
   include: ["src/**/*.ts"],
 };
 
 const workspaces = {
+  apps: {
+    "dev-cli": {
+      bin: {
+        "dev-cli": "dist/main.js",
+      },
+      dependencies: {
+        external: [
+          "@shaclmate/compiler",
+          "cmd-ts",
+          "pino",
+        ],
+        internal: ["collection", "data-factory", "fs", "iri", "logger"],
+      },
+      description: "developer command line interface",
+      private: true,
+    },
+  } satisfies Record<string, Workspace>,
   packages: {
     builder: {
       dependencies: {
-        external: ["@rdfjs/types", "change-case", "purify-ts"],
+        external: ["@rdfjs/types", "@tpluscode/rdf-ns-builders", "change-case", "purify-ts"],
         internal: [
+          "collection",
           "data-factory",
           "iri",
           "literal",
-          "logger",
           "resource",
           "string",
         ],
@@ -169,12 +184,8 @@ const workspaces = {
       description:
         "Builder pattern implementations for creating RDF in TypeScript for common shapes such as SHACL-SHACL and SKOS",
       devDependencies: {
-        external: [
-          "@shaclmate/compiler",
-          "@shaclmate/validator",
-          "@tpluscode/rdf-ns-builders",
-        ],
-        internal: ["collection", "fs", "logger", "testing"],
+        external: ["@shaclmate/compiler", "@shaclmate/validator"],
+        internal: ["fs", "testing"],
       },
     },
     collection: {
@@ -197,6 +208,9 @@ const workspaces = {
       },
       description:
         "RDF/JS DataFactory implementation with .toJSON and .toString methods",
+        devDependencies: {
+          internal: ["testing"]
+        }
     },
     format: {
       dependencies: {
@@ -223,6 +237,7 @@ const workspaces = {
           "data-factory",
           "format",
           "graph-store",
+          "iri",
           "logger",
           "parser",
           "serializer",
@@ -250,7 +265,7 @@ const workspaces = {
           "purify-ts",
           "typescript-memoize",
         ],
-        internal: ["data-factory", "fs", "graph-store", "logger"],
+        internal: ["data-factory", "format", "fs", "graph-store", "logger"],
       },
       description: "Git-backed versioned @rdfx/graph-store implementations",
     },
@@ -289,7 +304,7 @@ const workspaces = {
       },
       devDependencies: {
         external: ["@tpluscode/rdf-ns-builders"],
-        internal: ["data-factory", "testing"],
+        internal: ["data-factory", "resource", "testing"],
       },
       description:
         "Decoder and factory between RDF/JS Literals and TypeScript types",
@@ -446,7 +461,7 @@ const myDirPath = path.dirname(url.fileURLToPath(import.meta.url));
 for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
   workspaces,
 )) {
-  const workspacesDirectoryName = workspacesDirectoryAny as "packages";
+  const workspacesDirectoryName = workspacesDirectoryAny as "apps" | "packages";
   for (const [workspaceName, workspaceAny] of Object.entries(workspaces_)) {
     const workspace = workspaceAny as Workspace;
 
@@ -539,28 +554,14 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
           main: files.size > 0 ? "./dist/index.js" : undefined,
           name: packageName,
           packageManager: "npm@11.11.0",
-          private: workspacesDirectoryName !== "packages" ? true : undefined,
+          private: workspace?.private,
           repository: {
             type: "git",
             url: "git+https://github.com/minorg/rdfx.git",
           },
           scripts: {
-            build: `tsc -b${
-              workspace.bin
-                ? ` && ${Object.values(workspace.bin)
-                    .map((bin) => `chmod +x ${bin}`)
-                    .join(" && ")}`
-                : ""
-            }`,
-            clean: "rimraf dist",
             depcheck:
               'depcheck --ignores="@tsconfig/*,vitest,vitest-fetch-mock" .',
-            dev: "tsc -w --preserveWatchOutput",
-            ...(testsDirectoryPath !== null
-              ? {
-                  "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
-                }
-              : {}),
             test:
               testsDirectoryPath !== null
                 ? `cd ../.. && vitest run ${workspacesDirectoryName}/${workspaceName}/__tests__`
@@ -586,7 +587,18 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
 
     fs.writeFileSync(
       path.resolve(workspaceDirectoryPath, "tsconfig.json"),
-      `${JSON.stringify(workspace.tsconfig ?? tsconfigDefault, undefined, 2)}\n`,
+      `${JSON.stringify(
+        {
+          ...(workspace.tsconfig ?? tsconfigDefault),
+          references: workspace.dependencies?.internal
+            ? workspace.dependencies.internal.map((internalDependency) => ({
+                path: `../../packages/${internalDependency}`,
+              }))
+            : undefined,
+        },
+        undefined,
+        2,
+      )}\n`,
     );
 
     if (testsDirectoryPath !== null) {
@@ -595,17 +607,29 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
         `${JSON.stringify(
           {
             compilerOptions: {
-              exactOptionalPropertyTypes: false,
-              experimentalDecorators: true,
-              forceConsistentCasingInFileNames: true,
-              noEmit: true,
-              noUncheckedIndexedAccess: false,
+              composite: true,
+              outDir: "dist",
+              rootDir: ".",
             },
             extends: [
+              "../../../tsconfig.base.json",
               "@tsconfig/node24/tsconfig.json",
-              "@tsconfig/strictest/tsconfig.json",
             ],
-            include: ["./**/*.ts", "../src/**/*"],
+            include: ["./**/*.ts"],
+            references: [".."]
+              .concat(
+                (workspace.dependencies?.internal ?? []).map(
+                  (internalDependency) =>
+                    `../../../packages/${internalDependency}`,
+                ),
+              )
+              .concat(
+                (workspace.devDependencies?.internal ?? []).map(
+                  (internalDependency) =>
+                    `../../../packages/${internalDependency}`,
+                ),
+              )
+              .map((reference) => ({ path: reference })),
             types: (workspace.dependencies?.external ?? [])
               .concat(workspace.devDependencies?.external ?? [])
               .includes("@types/node")
@@ -635,7 +659,6 @@ fs.writeFileSync(
           "depcheck",
           "rimraf",
           "tsx",
-          "turbo",
           "typescript",
           "vitest",
           "vitest-fetch-mock",
@@ -656,13 +679,16 @@ fs.writeFileSync(
       packageManager: "npm@11.11.0",
       private: true,
       scripts: {
-        build: "turbo run build",
+        build: "tsc -b && chmod +x apps/dev-cli/dist/main.js",
         check: "biome check",
         "check:write": "biome check --write",
         "check:write:unsafe": "biome check --write --unsafe",
-        clean: "turbo run clean",
-        depcheck: "turbo run depcheck",
-        dev: "turbo run --concurrency 36 dev dev:tests",
+        clean:
+          'rimraf --glob "apps/*/dist" "packages/*/dist" "**/*.tsbuildinfo"',
+        depcheck: "npm run --workspaces depcheck",
+        dev: "tsc -b -w",
+        "generate:src":
+          "chmod +x apps/dev-cli/dist/main.js && dev-cli generate src",
         test: "vitest run",
         "test:coverage": "vitest run --coverage",
       },
@@ -672,6 +698,45 @@ fs.writeFileSync(
             (workspaceName) => `${workspacesDirectoryName}/${workspaceName}`,
           ),
       ),
+    },
+    undefined,
+    2,
+  )}\n`,
+);
+
+// Root tsconfig.json
+fs.writeFileSync(
+  path.join(myDirPath, "tsconfig.json"),
+  `${JSON.stringify(
+    {
+      compilerOptions: {
+        noEmit: true,
+        types: ["node"],
+      },
+      extends: ["./tsconfig.base.json", "@tsconfig/node24/tsconfig.json"],
+      include: ["generate-workspace-files.ts"],
+      references: Object.entries(workspaces)
+        .flatMap(([workspacesDirectoryName, workspaces]) =>
+          Object.keys(workspaces).flatMap((workspaceName) => {
+            const workspaceDirectoryPath = path.join(
+              workspacesDirectoryName,
+              workspaceName,
+            );
+
+            const references: string[] = [workspaceDirectoryPath];
+
+            const testsDirectoryPath = path.join(
+              workspaceDirectoryPath,
+              "__tests__",
+            );
+            if (fs.existsSync(testsDirectoryPath)) {
+              references.push(testsDirectoryPath);
+            }
+
+            return references;
+          }),
+        )
+        .map((path) => ({ path })),
     },
     undefined,
     2,

@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "@rdfx/format": "0.0.81",
-    "@rdfx/stream": "0.0.81",
+    "@rdfx/format": "0.0.82",
+    "@rdfx/stream": "0.0.82",
     "@rdfjs/parser-jsonld": "~2.1.3",
     "@rdfjs/parser-n3": "~2.1.0",
     "@rdfjs/sink-map": "~2.0.1",
@@ -32,14 +32,10 @@
     "url": "git+https://github.com/minorg/rdfx.git"
   },
   "scripts": {
-    "build": "tsc -b",
-    "clean": "rimraf dist",
     "depcheck": "depcheck --ignores=\"@tsconfig/*,vitest,vitest-fetch-mock\" .",
-    "dev": "tsc -w --preserveWatchOutput",
-    "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
     "test": "cd ../.. && vitest run packages/parser/__tests__"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.81"
+  "version": "0.0.82"
 }

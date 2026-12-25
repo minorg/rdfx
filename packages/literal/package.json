@@ -6,8 +6,9 @@
   },
   "description": "Decoder and factory between RDF/JS Literals and TypeScript types",
   "devDependencies": {
-    "@rdfx/data-factory": "0.0.81",
-    "@rdfx/testing": "0.0.81",
+    "@rdfx/data-factory": "0.0.82",
+    "@rdfx/resource": "0.0.82",
+    "@rdfx/testing": "0.0.82",
     "@tpluscode/rdf-ns-builders": "~7.0.0"
   },
   "files": [
@@ -25,14 +26,10 @@
     "url": "git+https://github.com/minorg/rdfx.git"
   },
   "scripts": {
-    "build": "tsc -b",
-    "clean": "rimraf dist",
     "depcheck": "depcheck --ignores=\"@tsconfig/*,vitest,vitest-fetch-mock\" .",
-    "dev": "tsc -w --preserveWatchOutput",
-    "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
     "test": "cd ../.. && vitest run packages/literal/__tests__"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.81"
+  "version": "0.0.82"
 }

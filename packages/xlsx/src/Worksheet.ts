@@ -1,5 +1,5 @@
 import type { Logger } from "@rdfx/logger";
-import FastFormulaParser from "fast-formula-parser";
+import type FastFormulaParser from "fast-formula-parser";
 import { sha256 } from "js-sha256";
 import { Maybe } from "purify-ts";
 import { invariant } from "ts-invariant";

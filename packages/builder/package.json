@@ -1,24 +1,22 @@
 {
   "dependencies": {
-    "@rdfx/data-factory": "0.0.81",
-    "@rdfx/iri": "0.0.81",
-    "@rdfx/literal": "0.0.81",
-    "@rdfx/logger": "0.0.81",
-    "@rdfx/resource": "0.0.81",
-    "@rdfx/string": "0.0.81",
+    "@rdfx/collection": "0.0.82",
+    "@rdfx/data-factory": "0.0.82",
+    "@rdfx/iri": "0.0.82",
+    "@rdfx/literal": "0.0.82",
+    "@rdfx/resource": "0.0.82",
+    "@rdfx/string": "0.0.82",
     "@rdfjs/types": "~2.0.1",
+    "@tpluscode/rdf-ns-builders": "~7.0.0",
     "change-case": "~5.4.4",
     "purify-ts": "~2.1.4"
   },
   "description": "Builder pattern implementations for creating RDF in TypeScript for common shapes such as SHACL-SHACL and SKOS",
   "devDependencies": {
-    "@rdfx/collection": "0.0.81",
-    "@rdfx/fs": "0.0.81",
-    "@rdfx/logger": "0.0.81",
-    "@rdfx/testing": "0.0.81",
+    "@rdfx/fs": "0.0.82",
+    "@rdfx/testing": "0.0.82",
     "@shaclmate/compiler": "4.0.124",
-    "@shaclmate/validator": "4.0.124",
-    "@tpluscode/rdf-ns-builders": "~7.0.0"
+    "@shaclmate/validator": "4.0.124"
   },
   "files": [
     "LICENSE",
@@ -35,14 +33,10 @@
     "url": "git+https://github.com/minorg/rdfx.git"
   },
   "scripts": {
-    "build": "tsc -b",
-    "clean": "rimraf dist",
     "depcheck": "depcheck --ignores=\"@tsconfig/*,vitest,vitest-fetch-mock\" .",
-    "dev": "tsc -w --preserveWatchOutput",
-    "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
     "test": "cd ../.. && vitest run packages/builder/__tests__"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.0.81"
+  "version": "0.0.82"
 }

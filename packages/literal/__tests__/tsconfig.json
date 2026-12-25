@@ -1,17 +1,28 @@
 {
   "compilerOptions": {
-    "exactOptionalPropertyTypes": false,
-    "experimentalDecorators": true,
-    "forceConsistentCasingInFileNames": true,
-    "noEmit": true,
-    "noUncheckedIndexedAccess": false
+    "composite": true,
+    "outDir": "dist",
+    "rootDir": "."
   },
   "extends": [
-    "@tsconfig/node24/tsconfig.json",
-    "@tsconfig/strictest/tsconfig.json"
+    "../../../tsconfig.base.json",
+    "@tsconfig/node24/tsconfig.json"
   ],
   "include": [
-    "./**/*.ts",
-    "../src/**/*"
+    "./**/*.ts"
+  ],
+  "references": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../packages/data-factory"
+    },
+    {
+      "path": "../../../packages/resource"
+    },
+    {
+      "path": "../../../packages/testing"
+    }
   ]
 }

@@ -1,9 +1,9 @@
 import type { Literal } from "@rdfjs/types";
 import dataFactory from "@rdfx/data-factory";
+import { testData } from "@rdfx/resource/__tests__/testData.js";
 import { xsd } from "@tpluscode/rdf-ns-builders";
 import { Decimal } from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { testData } from "../../resource/__tests__/testData.js";
 import { LiteralDecoder } from "../src/LiteralDecoder.js";
 import { LiteralFactory } from "../src/LiteralFactory.js";
 
