@@ -2,6 +2,7 @@
 @prefix rdfx: <http://purl.org/rdfx/builder/ontology#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix shaclmate: <http://purl.org/shaclmate/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 rdfx:OwlOntology
     shaclmate:name "owl_Ontology" ;
@@ -10,3 +11,16 @@ rdfx:OwlOntology
     sh:class owl:Ontology ;
     sh:nodeKind sh:IRI ;
     sh:property rdfx:rdfsComment, rdfx:rdfsLabel .
+
+rdfx:owlDeprecated
+    a sh:PropertyShape ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+    sh:path owl:deprecated .
+
+rdfx:owlVersionInfo
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:minLength 1 ;
+    sh:path owl:versionInfo .
