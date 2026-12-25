@@ -21,10 +21,7 @@
     "url": "git+https://github.com/minorg/rdfx.git"
   },
   "scripts": {
-    "build": "tsc -b",
     "depcheck": "depcheck --ignores=\"@tsconfig/*,vitest,vitest-fetch-mock\" .",
-    "dev": "tsc -w --preserveWatchOutput",
-    "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
     "test": "cd ../.. && vitest run packages/data-factory/__tests__"
   },
   "type": "module",

@@ -1,4 +1,4 @@
-#!/usr/bin/env npm exec tsx --
+#!/usr/bin/env node
 
 import { run, subcommands } from "cmd-ts";
 import { generateSrcCommand } from "./commands/generateSrcCommand.js";

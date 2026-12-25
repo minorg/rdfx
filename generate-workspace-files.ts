@@ -153,6 +153,9 @@ const tsconfigDefault: Tsconfig = {
 const workspaces = {
   apps: {
     "dev-cli": {
+      bin: {
+        "dev-cli": "dist/main.js"
+      },
       dependencies: {
         external: [
           "@rdfjs/types",
@@ -557,21 +560,8 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
             url: "git+https://github.com/minorg/rdfx.git",
           },
           scripts: {
-            build: `tsc -b${
-              workspace.bin
-                ? ` && ${Object.values(workspace.bin)
-                    .map((bin) => `chmod +x ${bin}`)
-                    .join(" && ")}`
-                : ""
-            }`,
             depcheck:
               'depcheck --ignores="@tsconfig/*,vitest,vitest-fetch-mock" .',
-            dev: "tsc -w --preserveWatchOutput",
-            ...(testsDirectoryPath !== null
-              ? {
-                  "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",
-                }
-              : {}),
             test:
               testsDirectoryPath !== null
                 ? `cd ../.. && vitest run ${workspacesDirectoryName}/${workspaceName}/__tests__`
@@ -689,7 +679,7 @@ fs.writeFileSync(
       packageManager: "npm@11.11.0",
       private: true,
       scripts: {
-        build: "tsc -b",
+        build: "tsc -b && chmod +x apps/dev-cli/dist/main.js",
         check: "biome check",
         "check:write": "biome check --write",
         "check:write:unsafe": "biome check --write --unsafe",

@@ -19,7 +19,7 @@
   "packageManager": "npm@11.11.0",
   "private": true,
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && chmod +x apps/dev-cli/dist/main.js",
     "check": "biome check",
     "check:write": "biome check --write",
     "check:write:unsafe": "biome check --write --unsafe",
