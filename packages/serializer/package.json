@@ -38,7 +38,6 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "clean": "rimraf dist&& rimraf __tests__/dist",
     "depcheck": "depcheck --ignores=\"@tsconfig/*,vitest,vitest-fetch-mock\" .",
     "dev": "tsc -w --preserveWatchOutput",
     "dev:tests": "tsc -p __tests__ -w --preserveWatchOutput",

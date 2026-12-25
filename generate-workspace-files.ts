@@ -564,7 +564,6 @@ for (const [workspacesDirectoryAny, workspaces_] of Object.entries(
                     .join(" && ")}`
                 : ""
             }`,
-            clean: `rimraf dist${testsDirectoryPath !== null ? "&& rimraf __tests__/dist" : ""}`,
             depcheck:
               'depcheck --ignores="@tsconfig/*,vitest,vitest-fetch-mock" .',
             dev: "tsc -w --preserveWatchOutput",
@@ -694,7 +693,7 @@ fs.writeFileSync(
         check: "biome check",
         "check:write": "biome check --write",
         "check:write:unsafe": "biome check --write --unsafe",
-        clean: "npm run --workspaces clean",
+        clean: "rimraf --glob \"apps/*/dist\" \"packages/*/dist\" \"**/*.tsbuildinfo\"",
         depcheck: "npm run --workspaces depcheck",
         dev: "tsc -b -w",
         test: "vitest run",

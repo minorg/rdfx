@@ -23,7 +23,7 @@
     "check": "biome check",
     "check:write": "biome check --write",
     "check:write:unsafe": "biome check --write --unsafe",
-    "clean": "npm run --workspaces clean",
+    "clean": "rimraf --glob \"apps/*/dist\" \"packages/*/dist\" \"**/*.tsbuildinfo\"",
     "depcheck": "npm run --workspaces depcheck",
     "dev": "tsc -b -w",
     "test": "vitest run",
