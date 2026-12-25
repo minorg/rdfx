@@ -711,3 +711,42 @@ fs.writeFileSync(
     2,
   )}\n`,
 );
+
+// Root tsconfig.json
+fs.writeFileSync(
+  path.join(myDirPath, "tsconfig.json"),
+  `${JSON.stringify(
+    {
+      compilerOptions: {
+        noEmit: true,
+        types: ["node"],
+      },
+      extends: ["./tsconfig.base.json", "@tsconfig/node24/tsconfig.json"],
+      include: ["generate-workspace-files.ts"],
+      references: Object.entries(workspaces)
+        .flatMap(([workspacesDirectoryName, workspaces]) =>
+          Object.keys(workspaces).flatMap((workspaceName) => {
+            const workspaceDirectoryPath = path.join(
+              workspacesDirectoryName,
+              workspaceName,
+            );
+
+            const references: string[] = [workspaceDirectoryPath];
+
+            const testsDirectoryPath = path.join(
+              workspaceDirectoryPath,
+              "__tests__",
+            );
+            if (fs.existsSync(testsDirectoryPath)) {
+              references.push(testsDirectoryPath);
+            }
+
+            return references;
+          }),
+        )
+        .map((path) => ({ path })),
+    },
+    undefined,
+    2,
+  )}\n`,
+);
