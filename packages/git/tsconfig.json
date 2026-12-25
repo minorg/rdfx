@@ -24,6 +24,9 @@
       "path": "../../packages/data-factory"
     },
     {
+      "path": "../../packages/format"
+    },
+    {
       "path": "../../packages/fs"
     },
     {

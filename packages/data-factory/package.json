@@ -4,7 +4,9 @@
     "@rdfjs/types": "~2.0.1"
   },
   "description": "RDF/JS DataFactory implementation with .toJSON and .toString methods",
-  "devDependencies": {},
+  "devDependencies": {
+    "@rdfx/testing": "0.0.82"
+  },
   "files": [
     "LICENSE",
     "README.md",

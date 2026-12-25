@@ -16,6 +16,9 @@
       "path": ".."
     },
     {
+      "path": "../../../packages/collection"
+    },
+    {
       "path": "../../../packages/data-factory"
     },
     {
@@ -25,13 +28,13 @@
       "path": "../../../packages/literal"
     },
     {
-      "path": "../../../packages/logger"
-    },
-    {
       "path": "../../../packages/resource"
     },
     {
       "path": "../../../packages/string"
+    },
+    {
+      "path": "../../../packages/fs"
     },
     {
       "path": "../../../packages/testing"

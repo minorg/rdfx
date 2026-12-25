@@ -28,6 +28,9 @@
       "path": "../../../packages/graph-store"
     },
     {
+      "path": "../../../packages/iri"
+    },
+    {
       "path": "../../../packages/logger"
     },
     {

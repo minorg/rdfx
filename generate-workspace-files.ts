@@ -158,16 +158,11 @@ const workspaces = {
       },
       dependencies: {
         external: [
-          "@rdfjs/types",
           "@shaclmate/compiler",
-          "@shaclmate/validator",
-          "@tpluscode/rdf-ns-builders",
-          "change-case",
           "cmd-ts",
           "pino",
-          "purify-ts",
         ],
-        internal: ["collection", "fs", "logger", "testing"],
+        internal: ["collection", "data-factory", "fs", "iri", "logger"],
       },
       description: "developer command line interface",
       private: true,
@@ -176,12 +171,12 @@ const workspaces = {
   packages: {
     builder: {
       dependencies: {
-        external: ["@rdfjs/types", "change-case", "purify-ts"],
+        external: ["@rdfjs/types", "@tpluscode/rdf-ns-builders", "change-case", "purify-ts"],
         internal: [
+          "collection",
           "data-factory",
           "iri",
           "literal",
-          "logger",
           "resource",
           "string",
         ],
@@ -189,7 +184,8 @@ const workspaces = {
       description:
         "Builder pattern implementations for creating RDF in TypeScript for common shapes such as SHACL-SHACL and SKOS",
       devDependencies: {
-        internal: ["testing"],
+        external: ["@shaclmate/compiler", "@shaclmate/validator"],
+        internal: ["fs", "testing"],
       },
     },
     collection: {
@@ -212,6 +208,9 @@ const workspaces = {
       },
       description:
         "RDF/JS DataFactory implementation with .toJSON and .toString methods",
+        devDependencies: {
+          internal: ["testing"]
+        }
     },
     format: {
       dependencies: {
@@ -238,6 +237,7 @@ const workspaces = {
           "data-factory",
           "format",
           "graph-store",
+          "iri",
           "logger",
           "parser",
           "serializer",
@@ -265,7 +265,7 @@ const workspaces = {
           "purify-ts",
           "typescript-memoize",
         ],
-        internal: ["data-factory", "fs", "graph-store", "logger"],
+        internal: ["data-factory", "format", "fs", "graph-store", "logger"],
       },
       description: "Git-backed versioned @rdfx/graph-store implementations",
     },
@@ -304,7 +304,7 @@ const workspaces = {
       },
       devDependencies: {
         external: ["@tpluscode/rdf-ns-builders"],
-        internal: ["data-factory", "testing"],
+        internal: ["data-factory", "resource", "testing"],
       },
       description:
         "Decoder and factory between RDF/JS Literals and TypeScript types",

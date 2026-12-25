@@ -4,6 +4,7 @@
     "@rdfx/data-factory": "0.0.82",
     "@rdfx/format": "0.0.82",
     "@rdfx/graph-store": "0.0.82",
+    "@rdfx/iri": "0.0.82",
     "@rdfx/logger": "0.0.82",
     "@rdfx/parser": "0.0.82",
     "@rdfx/serializer": "0.0.82",

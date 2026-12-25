@@ -4,17 +4,13 @@
   },
   "dependencies": {
     "@rdfx/collection": "0.0.82",
+    "@rdfx/data-factory": "0.0.82",
     "@rdfx/fs": "0.0.82",
+    "@rdfx/iri": "0.0.82",
     "@rdfx/logger": "0.0.82",
-    "@rdfx/testing": "0.0.82",
-    "@rdfjs/types": "~2.0.1",
     "@shaclmate/compiler": "4.0.124",
-    "@shaclmate/validator": "4.0.124",
-    "@tpluscode/rdf-ns-builders": "~7.0.0",
-    "change-case": "~5.4.4",
     "cmd-ts": "0.15.0",
-    "pino": "~10.3.1",
-    "purify-ts": "~2.1.4"
+    "pino": "~10.3.1"
   },
   "description": "developer command line interface",
   "devDependencies": {},

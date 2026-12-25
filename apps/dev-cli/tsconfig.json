@@ -24,13 +24,16 @@
       "path": "../../packages/collection"
     },
     {
+      "path": "../../packages/data-factory"
+    },
+    {
       "path": "../../packages/fs"
     },
     {
-      "path": "../../packages/logger"
+      "path": "../../packages/iri"
     },
     {
-      "path": "../../packages/testing"
+      "path": "../../packages/logger"
     }
   ]
 }
