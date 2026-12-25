@@ -16,6 +16,8 @@
       "!**/*.js.map",
       "!**/*.d.ts",
       "!**/*.d.ts.map",
+      "!**/*.md",
+      "!**/*.snap.json",
       "!**/tsconfig.json"
     ]
   },

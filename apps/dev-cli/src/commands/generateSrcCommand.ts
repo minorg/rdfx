@@ -27,7 +27,12 @@ export const generateSrcCommand = command({
   handler: async () => {
     const prefixMap = new PrefixMap(undefined, { factory: dataFactory });
 
-    const inputDirectoryPath = path.join(rootDirectoryPath, "packages", "builder", "shapes");
+    const inputDirectoryPath = path.join(
+      rootDirectoryPath,
+      "packages",
+      "builder",
+      "shapes",
+    );
     const combinedInputDataset = datasetFactory.dataset();
 
     for (const inputDirent of await fs.readdir(inputDirectoryPath, {
@@ -77,7 +82,13 @@ export const generateSrcCommand = command({
       )
       .unsafeCoerce();
 
-    const outputFilePath = path.join(rootDirectoryPath, "packages", "builder", "src", "shapes.ts");
+    const outputFilePath = path.join(
+      rootDirectoryPath,
+      "packages",
+      "builder",
+      "src",
+      "shapes.ts",
+    );
     await fs.writeFile(outputFilePath, output);
 
     await formatTsFile(outputFilePath);

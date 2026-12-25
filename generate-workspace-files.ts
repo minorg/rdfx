@@ -154,7 +154,7 @@ const workspaces = {
   apps: {
     "dev-cli": {
       bin: {
-        "dev-cli": "dist/main.js"
+        "dev-cli": "dist/main.js",
       },
       dependencies: {
         external: [
@@ -683,10 +683,12 @@ fs.writeFileSync(
         check: "biome check",
         "check:write": "biome check --write",
         "check:write:unsafe": "biome check --write --unsafe",
-        clean: "rimraf --glob \"apps/*/dist\" \"packages/*/dist\" \"**/*.tsbuildinfo\"",
+        clean:
+          'rimraf --glob "apps/*/dist" "packages/*/dist" "**/*.tsbuildinfo"',
         depcheck: "npm run --workspaces depcheck",
         dev: "tsc -b -w",
-        "generate:src": "chmod +x apps/dev-cli/dist/main.js && dev-cli generate src",
+        "generate:src":
+          "chmod +x apps/dev-cli/dist/main.js && dev-cli generate src",
         test: "vitest run",
         "test:coverage": "vitest run --coverage",
       },
