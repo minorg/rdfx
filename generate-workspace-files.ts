@@ -5,7 +5,7 @@ import path from "node:path";
 import url from "node:url";
 import type { CompilerOptions } from "typescript/sync";
 
-const VERSION = "0.0.81";
+const VERSION = "0.0.82";
 
 const shaclmateVersion = "4.0.124";
 const vitestVersion = "~4.1.5";
