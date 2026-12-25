@@ -856,6 +856,8 @@ export type skos_ConceptScheme = {
 
   readonly definition: readonly rdfx_LangStringOrString[];
 
+  readonly deprecated: Maybe<boolean>;
+
   readonly hiddenLabels: readonly rdfx_LangStringOrString[];
 
   readonly notations: readonly Literal[];
@@ -865,6 +867,8 @@ export type skos_ConceptScheme = {
   readonly topConcepts: readonly (NamedNode | skos_Concept.Discriminated)[];
 
   readonly type: readonly NamedNode[];
+
+  readonly versionInfo: Maybe<string>;
 };
 
 export namespace skos_ConceptScheme {
@@ -933,6 +937,13 @@ export namespace skos_ConceptScheme {
       parameters.graph,
     );
     parameters.resource.add(
+      skos_ConceptScheme.schema.properties.deprecated.path,
+      parameters.object.deprecated
+        .toList()
+        .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
+      parameters.graph,
+    );
+    parameters.resource.add(
       skos_ConceptScheme.schema.properties.hiddenLabels.path,
       parameters.object.hiddenLabels.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
@@ -993,6 +1004,13 @@ export namespace skos_ConceptScheme {
     parameters.resource.add(
       skos_ConceptScheme.schema.properties.type.path,
       parameters.object.type.flatMap((item) => [item]),
+      parameters.graph,
+    );
+    parameters.resource.add(
+      skos_ConceptScheme.schema.properties.versionInfo.path,
+      parameters.object.versionInfo
+        .toList()
+        .flatMap((value) => [$literalFactory.string(value)]),
       parameters.graph,
     );
     return parameters.resource;
@@ -1058,6 +1076,16 @@ export namespace skos_ConceptScheme {
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
             skos_ConceptScheme.schema.properties.definition.type,
+            value,
+          ),
+        ),
+      deprecated: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.deprecated, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.deprecated.type,
             value,
           ),
         ),
@@ -1129,6 +1157,16 @@ export namespace skos_ConceptScheme {
             value,
           ),
         ),
+      versionInfo: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.versionInfo, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.versionInfo.type,
+            value,
+          ),
+        ),
     }).map((object) =>
       $monkeyPatchObject(object, { $toString: skos_ConceptScheme.$toString }),
     );
@@ -1152,6 +1190,7 @@ export namespace skos_ConceptScheme {
           | (keyof $DefaultNamespaceT & string)
         )[];
     readonly definition?: string | Literal | readonly (string | Literal)[];
+    readonly deprecated?: boolean | Maybe<boolean>;
     readonly hiddenLabels?: string | Literal | readonly (string | Literal)[];
     readonly notations?:
       | bigint
@@ -1175,6 +1214,7 @@ export namespace skos_ConceptScheme {
       | (keyof $DefaultNamespaceT & string)
       | NamedNode
       | readonly ((keyof $DefaultNamespaceT & string) | NamedNode)[];
+    readonly versionInfo?: string | Maybe<string>;
   };
 
   export const createUnsafe: <
@@ -1222,6 +1262,8 @@ export namespace skos_ConceptScheme {
     )(value["concepts"]) &&
     "definition" in value &&
     $Array.is(rdfx_LangStringOrString.is)(value["definition"]) &&
+    "deprecated" in value &&
+    $Maybe.is($Boolean.is)(value["deprecated"]) &&
     "hiddenLabels" in value &&
     $Array.is(rdfx_LangStringOrString.is)(value["hiddenLabels"]) &&
     "notations" in value &&
@@ -1237,7 +1279,9 @@ export namespace skos_ConceptScheme {
       >,
     )(value["topConcepts"]) &&
     "type" in value &&
-    $Array.is($NamedNode.is)(value["type"]);
+    $Array.is($NamedNode.is)(value["type"]) &&
+    "versionInfo" in value &&
+    $Maybe.is($String.is)(value["versionInfo"]);
 
   export const schema = {
     kind: "Object",
@@ -1303,6 +1347,14 @@ export namespace skos_ConceptScheme {
             kind: "Set",
           } as const;
         },
+      } as const,
+      deprecated: {
+        kind: "Shacl",
+        path: dataFactory.namedNode("http://www.w3.org/2002/07/owl#deprecated"),
+        type: {
+          itemType: { datatype: $xsd_boolean, kind: "Boolean" } as const,
+          kind: "Option",
+        } as const,
       } as const,
       hiddenLabels: {
         kind: "Shacl",
@@ -1374,6 +1426,16 @@ export namespace skos_ConceptScheme {
         path: $rdf_type,
         type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
       } as const,
+      versionInfo: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2002/07/owl#versionInfo",
+        ),
+        type: {
+          itemType: { datatype: $xsd_string, kind: "String" } as const,
+          kind: "Option",
+        } as const,
+      } as const,
     },
     shaclTypes: [
       dataFactory.namedNode(
@@ -1419,11 +1481,15 @@ export type skos_Concept = {
 
   readonly definition: readonly rdfx_LangStringOrString[];
 
+  readonly deprecated: Maybe<boolean>;
+
   readonly hiddenLabels: readonly rdfx_LangStringOrString[];
 
   readonly notations: readonly Literal[];
 
   readonly prefLabel: readonly rdfx_LangStringOrString[];
+
+  readonly seeAlso: readonly (NamedNode | Literal)[];
 
   readonly type: readonly NamedNode[];
 };
@@ -1494,6 +1560,13 @@ export namespace skos_Concept {
       parameters.graph,
     );
     parameters.resource.add(
+      skos_ConceptScheme.schema.properties.deprecated.path,
+      parameters.object.deprecated
+        .toList()
+        .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
+      parameters.graph,
+    );
+    parameters.resource.add(
       skos_ConceptScheme.schema.properties.hiddenLabels.path,
       parameters.object.hiddenLabels.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
@@ -1522,6 +1595,11 @@ export namespace skos_Concept {
           propertyPath: skos_ConceptScheme.schema.properties.prefLabel.path,
         }),
       ),
+      parameters.graph,
+    );
+    parameters.resource.add(
+      skos_Concept.schema.properties.seeAlso.path,
+      parameters.object.seeAlso.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
@@ -1595,6 +1673,16 @@ export namespace skos_Concept {
             value,
           ),
         ),
+      deprecated: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.deprecated, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            skos_ConceptScheme.schema.properties.deprecated.type,
+            value,
+          ),
+        ),
       hiddenLabels: $Set
         .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.hiddenLabels, {
           defaultNamespace: parameters.$defaultNamespace,
@@ -1622,6 +1710,16 @@ export namespace skos_Concept {
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
             skos_ConceptScheme.schema.properties.prefLabel.type,
+            value,
+          ),
+        ),
+      seeAlso: $Set
+        .fromJsScalar($identityFromJsFunction)(parameters.seeAlso, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_Concept.schema.properties.seeAlso.type,
             value,
           ),
         ),
@@ -1658,6 +1756,7 @@ export namespace skos_Concept {
           | (keyof $DefaultNamespaceT & string)
         )[];
     readonly definition?: string | Literal | readonly (string | Literal)[];
+    readonly deprecated?: boolean | Maybe<boolean>;
     readonly hiddenLabels?: string | Literal | readonly (string | Literal)[];
     readonly notations?:
       | bigint
@@ -1668,6 +1767,7 @@ export namespace skos_Concept {
       | Literal
       | readonly (bigint | boolean | number | string | Date | Literal)[];
     readonly prefLabel?: string | Literal | readonly (string | Literal)[];
+    readonly seeAlso?: (NamedNode | Literal) | readonly (NamedNode | Literal)[];
     readonly type?:
       | (keyof $DefaultNamespaceT & string)
       | NamedNode
@@ -1719,12 +1819,20 @@ export namespace skos_Concept {
     )(value["broader"]) &&
     "definition" in value &&
     $Array.is(rdfx_LangStringOrString.is)(value["definition"]) &&
+    "deprecated" in value &&
+    $Maybe.is($Boolean.is)(value["deprecated"]) &&
     "hiddenLabels" in value &&
     $Array.is(rdfx_LangStringOrString.is)(value["hiddenLabels"]) &&
     "notations" in value &&
     $Array.is($Literal.is)(value["notations"]) &&
     "prefLabel" in value &&
     $Array.is(rdfx_LangStringOrString.is)(value["prefLabel"]) &&
+    "seeAlso" in value &&
+    $Array.is(
+      ((value) =>
+        $NamedNode.is(value) ||
+        $Literal.is(value)) satisfies $TypeGuardFunction<NamedNode | Literal>,
+    )(value["seeAlso"]) &&
     "type" in value &&
     $Array.is($NamedNode.is)(value["type"]);
 
@@ -1790,6 +1898,14 @@ export namespace skos_Concept {
           } as const;
         },
       } as const,
+      deprecated: {
+        kind: "Shacl",
+        path: dataFactory.namedNode("http://www.w3.org/2002/07/owl#deprecated"),
+        type: {
+          itemType: { datatype: $xsd_boolean, kind: "Boolean" } as const,
+          kind: "Option",
+        } as const,
+      } as const,
       hiddenLabels: {
         kind: "Shacl",
         path: dataFactory.namedNode(
@@ -1824,6 +1940,14 @@ export namespace skos_Concept {
             kind: "Set",
           } as const;
         },
+      } as const,
+      seeAlso: {
+        kind: "Shacl",
+        path: $rdfs_seeAlso,
+        type: {
+          itemType: { kind: "Term", types: ["NamedNode", "Literal"] } as const,
+          kind: "Set",
+        } as const,
       } as const,
       type: {
         kind: "Shacl",
@@ -7928,7 +8052,7 @@ export namespace rdfs_Class {
       parameters.graph,
     );
     parameters.resource.add(
-      rdfs_Class.schema.properties.seeAlso.path,
+      skos_Concept.schema.properties.seeAlso.path,
       parameters.object.seeAlso.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -7996,7 +8120,7 @@ export namespace rdfs_Class {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            rdfs_Class.schema.properties.seeAlso.type,
+            skos_Concept.schema.properties.seeAlso.type,
             value,
           ),
         ),
@@ -8244,7 +8368,7 @@ export namespace rdf_Statement {
       parameters.graph,
     );
     parameters.resource.add(
-      rdfs_Class.schema.properties.seeAlso.path,
+      skos_Concept.schema.properties.seeAlso.path,
       parameters.object.seeAlso.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -8316,7 +8440,7 @@ export namespace rdf_Statement {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            rdfs_Class.schema.properties.seeAlso.type,
+            skos_Concept.schema.properties.seeAlso.type,
             value,
           ),
         ),
@@ -8577,7 +8701,7 @@ export namespace rdf_Property {
       parameters.graph,
     );
     parameters.resource.add(
-      rdfs_Class.schema.properties.seeAlso.path,
+      skos_Concept.schema.properties.seeAlso.path,
       parameters.object.seeAlso.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -8665,7 +8789,7 @@ export namespace rdf_Property {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            rdfs_Class.schema.properties.seeAlso.type,
+            skos_Concept.schema.properties.seeAlso.type,
             value,
           ),
         ),
