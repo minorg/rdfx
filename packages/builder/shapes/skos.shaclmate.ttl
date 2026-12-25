@@ -9,7 +9,7 @@ rdfx:SkosConcept
     a sh:NodeShape ;
     sh:class skos:Concept ;
     sh:nodeKind sh:IRI ;
-    sh:property rdfx:SkosConcept-broader, rdfx:rdfType, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
+    sh:property rdfx:SkosConcept-broader, rdfx:rdfType, rdfx:rdfsSeeAlso, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
 
 rdfx:SkosConcept-broader
     a sh:PropertyShape ;
