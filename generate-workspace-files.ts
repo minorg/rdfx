@@ -686,6 +686,7 @@ fs.writeFileSync(
         clean: "rimraf --glob \"apps/*/dist\" \"packages/*/dist\" \"**/*.tsbuildinfo\"",
         depcheck: "npm run --workspaces depcheck",
         dev: "tsc -b -w",
+        "generate:src": "chmod +x apps/dev-cli/dist/main.js && dev-cli generate src",
         test: "vitest run",
         "test:coverage": "vitest run --coverage",
       },
