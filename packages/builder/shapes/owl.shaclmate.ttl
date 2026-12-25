@@ -6,7 +6,6 @@
 
 rdfx:OwlOntology
     shaclmate:name "owl_Ontology" ;
-    shaclmate:rdfType owl:Ontology ;
     a sh:NodeShape ;
     sh:class owl:Ontology ;
     sh:nodeKind sh:IRI ;

@@ -17,7 +17,6 @@ rdfx:LangStringOrString
 
 rdfx:RdfProperty
     shaclmate:name "rdf_Property" ;
-    shaclmate:rdfType rdf:Property ;
     a sh:NodeShape ;
     sh:class rdf:Property ;
     sh:nodeKind sh:IRI ;
@@ -25,7 +24,6 @@ rdfx:RdfProperty
 
 rdfx:RdfStatement
     shaclmate:name "rdf_Statement" ;
-    shaclmate:rdfType rdf:Statement ;
     a sh:NodeShape ;
     sh:class rdf:Statement ;
     sh:property rdfx:RdfStatement-object, rdfx:RdfStatement-predicate, rdfx:RdfStatement-subject, rdfx:rdfType, rdfx:rdfsComment, rdfx:rdfsIsDefinedBy, rdfx:rdfsLabel, rdfx:rdfsSeeAlso .

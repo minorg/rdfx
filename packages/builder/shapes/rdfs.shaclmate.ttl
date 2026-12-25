@@ -5,7 +5,6 @@
 
 rdfx:RdfsClass
     shaclmate:name "rdfs_Class" ;
-    shaclmate:rdfType rdfs:Class ;
     a sh:NodeShape ;
     sh:class rdfs:Class ;
     sh:nodeKind sh:IRI ;
