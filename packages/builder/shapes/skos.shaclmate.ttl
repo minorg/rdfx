@@ -1,57 +1,58 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfx: <http://purl.org/rdfx/builder/ontology#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix shaclmate: <http://purl.org/shaclmate/ontology#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
 rdfx:SkosBaseResource
-    a sh:NodeShape ;
     shaclmate:export false ;
     shaclmate:name "skos_BaseResource" ;
+    a sh:NodeShape ;
     sh:property rdfx:owlDeprecated, rdfx:rdfType, rdfx:rdfsSeeAlso, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
 
 rdfx:SkosCollection
-    a sh:NodeShape ;
     shaclmate:name "skos_Collection" ;
-    sh:and (
-        rdfx:SkosBaseResource
+    a sh:NodeShape ;
+    sh:and (rdfx:SkosBaseResource
         rdfx:SkosCollectionDifferentia
     ) .
-    
-rdfx:SkosCollectionDifferentia
-    a sh:NodeShape ;
-    sh:class skos:Collection ;
-    shaclmate:export false ;
-    shaclmate:name "skos_CollectionDifferentia" ;
-    sh:property rdfx:SkosCollection-member .
 
 rdfx:SkosCollection-member
     a sh:PropertyShape ;
     sh:name "members" ;
     sh:node rdfx:SkosCollectionMember .
 
-rdfx:SkosCollectionMember
+rdfx:SkosCollectionDifferentia
+    shaclmate:export false ;
+    shaclmate:name "skos_CollectionDifferentia" ;
     a sh:NodeShape ;
+    sh:class skos:Collection ;
+    sh:property rdfx:SkosCollection-member .
+
+rdfx:SkosCollectionMember
     shaclmate:export false ;
     shaclmate:name "skos_CollectionMember" ;
-    sh:xone (
-        [ sh:node rdfx:SkosCollection ]
-        [ sh:node rdfx:SkosConcept ]
-        [ sh:node rdfx:SkosOrderedCollection ]
-        [ sh:nodeKind sh:IRI ]
+    a sh:NodeShape ;
+    sh:xone ([
+            sh:node rdfx:SkosCollection
+        ]
+        [
+            sh:node rdfx:SkosConcept
+        ]
+        [
+            sh:node rdfx:SkosOrderedCollection
+        ]
+        [
+            sh:nodeKind sh:IRI
+        ]
     ) .
 
 rdfx:SkosConcept
     shaclmate:name "skos_Concept" ;
     a sh:NodeShape ;
-    sh:and ( rdfx:SkosBaseResource rdfx:SkosConceptDifferentia ) .
-
-rdfx:SkosConceptDifferentia
-    a sh:NodeShape ;
-    sh:class skos:Concept ;
-    shaclmate:export false ;
-    shaclmate:name "skos_ConceptDifferentia" ;
-    sh:nodeKind sh:IRI ;
-    sh:property rdfx:SkosConcept-broader .
+    sh:and (rdfx:SkosBaseResource
+        rdfx:SkosConceptDifferentia
+    ) .
 
 rdfx:SkosConcept-broader
     a sh:PropertyShape ;
@@ -65,21 +66,20 @@ rdfx:SkosConcept-broader
         ]
     ) .
 
+rdfx:SkosConceptDifferentia
+    shaclmate:export false ;
+    shaclmate:name "skos_ConceptDifferentia" ;
+    a sh:NodeShape ;
+    sh:class skos:Concept ;
+    sh:nodeKind sh:IRI ;
+    sh:property rdfx:SkosConcept-broader .
+
 rdfx:SkosConceptScheme
     shaclmate:name "skos_ConceptScheme" ;
     a sh:NodeShape ;
-    sh:and (
-        rdfx:SkosBaseResource
+    sh:and (rdfx:SkosBaseResource
         rdfx:SkosConceptSchemeDifferentia
     ) .
-
-rdfx:SkosConceptSchemeDifferentia
-    a sh:NodeShape ;
-    shaclmate:export false ;
-    shaclmate:name "skos_ConceptSchemeDifferentia" ;
-    sh:class skos:ConceptScheme ;
-    sh:nodeKind sh:IRI ;
-    sh:property rdfx:SkosConceptScheme-concepts, rdfx:SkosConceptScheme-topConcepts, rdfx:owlVersionInfo .
 
 rdfx:SkosConceptScheme-concepts
     a sh:PropertyShape ;
@@ -109,23 +109,33 @@ rdfx:SkosConceptScheme-topConcepts
         ]
     ) .
 
-rdfx:SkosOrderedCollection
-    a sh:NodeShape ;
-    shaclmate:name "skos_OrderedCollection" ;
-    sh:and ( rdfx:SkosBaseResource rdfx:SkosOrderedCollectionDifferentia ) .
-
-rdfx:SkosOrderedCollectionDifferentia
-    a sh:NodeShape ;
-    sh:class skos:OrderedCollection ;
+rdfx:SkosConceptSchemeDifferentia
     shaclmate:export false ;
-    shaclmate:name "skos_OrderedCollectionDifferentia" ;
-    sh:property rdfx:SkosOrderedCollection-memberList .
+    shaclmate:name "skos_ConceptSchemeDifferentia" ;
+    a sh:NodeShape ;
+    sh:class skos:ConceptScheme ;
+    sh:nodeKind sh:IRI ;
+    sh:property rdfx:SkosConceptScheme-concepts, rdfx:SkosConceptScheme-topConcepts, rdfx:owlVersionInfo .
+
+rdfx:SkosOrderedCollection
+    shaclmate:name "skos_OrderedCollection" ;
+    a sh:NodeShape ;
+    sh:and (rdfx:SkosBaseResource
+        rdfx:SkosOrderedCollectionDifferentia
+    ) .
 
 rdfx:SkosOrderedCollection-memberList
     a sh:PropertyShape ;
-    sh:node rdfx:SkosOrderedCollectionMemberList ;
     sh:maxCount 1 ;
+    sh:node rdfx:SkosOrderedCollectionMemberList ;
     sh:path skos:memberList .
+
+rdfx:SkosOrderedCollectionDifferentia
+    shaclmate:export false ;
+    shaclmate:name "skos_OrderedCollectionDifferentia" ;
+    a sh:NodeShape ;
+    sh:class skos:OrderedCollection ;
+    sh:property rdfx:SkosOrderedCollection-memberList .
 
 rdfx:SkosOrderedCollectionMemberList
     a sh:NodeShape ;
@@ -141,7 +151,7 @@ rdfx:SkosOrderedCollectionMemberList
             ], [
                 sh:maxCount 1 ;
                 sh:minCount 1 ;
-                sh:node :SkosOrderedCollectionMemberList ;
+                sh:node rdfx:SkosOrderedCollectionMemberList ;
                 sh:path rdf:rest
             ]
         ]
