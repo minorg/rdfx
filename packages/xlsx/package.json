@@ -19,7 +19,7 @@
     "@rdfx/literal": "0.0.82",
     "@rdfx/string": "0.0.82",
     "@rdfx/testing": "0.0.82",
-    "@shaclmate/cli": "4.0.129",
+    "@shaclmate/cli": "4.0.130",
     "@tpluscode/rdf-ns-builders": "~7.0.0",
     "@types/node": "^24",
     "decimal.js": "~10.6.0",

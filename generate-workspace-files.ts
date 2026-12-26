@@ -7,7 +7,7 @@ import type { CompilerOptions } from "typescript/sync";
 
 const VERSION = "0.0.82";
 
-const shaclmateVersion = "4.0.129";
+const shaclmateVersion = "4.0.130";
 const vitestVersion = "~4.1.5";
 
 const externalDependencies = {
@@ -157,11 +157,7 @@ const workspaces = {
         "dev-cli": "dist/main.js",
       },
       dependencies: {
-        external: [
-          "@shaclmate/compiler",
-          "cmd-ts",
-          "pino",
-        ],
+        external: ["@shaclmate/compiler", "cmd-ts", "pino"],
         internal: ["collection", "data-factory", "fs", "iri", "logger"],
       },
       description: "developer command line interface",
@@ -171,7 +167,12 @@ const workspaces = {
   packages: {
     builder: {
       dependencies: {
-        external: ["@rdfjs/types", "@tpluscode/rdf-ns-builders", "change-case", "purify-ts"],
+        external: [
+          "@rdfjs/types",
+          "@tpluscode/rdf-ns-builders",
+          "change-case",
+          "purify-ts",
+        ],
         internal: [
           "collection",
           "data-factory",
@@ -208,9 +209,9 @@ const workspaces = {
       },
       description:
         "RDF/JS DataFactory implementation with .toJSON and .toString methods",
-        devDependencies: {
-          internal: ["testing"]
-        }
+      devDependencies: {
+        internal: ["testing"],
+      },
     },
     format: {
       dependencies: {

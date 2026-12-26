@@ -8,7 +8,7 @@
     "@rdfx/fs": "0.0.82",
     "@rdfx/iri": "0.0.82",
     "@rdfx/logger": "0.0.82",
-    "@shaclmate/compiler": "4.0.129",
+    "@shaclmate/compiler": "4.0.130",
     "cmd-ts": "0.15.0",
     "pino": "~10.3.1"
   },
