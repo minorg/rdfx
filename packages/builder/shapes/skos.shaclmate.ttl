@@ -5,8 +5,38 @@
 
 rdfx:SkosBaseResource
     a sh:NodeShape ;
+    shaclmate:export false ;
     shaclmate:name "skos_BaseResource" ;
-    sh:property rdfx:rdfType, rdfx:rdfsSeeAlso, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
+    sh:property rdfx:owlDeprecated, rdfx:rdfType, rdfx:rdfsSeeAlso, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
+
+rdfx:SkosCollection
+    a sh:NodeShape ;
+    sh:and (
+        rdfx:SkosBaseResource
+        rdfx:SkosCollectionDifferentia
+    ) .
+    
+rdfx:SkosCollectionDifferentia
+    a sh:NodeShape ;
+    sh:class skos:Collection ;
+    shaclmate:name "skos_Collection" ;
+    sh:property rdfx:SkosCollection-member .
+
+rdfx:SkosCollection-member
+    a sh:PropertyShape ;
+    sh:name "members" ;
+    sh:node rdfx:SkosCollectionMember .
+
+rdfx:SkosCollectionMember
+    a sh:NodeShape ;
+    shaclmate:export false ;
+    shaclmate:name "skos_CollectionMember" ;
+    sh:xone (
+        [ sh:node rdfx:SkosCollection ]
+        [ sh:node rdfx:SkosConcept ]
+        [ sh:node rdfx:SkosOrderedCollection ]
+        [ sh:nodeKind sh:IRI ]
+    ) .
 
 rdfx:SkosConcept
     shaclmate:name "skos_Concept" ;
@@ -17,7 +47,7 @@ rdfx:SkosConceptDifferentia
     sh:class skos:Concept ;
     shaclmate:name "skos_ConceptDifferentia" ;
     sh:nodeKind sh:IRI ;
-    sh:property rdfx:SkosConcept-broader, rdfx:owlDeprecated .
+    sh:property rdfx:SkosConcept-broader .
 
 rdfx:SkosConcept-broader
     a sh:PropertyShape ;
@@ -34,11 +64,15 @@ rdfx:SkosConcept-broader
 rdfx:SkosConceptScheme
     shaclmate:name "skos_ConceptScheme" ;
     a sh:NodeShape ;
+    sh:and (
+        rdfx:SkosBaseResource
+        rdfx:SkosConceptSchemeDifferentia
+    ) .
+
+rdfx:SkosConceptSchemeDifferentia
     sh:class skos:ConceptScheme ;
     sh:nodeKind sh:IRI ;
-    sh:property rdfx:SkosConceptScheme-concepts, rdfx:SkosConceptScheme-topConcepts, rdfx:owlDeprecated, rdfx:owlVersionInfo, rdfx:rdfType, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
-
-rdfx:SkosConceptSchemDifferentia
+    sh:property rdfx:SkosConceptScheme-concepts, rdfx:SkosConceptScheme-topConcepts, rdfx:owlVersionInfo .
 
 rdfx:SkosConceptScheme-concepts
     a sh:PropertyShape ;
@@ -85,14 +119,9 @@ rdfx:SkosOrderedCollectionMemberList
         ]
         [
             sh:property [
-                sh:xone (
-                    [ sh:node rdfx:SkosCollection ]
-                    [ sh:node rdfx:SkosConcept ]
-                    [ sh:node rdfx:SkosOrderedCollection ]
-                    [ sh:nodeKind sh:IRI ]
-                ) ;
                 sh:maxCount 1 ;
                 sh:minCount 1 ;
+                sh:node rdfx:SkosCollectionMember ;
                 sh:path rdf:first
             ], [
                 sh:maxCount 1 ;
