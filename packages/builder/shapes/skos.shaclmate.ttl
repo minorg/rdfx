@@ -20,7 +20,8 @@ rdfx:SkosCollection
 rdfx:SkosCollection-member
     a sh:PropertyShape ;
     sh:name "members" ;
-    sh:node rdfx:SkosCollectionMember .
+    sh:node rdfx:SkosCollectionMember ;
+    sh:path skos:member .
 
 rdfx:SkosCollectionDifferentia
     shaclmate:export false ;
