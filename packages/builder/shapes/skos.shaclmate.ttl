@@ -3,13 +3,21 @@
 @prefix shaclmate: <http://purl.org/shaclmate/ontology#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
+rdfx:SkosBaseResource
+    a sh:NodeShape ;
+    shaclmate:name "skos_BaseResource" ;
+    sh:property rdfx:rdfType, rdfx:rdfsSeeAlso, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
+
 rdfx:SkosConcept
     shaclmate:name "skos_Concept" ;
-    shaclmate:rdfType skos:Concept ;
     a sh:NodeShape ;
+    sh:and ( rdfx:SkosBaseResource rdfx:SkosConceptDifferentia ) .
+
+rdfx:SkosConceptDifferentia
     sh:class skos:Concept ;
+    shaclmate:name "skos_ConceptDifferentia" ;
     sh:nodeKind sh:IRI ;
-    sh:property rdfx:SkosConcept-broader, rdfx:owlDeprecated, rdfx:rdfType, rdfx:rdfsSeeAlso, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
+    sh:property rdfx:SkosConcept-broader, rdfx:owlDeprecated .
 
 rdfx:SkosConcept-broader
     a sh:PropertyShape ;
@@ -25,11 +33,12 @@ rdfx:SkosConcept-broader
 
 rdfx:SkosConceptScheme
     shaclmate:name "skos_ConceptScheme" ;
-    shaclmate:rdfType skos:ConceptScheme ;
     a sh:NodeShape ;
     sh:class skos:ConceptScheme ;
     sh:nodeKind sh:IRI ;
     sh:property rdfx:SkosConceptScheme-concepts, rdfx:SkosConceptScheme-topConcepts, rdfx:owlDeprecated, rdfx:owlVersionInfo, rdfx:rdfType, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
+
+rdfx:SkosConceptSchemDifferentia
 
 rdfx:SkosConceptScheme-concepts
     a sh:PropertyShape ;
@@ -56,6 +65,41 @@ rdfx:SkosConceptScheme-topConcepts
         ]
         [
             sh:node rdfx:SkosConcept
+        ]
+    ) .
+
+rdfx:SkosOrderedCollection
+    a sh:NodeShape ;
+    sh:property rdfx:SkosOrderedCollection-memberList .
+
+rdfx:SkosOrderedCollection-memberList
+    a sh:PropertyShape ;
+    sh:node rdfx:SkosOrderedCollectionMemberList ;
+    sh:maxCount 1 ;
+    sh:path skos:memberList .
+
+rdfx:SkosOrderedCollectionMemberList
+    a sh:NodeShape ;
+    sh:xone ([
+            sh:hasValue ( )
+        ]
+        [
+            sh:property [
+                sh:xone (
+                    [ sh:node rdfx:SkosCollection ]
+                    [ sh:node rdfx:SkosConcept ]
+                    [ sh:node rdfx:SkosOrderedCollection ]
+                    [ sh:nodeKind sh:IRI ]
+                ) ;
+                sh:maxCount 1 ;
+                sh:minCount 1 ;
+                sh:path rdf:first
+            ], [
+                sh:maxCount 1 ;
+                sh:minCount 1 ;
+                sh:node :SkosOrderedCollectionMemberList ;
+                sh:path rdf:rest
+            ]
         ]
     ) .
 
