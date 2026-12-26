@@ -8,6 +8,7 @@ rdfx:SkosBaseResource
     shaclmate:export false ;
     shaclmate:name "skos_BaseResource" ;
     a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
     sh:property rdfx:owlDeprecated, rdfx:rdfType, rdfx:rdfsSeeAlso, rdfx:skosAltLabel, rdfx:skosDefinition, rdfx:skosHiddenLabel, rdfx:skosNotation, rdfx:skosPrefLabel .
 
 rdfx:SkosCollection
@@ -20,7 +21,7 @@ rdfx:SkosCollection
 rdfx:SkosCollection-member
     a sh:PropertyShape ;
     sh:name "members" ;
-    sh:node rdfx:SkosCollectionMember ;
+    sh:nodeKind sh:IRI ;
     sh:path skos:member .
 
 rdfx:SkosCollectionDifferentia
@@ -29,24 +30,6 @@ rdfx:SkosCollectionDifferentia
     a sh:NodeShape ;
     sh:class skos:Collection ;
     sh:property rdfx:SkosCollection-member .
-
-rdfx:SkosCollectionMember
-    shaclmate:export false ;
-    shaclmate:name "skos_CollectionMember" ;
-    a sh:NodeShape ;
-    sh:xone ([
-            sh:node rdfx:SkosCollection
-        ]
-        [
-            sh:node rdfx:SkosConcept
-        ]
-        [
-            sh:node rdfx:SkosOrderedCollection
-        ]
-        [
-            sh:nodeKind sh:IRI
-        ]
-    ) .
 
 rdfx:SkosConcept
     shaclmate:name "skos_Concept" ;
@@ -147,7 +130,7 @@ rdfx:SkosOrderedCollectionMemberList
             sh:property [
                 sh:maxCount 1 ;
                 sh:minCount 1 ;
-                sh:node rdfx:SkosCollectionMember ;
+                sh:nodeKind sh:IRI ;
                 sh:path rdf:first
             ], [
                 sh:maxCount 1 ;
