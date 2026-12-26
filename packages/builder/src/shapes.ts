@@ -847,328 +847,117 @@ const $xsd_string = dataFactory.namedNode(
   "http://www.w3.org/2001/XMLSchema#string",
 );
 
-export type skos_ConceptScheme = {
-  readonly $identifier: () => skos_ConceptScheme.Identifier;
+type skos_OrderedCollectionDifferentia = {
+  readonly $identifier: () => skos_OrderedCollectionDifferentia.Identifier;
 
-  readonly altLabels: readonly rdfx_LangStringOrString[];
-
-  readonly concepts: readonly (NamedNode | skos_Concept.Discriminated)[];
-
-  readonly definition: readonly rdfx_LangStringOrString[];
-
-  readonly deprecated: Maybe<boolean>;
-
-  readonly hiddenLabels: readonly rdfx_LangStringOrString[];
-
-  readonly notations: readonly Literal[];
-
-  readonly prefLabel: readonly rdfx_LangStringOrString[];
-
-  readonly topConcepts: readonly (NamedNode | skos_Concept.Discriminated)[];
-
-  readonly type: readonly NamedNode[];
-
-  readonly versionInfo: Maybe<string>;
+  readonly memberList: Maybe<readonly NamedNode[]>;
 };
 
-export namespace skos_ConceptScheme {
+namespace skos_OrderedCollectionDifferentia {
   export const _toRdfResource: $_ToRdfResourceFunction<
-    skos_ConceptScheme.Identifier,
-    skos_ConceptScheme
+    skos_OrderedCollectionDifferentia.Identifier,
+    skos_OrderedCollectionDifferentia
   > = (parameters) => {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        skos_ConceptScheme.schema.shaclTypes,
+        skos_OrderedCollectionDifferentia.schema.shaclTypes,
         parameters.graph,
       );
     }
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.altLabels.path,
-      parameters.object.altLabels.flatMap((item) =>
-        rdfx_LangStringOrString.toRdfResourceValues(item, {
-          ignoreRdfType: parameters.ignoreRdfType,
-          graph: parameters.graph,
-          resource: parameters.resource,
-          resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.altLabels.path,
-        }),
-      ),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.concepts.path,
-      parameters.object.concepts.flatMap((item) =>
-        ((value, _options): NamedNode[] => {
-          if (value["termType"] === "NamedNode") {
-            return [value];
-          }
-          if (value["termType"] === "skos_Concept") {
-            return skos_Concept.toRdfResourceValues(value, {
-              graph: _options.graph,
-              propertyPath: _options.propertyPath,
-              resource: _options.resource,
-              resourceSet: _options.resourceSet,
-            });
-          }
+      skos_OrderedCollectionDifferentia.schema.properties.memberList.path,
+      parameters.object.memberList.toList().flatMap((value) => [
+        value.length > 0
+          ? value.reduce(
+              (
+                { currentSubListResource, listResource },
+                item,
+                itemIndex,
+                list,
+              ) => {
+                if (itemIndex === 0) {
+                  currentSubListResource = listResource;
+                } else {
+                  const newSubListResource = parameters.resourceSet.resource(
+                    (() => dataFactory.blankNode())(),
+                  );
+                  currentSubListResource!.add(
+                    $rdf_rest,
+                    newSubListResource.identifier,
+                    parameters.graph,
+                  );
+                  currentSubListResource = newSubListResource;
+                }
 
-          throw new Error("unable to serialize to RDF");
-        })(item, {
-          ignoreRdfType: parameters.ignoreRdfType,
-          graph: parameters.graph,
-          resource: parameters.resource,
-          resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.concepts.path,
-        }),
-      ),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.definition.path,
-      parameters.object.definition.flatMap((item) =>
-        rdfx_LangStringOrString.toRdfResourceValues(item, {
-          ignoreRdfType: parameters.ignoreRdfType,
-          graph: parameters.graph,
-          resource: parameters.resource,
-          resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.definition.path,
-        }),
-      ),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.deprecated.path,
-      parameters.object.deprecated
-        .toList()
-        .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.hiddenLabels.path,
-      parameters.object.hiddenLabels.flatMap((item) =>
-        rdfx_LangStringOrString.toRdfResourceValues(item, {
-          ignoreRdfType: parameters.ignoreRdfType,
-          graph: parameters.graph,
-          resource: parameters.resource,
-          resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabels.path,
-        }),
-      ),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.notations.path,
-      parameters.object.notations.flatMap((item) => [item]),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.prefLabel.path,
-      parameters.object.prefLabel.flatMap((item) =>
-        rdfx_LangStringOrString.toRdfResourceValues(item, {
-          ignoreRdfType: parameters.ignoreRdfType,
-          graph: parameters.graph,
-          resource: parameters.resource,
-          resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.prefLabel.path,
-        }),
-      ),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.topConcepts.path,
-      parameters.object.topConcepts.flatMap((item) =>
-        ((value, _options): NamedNode[] => {
-          if (value["termType"] === "NamedNode") {
-            return [value];
-          }
-          if (value["termType"] === "skos_Concept") {
-            return skos_Concept.toRdfResourceValues(value, {
-              graph: _options.graph,
-              propertyPath: _options.propertyPath,
-              resource: _options.resource,
-              resourceSet: _options.resourceSet,
-            });
-          }
+                currentSubListResource.add(
+                  $rdf_first,
+                  [item],
+                  parameters.graph,
+                );
 
-          throw new Error("unable to serialize to RDF");
-        })(item, {
-          ignoreRdfType: parameters.ignoreRdfType,
-          graph: parameters.graph,
-          resource: parameters.resource,
-          resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.topConcepts.path,
-        }),
-      ),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.type.path,
-      parameters.object.type.flatMap((item) => [item]),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.versionInfo.path,
-      parameters.object.versionInfo
-        .toList()
-        .flatMap((value) => [$literalFactory.string(value)]),
+                if (itemIndex + 1 === list.length) {
+                  currentSubListResource.add(
+                    $rdf_rest,
+                    $rdf_nil,
+                    parameters.graph,
+                  );
+                }
+
+                return { currentSubListResource, listResource };
+              },
+              {
+                currentSubListResource: null,
+                listResource: parameters.resourceSet.resource(
+                  (() => dataFactory.blankNode())(),
+                ),
+              } as {
+                currentSubListResource: Resource<BlankNode> | null;
+                listResource: Resource<BlankNode>;
+              },
+            ).listResource.identifier
+          : $rdf_nil,
+      ]),
       parameters.graph,
     );
     return parameters.resource;
   };
 
   export const $toString: $ToStringFunction<
-    Pick<skos_ConceptScheme, "$identifier">
-  > = (_skosConceptScheme) =>
-    `skos_ConceptScheme(${JSON.stringify(skos_ConceptScheme.toStringRecord(_skosConceptScheme))})`;
+    Pick<skos_OrderedCollectionDifferentia, "$identifier">
+  > = (_skosOrderedCollectionDifferentia) =>
+    `skos_OrderedCollectionDifferentia(${JSON.stringify(
+      skos_OrderedCollectionDifferentia.toStringRecord(
+        _skosOrderedCollectionDifferentia,
+      ),
+    )})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters: skos_ConceptScheme.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, skos_ConceptScheme.Discriminated> = (parameters) =>
+    parameters: skos_OrderedCollectionDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_OrderedCollectionDifferentia.Discriminated> = (
+    parameters,
+  ) =>
     $sequenceRecord({
       $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
-      termType: Right("skos_ConceptScheme" as const),
-      altLabels: $Set
-        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.altLabels, {
+      termType: Right("skos_OrderedCollectionDifferentia" as const),
+      memberList: $Maybe
+        .fromJs($List.fromJs($NamedNode.fromJs))(parameters.memberList, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.altLabels.type,
-            value,
-          ),
-        ),
-      concepts: $Set
-        .fromJsScalar(
-          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-            value:
-              | NamedNode
-              | skos_Concept.Discriminated
-              | (keyof $DefaultNamespaceT & string),
-            options: { defaultNamespace: $DefaultNamespaceT | undefined },
-          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
-            switch (typeof value) {
-              case "object":
-                return Either.of(value);
-              case "string":
-                return $NamedNode.fromJs(value, options);
-              default:
-                value satisfies never;
-                throw new Error("should never reach this point");
-            }
-          },
-        )(parameters.concepts, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.concepts.type,
-            value,
-          ),
-        ),
-      definition: $Set
-        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.definition, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.definition.type,
-            value,
-          ),
-        ),
-      deprecated: $Maybe
-        .fromJs($identityFromJsFunction)(parameters.deprecated, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Maybe.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.deprecated.type,
-            value,
-          ),
-        ),
-      hiddenLabels: $Set
-        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.hiddenLabels, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.hiddenLabels.type,
-            value,
-          ),
-        ),
-      notations: $Set
-        .fromJsScalar($Literal.fromJs)(parameters.notations, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.notations.type,
-            value,
-          ),
-        ),
-      prefLabel: $Set
-        .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.prefLabel, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.prefLabel.type,
-            value,
-          ),
-        ),
-      topConcepts: $Set
-        .fromJsScalar(
-          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-            value:
-              | NamedNode
-              | skos_Concept.Discriminated
-              | (keyof $DefaultNamespaceT & string),
-            options: { defaultNamespace: $DefaultNamespaceT | undefined },
-          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
-            switch (typeof value) {
-              case "object":
-                return Either.of(value);
-              case "string":
-                return $NamedNode.fromJs(value, options);
-              default:
-                value satisfies never;
-                throw new Error("should never reach this point");
-            }
-          },
-        )(parameters.topConcepts, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.topConcepts.type,
-            value,
-          ),
-        ),
-      type: $Set
-        .fromJsScalar($NamedNode.fromJs)(parameters.type, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.type.type,
-            value,
-          ),
-        ),
-      versionInfo: $Maybe
-        .fromJs($identityFromJsFunction)(parameters.versionInfo, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Maybe.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.versionInfo.type,
+          $Maybe.validate($Array.validate($identityValidationFunction))(
+            skos_OrderedCollectionDifferentia.schema.properties.memberList.type,
             value,
           ),
         ),
     }).map((object) =>
-      $monkeyPatchObject(object, { $toString: skos_ConceptScheme.$toString }),
+      $monkeyPatchObject(object, {
+        $toString: skos_OrderedCollectionDifferentia.$toString,
+      }),
     );
 
   export type CreateParameters<
@@ -1176,65 +965,32 @@ export namespace skos_ConceptScheme {
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier:
-      | (() => skos_ConceptScheme.Identifier)
+      | (() => skos_OrderedCollectionDifferentia.Identifier)
       | (keyof $DefaultNamespaceT & string)
       | NamedNode;
-    readonly altLabels?: string | Literal | readonly (string | Literal)[];
-    readonly concepts?:
-      | NamedNode
-      | skos_Concept.Discriminated
-      | (keyof $DefaultNamespaceT & string)
-      | readonly (
-          | NamedNode
-          | skos_Concept.Discriminated
-          | (keyof $DefaultNamespaceT & string)
-        )[];
-    readonly definition?: string | Literal | readonly (string | Literal)[];
-    readonly deprecated?: boolean | Maybe<boolean>;
-    readonly hiddenLabels?: string | Literal | readonly (string | Literal)[];
-    readonly notations?:
-      | bigint
-      | boolean
-      | number
-      | string
-      | Date
-      | Literal
-      | readonly (bigint | boolean | number | string | Date | Literal)[];
-    readonly prefLabel?: string | Literal | readonly (string | Literal)[];
-    readonly topConcepts?:
-      | NamedNode
-      | skos_Concept.Discriminated
-      | (keyof $DefaultNamespaceT & string)
-      | readonly (
-          | NamedNode
-          | skos_Concept.Discriminated
-          | (keyof $DefaultNamespaceT & string)
-        )[];
-    readonly type?:
-      | (keyof $DefaultNamespaceT & string)
-      | NamedNode
-      | readonly ((keyof $DefaultNamespaceT & string) | NamedNode)[];
-    readonly versionInfo?: string | Maybe<string>;
+    readonly memberList?:
+      | readonly ((keyof $DefaultNamespaceT & string) | NamedNode)[]
+      | Maybe<readonly NamedNode[]>;
   };
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters: skos_ConceptScheme.CreateParameters<$DefaultNamespaceT>,
-  ) => skos_ConceptScheme.Discriminated = (parameters) =>
+    parameters: skos_OrderedCollectionDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_OrderedCollectionDifferentia.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
-  export type Discriminated = skos_ConceptScheme & {
-    readonly termType: "skos_ConceptScheme";
+  export type Discriminated = skos_OrderedCollectionDifferentia & {
+    readonly termType: "skos_OrderedCollectionDifferentia";
   };
 
   export namespace Discriminated {
     export const is: $TypeGuardFunction<Discriminated> = (
       value,
     ): value is Discriminated =>
-      skos_ConceptScheme.is(value) &&
+      skos_OrderedCollectionDifferentia.is(value) &&
       "termType" in value &&
-      value["termType"] === "skos_ConceptScheme";
+      value["termType"] === "skos_OrderedCollectionDifferentia";
   }
 
   export type Identifier = NamedNode;
@@ -1242,46 +998,16 @@ export namespace skos_ConceptScheme {
     export const parse = $NamedNode.parse;
   }
 
-  export const is: $TypeGuardFunction<skos_ConceptScheme> = (
+  export const is: $TypeGuardFunction<skos_OrderedCollectionDifferentia> = (
     value: unknown,
-  ): value is skos_ConceptScheme =>
+  ): value is skos_OrderedCollectionDifferentia =>
     typeof value === "object" &&
     value !== null &&
     "$identifier" in value &&
     typeof value["$identifier"] === "function" &&
     $NamedNode.is(value["$identifier"]()) &&
-    "altLabels" in value &&
-    $Array.is(rdfx_LangStringOrString.is)(value["altLabels"]) &&
-    "concepts" in value &&
-    $Array.is(
-      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
-        $NamedNode.is(value) ||
-        skos_Concept.is(value)) satisfies $TypeGuardFunction<
-        NamedNode | skos_Concept.Discriminated
-      >,
-    )(value["concepts"]) &&
-    "definition" in value &&
-    $Array.is(rdfx_LangStringOrString.is)(value["definition"]) &&
-    "deprecated" in value &&
-    $Maybe.is($Boolean.is)(value["deprecated"]) &&
-    "hiddenLabels" in value &&
-    $Array.is(rdfx_LangStringOrString.is)(value["hiddenLabels"]) &&
-    "notations" in value &&
-    $Array.is($Literal.is)(value["notations"]) &&
-    "prefLabel" in value &&
-    $Array.is(rdfx_LangStringOrString.is)(value["prefLabel"]) &&
-    "topConcepts" in value &&
-    $Array.is(
-      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
-        $NamedNode.is(value) ||
-        skos_Concept.is(value)) satisfies $TypeGuardFunction<
-        NamedNode | skos_Concept.Discriminated
-      >,
-    )(value["topConcepts"]) &&
-    "type" in value &&
-    $Array.is($NamedNode.is)(value["type"]) &&
-    "versionInfo" in value &&
-    $Maybe.is($String.is)(value["versionInfo"]);
+    "memberList" in value &&
+    $Maybe.is($Array.is($NamedNode.is))(value["memberList"]);
 
   export const schema = {
     kind: "Object",
@@ -1290,156 +1016,23 @@ export namespace skos_ConceptScheme {
         kind: "Identifier",
         type: { kind: "Iri" } as const,
       } as const,
-      altLabels: {
+      memberList: {
         kind: "Shacl",
         path: dataFactory.namedNode(
-          "http://www.w3.org/2004/02/skos/core#altLabel",
-        ),
-        get type() {
-          return {
-            get itemType() {
-              return rdfx_LangStringOrString.schema;
-            },
-            kind: "Set",
-          } as const;
-        },
-      } as const,
-      concepts: {
-        kind: "Shacl",
-        path: {
-          path: dataFactory.namedNode(
-            "http://www.w3.org/2004/02/skos/core#inScheme",
-          ),
-          termType: "InversePath",
-        },
-        get type() {
-          return {
-            get itemType() {
-              return {
-                kind: "DiscriminatedUnion",
-                labels: { name: ["concepts"] },
-                members: {
-                  NamedNode: {
-                    discriminantValues: ["NamedNode"],
-                    type: { kind: "Iri" } as const,
-                  },
-                  skos_Concept: {
-                    discriminantValues: ["skos_Concept"],
-                    type: skos_Concept.schema,
-                  },
-                },
-              } as const;
-            },
-            kind: "Set",
-          } as const;
-        },
-      } as const,
-      definition: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://www.w3.org/2004/02/skos/core#definition",
-        ),
-        get type() {
-          return {
-            get itemType() {
-              return rdfx_LangStringOrString.schema;
-            },
-            kind: "Set",
-          } as const;
-        },
-      } as const,
-      deprecated: {
-        kind: "Shacl",
-        path: dataFactory.namedNode("http://www.w3.org/2002/07/owl#deprecated"),
-        type: {
-          itemType: { datatype: $xsd_boolean, kind: "Boolean" } as const,
-          kind: "Option",
-        } as const,
-      } as const,
-      hiddenLabels: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://www.w3.org/2004/02/skos/core#hiddenLabel",
-        ),
-        get type() {
-          return {
-            get itemType() {
-              return rdfx_LangStringOrString.schema;
-            },
-            kind: "Set",
-          } as const;
-        },
-      } as const,
-      notations: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://www.w3.org/2004/02/skos/core#notation",
-        ),
-        type: { itemType: { kind: "Literal" } as const, kind: "Set" } as const,
-      } as const,
-      prefLabel: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://www.w3.org/2004/02/skos/core#prefLabel",
-        ),
-        get type() {
-          return {
-            get itemType() {
-              return rdfx_LangStringOrString.schema;
-            },
-            kind: "Set",
-          } as const;
-        },
-      } as const,
-      topConcepts: {
-        kind: "Shacl",
-        path: {
-          path: dataFactory.namedNode(
-            "http://www.w3.org/2004/02/skos/core#topConceptOf",
-          ),
-          termType: "InversePath",
-        },
-        get type() {
-          return {
-            get itemType() {
-              return {
-                kind: "DiscriminatedUnion",
-                labels: { name: ["topConcepts"] },
-                members: {
-                  NamedNode: {
-                    discriminantValues: ["NamedNode"],
-                    type: { kind: "Iri" } as const,
-                  },
-                  skos_Concept: {
-                    discriminantValues: ["skos_Concept"],
-                    type: skos_Concept.schema,
-                  },
-                },
-              } as const;
-            },
-            kind: "Set",
-          } as const;
-        },
-      } as const,
-      type: {
-        kind: "Shacl",
-        path: $rdf_type,
-        type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
-      } as const,
-      versionInfo: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://www.w3.org/2002/07/owl#versionInfo",
+          "http://www.w3.org/2004/02/skos/core#memberList",
         ),
         type: {
-          itemType: { datatype: $xsd_string, kind: "String" } as const,
+          itemType: {
+            itemType: { kind: "Iri" } as const,
+            kind: "List",
+          } as const,
           kind: "Option",
         } as const,
       } as const,
     },
     shaclTypes: [
       dataFactory.namedNode(
-        "http://www.w3.org/2004/02/skos/core#ConceptScheme",
+        "http://www.w3.org/2004/02/skos/core#OrderedCollection",
       ),
     ],
   } as const;
@@ -1447,37 +1040,35 @@ export namespace skos_ConceptScheme {
   export type Schema = typeof schema;
 
   export const toRdfResource: $ToRdfResourceFunction<
-    skos_ConceptScheme.Identifier,
-    skos_ConceptScheme
+    skos_OrderedCollectionDifferentia.Identifier,
+    skos_OrderedCollectionDifferentia
   > = $wrap_ToRdfResourceFunction<
-    skos_ConceptScheme.Identifier,
-    skos_ConceptScheme
-  >(skos_ConceptScheme._toRdfResource);
+    skos_OrderedCollectionDifferentia.Identifier,
+    skos_OrderedCollectionDifferentia
+  >(skos_OrderedCollectionDifferentia._toRdfResource);
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
-    skos_ConceptScheme,
+    skos_OrderedCollectionDifferentia,
     NamedNode
   > = (value, options) => [
-    skos_ConceptScheme.toRdfResource(value, {
+    skos_OrderedCollectionDifferentia.toRdfResource(value, {
       graph: options.graph,
       resourceSet: options.resourceSet,
     }).identifier,
   ];
 
   export const toStringRecord: $ToStringRecordFunction<
-    Pick<skos_ConceptScheme, "$identifier">
-  > = (_skosConceptScheme) =>
+    Pick<skos_OrderedCollectionDifferentia, "$identifier">
+  > = (_skosOrderedCollectionDifferentia) =>
     $compactRecord({
-      $identifier: _skosConceptScheme.$identifier().toString(),
+      $identifier: _skosOrderedCollectionDifferentia.$identifier().toString(),
     });
 }
 
-export type skos_Concept = {
-  readonly $identifier: () => skos_Concept.Identifier;
+type skos_BaseResource = {
+  readonly $identifier: () => skos_BaseResource.Identifier;
 
   readonly altLabels: readonly rdfx_LangStringOrString[];
-
-  readonly broader: readonly (NamedNode | skos_Concept.Discriminated)[];
 
   readonly definition: readonly rdfx_LangStringOrString[];
 
@@ -1494,116 +1085,82 @@ export type skos_Concept = {
   readonly type: readonly NamedNode[];
 };
 
-export namespace skos_Concept {
+namespace skos_BaseResource {
   export const _toRdfResource: $_ToRdfResourceFunction<
-    skos_Concept.Identifier,
-    skos_Concept
+    skos_BaseResource.Identifier,
+    skos_BaseResource
   > = (parameters) => {
-    if (!parameters.ignoreRdfType) {
-      parameters.resource.add(
-        $rdf_type,
-        skos_Concept.schema.shaclTypes,
-        parameters.graph,
-      );
-    }
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.altLabels.path,
+      skos_BaseResource.schema.properties.altLabels.path,
       parameters.object.altLabels.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.altLabels.path,
+          propertyPath: skos_BaseResource.schema.properties.altLabels.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_Concept.schema.properties.broader.path,
-      parameters.object.broader.flatMap((item) =>
-        ((value, _options): NamedNode[] => {
-          if (value["termType"] === "NamedNode") {
-            return [value];
-          }
-          if (value["termType"] === "skos_Concept") {
-            return skos_Concept.toRdfResourceValues(value, {
-              graph: _options.graph,
-              propertyPath: _options.propertyPath,
-              resource: _options.resource,
-              resourceSet: _options.resourceSet,
-            });
-          }
-
-          throw new Error("unable to serialize to RDF");
-        })(item, {
-          ignoreRdfType: parameters.ignoreRdfType,
-          graph: parameters.graph,
-          resource: parameters.resource,
-          resourceSet: parameters.resourceSet,
-          propertyPath: skos_Concept.schema.properties.broader.path,
-        }),
-      ),
-      parameters.graph,
-    );
-    parameters.resource.add(
-      skos_ConceptScheme.schema.properties.definition.path,
+      skos_BaseResource.schema.properties.definition.path,
       parameters.object.definition.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.definition.path,
+          propertyPath: skos_BaseResource.schema.properties.definition.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.deprecated.path,
+      skos_BaseResource.schema.properties.deprecated.path,
       parameters.object.deprecated
         .toList()
         .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.hiddenLabels.path,
+      skos_BaseResource.schema.properties.hiddenLabels.path,
       parameters.object.hiddenLabels.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabels.path,
+          propertyPath: skos_BaseResource.schema.properties.hiddenLabels.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.notations.path,
+      skos_BaseResource.schema.properties.notations.path,
       parameters.object.notations.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.prefLabel.path,
+      skos_BaseResource.schema.properties.prefLabel.path,
       parameters.object.prefLabel.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.prefLabel.path,
+          propertyPath: skos_BaseResource.schema.properties.prefLabel.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_Concept.schema.properties.seeAlso.path,
+      skos_BaseResource.schema.properties.seeAlso.path,
       parameters.object.seeAlso.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.type.path,
+      skos_BaseResource.schema.properties.type.path,
       parameters.object.type.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -1611,55 +1168,27 @@ export namespace skos_Concept {
   };
 
   export const $toString: $ToStringFunction<
-    Pick<skos_Concept, "$identifier">
-  > = (_skosConcept) =>
-    `skos_Concept(${JSON.stringify(skos_Concept.toStringRecord(_skosConcept))})`;
+    Pick<skos_BaseResource, "$identifier">
+  > = (_skosBaseResource) =>
+    `skos_BaseResource(${JSON.stringify(skos_BaseResource.toStringRecord(_skosBaseResource))})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters: skos_Concept.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, skos_Concept.Discriminated> = (parameters) =>
+    parameters: skos_BaseResource.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_BaseResource.Discriminated> = (parameters) =>
     $sequenceRecord({
       $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
-      termType: Right("skos_Concept" as const),
+      termType: Right("skos_BaseResource" as const),
       altLabels: $Set
         .fromJsScalar(rdfx_LangStringOrString.fromJs)(parameters.altLabels, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.altLabels.type,
-            value,
-          ),
-        ),
-      broader: $Set
-        .fromJsScalar(
-          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
-            value:
-              | NamedNode
-              | skos_Concept.Discriminated
-              | (keyof $DefaultNamespaceT & string),
-            options: { defaultNamespace: $DefaultNamespaceT | undefined },
-          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
-            switch (typeof value) {
-              case "object":
-                return Either.of(value);
-              case "string":
-                return $NamedNode.fromJs(value, options);
-              default:
-                value satisfies never;
-                throw new Error("should never reach this point");
-            }
-          },
-        )(parameters.broader, {
-          defaultNamespace: parameters.$defaultNamespace,
-        })
-        .chain((value) =>
-          $Array.validate($identityValidationFunction)(
-            skos_Concept.schema.properties.broader.type,
+            skos_BaseResource.schema.properties.altLabels.type,
             value,
           ),
         ),
@@ -1669,7 +1198,7 @@ export namespace skos_Concept {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.definition.type,
+            skos_BaseResource.schema.properties.definition.type,
             value,
           ),
         ),
@@ -1679,7 +1208,7 @@ export namespace skos_Concept {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.deprecated.type,
+            skos_BaseResource.schema.properties.deprecated.type,
             value,
           ),
         ),
@@ -1689,7 +1218,7 @@ export namespace skos_Concept {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.hiddenLabels.type,
+            skos_BaseResource.schema.properties.hiddenLabels.type,
             value,
           ),
         ),
@@ -1699,7 +1228,7 @@ export namespace skos_Concept {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.notations.type,
+            skos_BaseResource.schema.properties.notations.type,
             value,
           ),
         ),
@@ -1709,7 +1238,7 @@ export namespace skos_Concept {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.prefLabel.type,
+            skos_BaseResource.schema.properties.prefLabel.type,
             value,
           ),
         ),
@@ -1719,7 +1248,7 @@ export namespace skos_Concept {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_Concept.schema.properties.seeAlso.type,
+            skos_BaseResource.schema.properties.seeAlso.type,
             value,
           ),
         ),
@@ -1729,12 +1258,12 @@ export namespace skos_Concept {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.type.type,
+            skos_BaseResource.schema.properties.type.type,
             value,
           ),
         ),
     }).map((object) =>
-      $monkeyPatchObject(object, { $toString: skos_Concept.$toString }),
+      $monkeyPatchObject(object, { $toString: skos_BaseResource.$toString }),
     );
 
   export type CreateParameters<
@@ -1742,19 +1271,10 @@ export namespace skos_Concept {
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier:
-      | (() => skos_Concept.Identifier)
+      | (() => skos_BaseResource.Identifier)
       | (keyof $DefaultNamespaceT & string)
       | NamedNode;
     readonly altLabels?: string | Literal | readonly (string | Literal)[];
-    readonly broader?:
-      | NamedNode
-      | skos_Concept.Discriminated
-      | (keyof $DefaultNamespaceT & string)
-      | readonly (
-          | NamedNode
-          | skos_Concept.Discriminated
-          | (keyof $DefaultNamespaceT & string)
-        )[];
     readonly definition?: string | Literal | readonly (string | Literal)[];
     readonly deprecated?: boolean | Maybe<boolean>;
     readonly hiddenLabels?: string | Literal | readonly (string | Literal)[];
@@ -1777,21 +1297,21 @@ export namespace skos_Concept {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters: skos_Concept.CreateParameters<$DefaultNamespaceT>,
-  ) => skos_Concept.Discriminated = (parameters) =>
+    parameters: skos_BaseResource.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_BaseResource.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
-  export type Discriminated = skos_Concept & {
-    readonly termType: "skos_Concept";
+  export type Discriminated = skos_BaseResource & {
+    readonly termType: "skos_BaseResource";
   };
 
   export namespace Discriminated {
     export const is: $TypeGuardFunction<Discriminated> = (
       value,
     ): value is Discriminated =>
-      skos_Concept.is(value) &&
+      skos_BaseResource.is(value) &&
       "termType" in value &&
-      value["termType"] === "skos_Concept";
+      value["termType"] === "skos_BaseResource";
   }
 
   export type Identifier = NamedNode;
@@ -1799,9 +1319,9 @@ export namespace skos_Concept {
     export const parse = $NamedNode.parse;
   }
 
-  export const is: $TypeGuardFunction<skos_Concept> = (
+  export const is: $TypeGuardFunction<skos_BaseResource> = (
     value: unknown,
-  ): value is skos_Concept =>
+  ): value is skos_BaseResource =>
     typeof value === "object" &&
     value !== null &&
     "$identifier" in value &&
@@ -1809,14 +1329,6 @@ export namespace skos_Concept {
     $NamedNode.is(value["$identifier"]()) &&
     "altLabels" in value &&
     $Array.is(rdfx_LangStringOrString.is)(value["altLabels"]) &&
-    "broader" in value &&
-    $Array.is(
-      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
-        $NamedNode.is(value) ||
-        skos_Concept.is(value)) satisfies $TypeGuardFunction<
-        NamedNode | skos_Concept.Discriminated
-      >,
-    )(value["broader"]) &&
     "definition" in value &&
     $Array.is(rdfx_LangStringOrString.is)(value["definition"]) &&
     "deprecated" in value &&
@@ -1852,33 +1364,6 @@ export namespace skos_Concept {
           return {
             get itemType() {
               return rdfx_LangStringOrString.schema;
-            },
-            kind: "Set",
-          } as const;
-        },
-      } as const,
-      broader: {
-        kind: "Shacl",
-        path: dataFactory.namedNode(
-          "http://www.w3.org/2004/02/skos/core#broader",
-        ),
-        get type() {
-          return {
-            get itemType() {
-              return {
-                kind: "DiscriminatedUnion",
-                labels: { name: ["broader"] },
-                members: {
-                  NamedNode: {
-                    discriminantValues: ["NamedNode"],
-                    type: { kind: "Iri" } as const,
-                  },
-                  skos_Concept: {
-                    discriminantValues: ["skos_Concept"],
-                    type: skos_Concept.schema,
-                  },
-                },
-              } as const;
             },
             kind: "Set",
           } as const;
@@ -1955,6 +1440,923 @@ export namespace skos_Concept {
         type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
       } as const,
     },
+  } as const;
+
+  export type Schema = typeof schema;
+
+  export const toRdfResource: $ToRdfResourceFunction<
+    skos_BaseResource.Identifier,
+    skos_BaseResource
+  > = $wrap_ToRdfResourceFunction<
+    skos_BaseResource.Identifier,
+    skos_BaseResource
+  >(skos_BaseResource._toRdfResource);
+
+  export const toRdfResourceValues: $ToRdfResourceValuesFunction<
+    skos_BaseResource,
+    NamedNode
+  > = (value, options) => [
+    skos_BaseResource.toRdfResource(value, {
+      graph: options.graph,
+      resourceSet: options.resourceSet,
+    }).identifier,
+  ];
+
+  export const toStringRecord: $ToStringRecordFunction<
+    Pick<skos_BaseResource, "$identifier">
+  > = (_skosBaseResource) =>
+    $compactRecord({ $identifier: _skosBaseResource.$identifier().toString() });
+}
+
+export type skos_OrderedCollection = skos_BaseResource &
+  skos_OrderedCollectionDifferentia;
+
+export namespace skos_OrderedCollection {
+  export const _toRdfResource: $_ToRdfResourceFunction<
+    skos_OrderedCollection.Identifier,
+    skos_OrderedCollection
+  > = (parameters) => {
+    skos_BaseResource._toRdfResource(parameters);
+    skos_OrderedCollectionDifferentia._toRdfResource(parameters);
+  };
+
+  export const $toString: $ToStringFunction<skos_OrderedCollection> = (value) =>
+    JSON.stringify([
+      skos_BaseResource.$toString(value),
+      skos_OrderedCollectionDifferentia.$toString(value),
+    ]);
+
+  export const create: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_OrderedCollection.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_OrderedCollection.Discriminated> = (parameters) =>
+    skos_BaseResource
+      .create(parameters)
+      .chain((member0) =>
+        skos_OrderedCollectionDifferentia.create(parameters).map((member1) => ({
+          ...member0,
+          ...member1,
+          termType: "skos_OrderedCollection" as const,
+        })),
+      )
+      .map((object) =>
+        $monkeyPatchObject(object, {
+          $toString: skos_OrderedCollection.$toString,
+        }),
+      );
+
+  export type CreateParameters<
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  > = skos_BaseResource.CreateParameters<$DefaultNamespaceT> &
+    skos_OrderedCollectionDifferentia.CreateParameters<$DefaultNamespaceT>;
+
+  export const createUnsafe: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_OrderedCollection.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_OrderedCollection.Discriminated = (parameters) =>
+    create(parameters).unsafeCoerce();
+
+  export type Discriminated = skos_OrderedCollection & {
+    readonly termType: "skos_OrderedCollection";
+  };
+
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_OrderedCollection.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_OrderedCollection";
+  }
+
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_OrderedCollection> = (
+    value: unknown,
+  ): value is skos_OrderedCollection.Discriminated =>
+    skos_BaseResource.is(value) && skos_OrderedCollectionDifferentia.is(value);
+
+  export const schema = {
+    kind: "ObjectIntersection",
+    members: [
+      skos_BaseResource.schema,
+      skos_OrderedCollectionDifferentia.schema,
+    ] as const,
+    shaclTypes: [
+      dataFactory.namedNode(
+        "http://www.w3.org/2004/02/skos/core#OrderedCollection",
+      ),
+    ],
+  } as const;
+
+  export type Schema = typeof schema;
+
+  export const toRdfResource: $ToRdfResourceFunction<
+    skos_OrderedCollection.Identifier,
+    skos_OrderedCollection
+  > = $wrap_ToRdfResourceFunction<
+    skos_OrderedCollection.Identifier,
+    skos_OrderedCollection
+  >(skos_OrderedCollection._toRdfResource);
+
+  export const toRdfResourceValues: $ToRdfResourceValuesFunction<
+    skos_OrderedCollection,
+    NamedNode
+  > = (value, options) => [
+    skos_OrderedCollection.toRdfResource(value, {
+      graph: options.graph,
+      resourceSet: options.resourceSet,
+    }).identifier,
+  ];
+}
+
+type skos_ConceptSchemeDifferentia = {
+  readonly $identifier: () => skos_ConceptSchemeDifferentia.Identifier;
+
+  readonly concepts: readonly (NamedNode | skos_Concept.Discriminated)[];
+
+  readonly topConcepts: readonly (NamedNode | skos_Concept.Discriminated)[];
+
+  readonly versionInfo: Maybe<string>;
+};
+
+namespace skos_ConceptSchemeDifferentia {
+  export const _toRdfResource: $_ToRdfResourceFunction<
+    skos_ConceptSchemeDifferentia.Identifier,
+    skos_ConceptSchemeDifferentia
+  > = (parameters) => {
+    if (!parameters.ignoreRdfType) {
+      parameters.resource.add(
+        $rdf_type,
+        skos_ConceptSchemeDifferentia.schema.shaclTypes,
+        parameters.graph,
+      );
+    }
+    parameters.resource.add(
+      skos_ConceptSchemeDifferentia.schema.properties.concepts.path,
+      parameters.object.concepts.flatMap((item) =>
+        ((value, _options): NamedNode[] => {
+          if (value["termType"] === "NamedNode") {
+            return [value];
+          }
+          if (value["termType"] === "skos_Concept") {
+            return skos_Concept.toRdfResourceValues(value, {
+              graph: _options.graph,
+              propertyPath: _options.propertyPath,
+              resource: _options.resource,
+              resourceSet: _options.resourceSet,
+            });
+          }
+
+          throw new Error("unable to serialize to RDF");
+        })(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath:
+            skos_ConceptSchemeDifferentia.schema.properties.concepts.path,
+        }),
+      ),
+      parameters.graph,
+    );
+    parameters.resource.add(
+      skos_ConceptSchemeDifferentia.schema.properties.topConcepts.path,
+      parameters.object.topConcepts.flatMap((item) =>
+        ((value, _options): NamedNode[] => {
+          if (value["termType"] === "NamedNode") {
+            return [value];
+          }
+          if (value["termType"] === "skos_Concept") {
+            return skos_Concept.toRdfResourceValues(value, {
+              graph: _options.graph,
+              propertyPath: _options.propertyPath,
+              resource: _options.resource,
+              resourceSet: _options.resourceSet,
+            });
+          }
+
+          throw new Error("unable to serialize to RDF");
+        })(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath:
+            skos_ConceptSchemeDifferentia.schema.properties.topConcepts.path,
+        }),
+      ),
+      parameters.graph,
+    );
+    parameters.resource.add(
+      skos_ConceptSchemeDifferentia.schema.properties.versionInfo.path,
+      parameters.object.versionInfo
+        .toList()
+        .flatMap((value) => [$literalFactory.string(value)]),
+      parameters.graph,
+    );
+    return parameters.resource;
+  };
+
+  export const $toString: $ToStringFunction<
+    Pick<skos_ConceptSchemeDifferentia, "$identifier">
+  > = (_skosConceptSchemeDifferentia) =>
+    `skos_ConceptSchemeDifferentia(${JSON.stringify(
+      skos_ConceptSchemeDifferentia.toStringRecord(
+        _skosConceptSchemeDifferentia,
+      ),
+    )})`;
+
+  export const create: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_ConceptSchemeDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_ConceptSchemeDifferentia.Discriminated> = (
+    parameters,
+  ) =>
+    $sequenceRecord({
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      termType: Right("skos_ConceptSchemeDifferentia" as const),
+      concepts: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | skos_Concept.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.concepts, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptSchemeDifferentia.schema.properties.concepts.type,
+            value,
+          ),
+        ),
+      topConcepts: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | skos_Concept.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.topConcepts, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptSchemeDifferentia.schema.properties.topConcepts.type,
+            value,
+          ),
+        ),
+      versionInfo: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.versionInfo, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            skos_ConceptSchemeDifferentia.schema.properties.versionInfo.type,
+            value,
+          ),
+        ),
+    }).map((object) =>
+      $monkeyPatchObject(object, {
+        $toString: skos_ConceptSchemeDifferentia.$toString,
+      }),
+    );
+
+  export type CreateParameters<
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  > = {
+    readonly $defaultNamespace?: $DefaultNamespaceT;
+    readonly $identifier:
+      | (() => skos_ConceptSchemeDifferentia.Identifier)
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
+    readonly concepts?:
+      | NamedNode
+      | skos_Concept.Discriminated
+      | (keyof $DefaultNamespaceT & string)
+      | readonly (
+          | NamedNode
+          | skos_Concept.Discriminated
+          | (keyof $DefaultNamespaceT & string)
+        )[];
+    readonly topConcepts?:
+      | NamedNode
+      | skos_Concept.Discriminated
+      | (keyof $DefaultNamespaceT & string)
+      | readonly (
+          | NamedNode
+          | skos_Concept.Discriminated
+          | (keyof $DefaultNamespaceT & string)
+        )[];
+    readonly versionInfo?: string | Maybe<string>;
+  };
+
+  export const createUnsafe: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_ConceptSchemeDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_ConceptSchemeDifferentia.Discriminated = (parameters) =>
+    create(parameters).unsafeCoerce();
+
+  export type Discriminated = skos_ConceptSchemeDifferentia & {
+    readonly termType: "skos_ConceptSchemeDifferentia";
+  };
+
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_ConceptSchemeDifferentia.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_ConceptSchemeDifferentia";
+  }
+
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_ConceptSchemeDifferentia> = (
+    value: unknown,
+  ): value is skos_ConceptSchemeDifferentia =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "concepts" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
+        $NamedNode.is(value) ||
+        skos_Concept.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | skos_Concept.Discriminated
+      >,
+    )(value["concepts"]) &&
+    "topConcepts" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
+        $NamedNode.is(value) ||
+        skos_Concept.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | skos_Concept.Discriminated
+      >,
+    )(value["topConcepts"]) &&
+    "versionInfo" in value &&
+    $Maybe.is($String.is)(value["versionInfo"]);
+
+  export const schema = {
+    kind: "Object",
+    properties: {
+      $identifier: {
+        kind: "Identifier",
+        type: { kind: "Iri" } as const,
+      } as const,
+      concepts: {
+        kind: "Shacl",
+        path: {
+          path: dataFactory.namedNode(
+            "http://www.w3.org/2004/02/skos/core#inScheme",
+          ),
+          termType: "InversePath",
+        },
+        get type() {
+          return {
+            get itemType() {
+              return {
+                kind: "DiscriminatedUnion",
+                labels: { name: ["concepts"] },
+                members: {
+                  NamedNode: {
+                    discriminantValues: ["NamedNode"],
+                    type: { kind: "Iri" } as const,
+                  },
+                  skos_Concept: {
+                    discriminantValues: ["skos_Concept"],
+                    type: skos_Concept.schema,
+                  },
+                },
+              } as const;
+            },
+            kind: "Set",
+          } as const;
+        },
+      } as const,
+      topConcepts: {
+        kind: "Shacl",
+        path: {
+          path: dataFactory.namedNode(
+            "http://www.w3.org/2004/02/skos/core#topConceptOf",
+          ),
+          termType: "InversePath",
+        },
+        get type() {
+          return {
+            get itemType() {
+              return {
+                kind: "DiscriminatedUnion",
+                labels: { name: ["topConcepts"] },
+                members: {
+                  NamedNode: {
+                    discriminantValues: ["NamedNode"],
+                    type: { kind: "Iri" } as const,
+                  },
+                  skos_Concept: {
+                    discriminantValues: ["skos_Concept"],
+                    type: skos_Concept.schema,
+                  },
+                },
+              } as const;
+            },
+            kind: "Set",
+          } as const;
+        },
+      } as const,
+      versionInfo: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2002/07/owl#versionInfo",
+        ),
+        type: {
+          itemType: { datatype: $xsd_string, kind: "String" } as const,
+          kind: "Option",
+        } as const,
+      } as const,
+    },
+    shaclTypes: [
+      dataFactory.namedNode(
+        "http://www.w3.org/2004/02/skos/core#ConceptScheme",
+      ),
+    ],
+  } as const;
+
+  export type Schema = typeof schema;
+
+  export const toRdfResource: $ToRdfResourceFunction<
+    skos_ConceptSchemeDifferentia.Identifier,
+    skos_ConceptSchemeDifferentia
+  > = $wrap_ToRdfResourceFunction<
+    skos_ConceptSchemeDifferentia.Identifier,
+    skos_ConceptSchemeDifferentia
+  >(skos_ConceptSchemeDifferentia._toRdfResource);
+
+  export const toRdfResourceValues: $ToRdfResourceValuesFunction<
+    skos_ConceptSchemeDifferentia,
+    NamedNode
+  > = (value, options) => [
+    skos_ConceptSchemeDifferentia.toRdfResource(value, {
+      graph: options.graph,
+      resourceSet: options.resourceSet,
+    }).identifier,
+  ];
+
+  export const toStringRecord: $ToStringRecordFunction<
+    Pick<skos_ConceptSchemeDifferentia, "$identifier">
+  > = (_skosConceptSchemeDifferentia) =>
+    $compactRecord({
+      $identifier: _skosConceptSchemeDifferentia.$identifier().toString(),
+    });
+}
+
+export type skos_ConceptScheme = skos_BaseResource &
+  skos_ConceptSchemeDifferentia;
+
+export namespace skos_ConceptScheme {
+  export const _toRdfResource: $_ToRdfResourceFunction<
+    skos_ConceptScheme.Identifier,
+    skos_ConceptScheme
+  > = (parameters) => {
+    skos_BaseResource._toRdfResource(parameters);
+    skos_ConceptSchemeDifferentia._toRdfResource(parameters);
+  };
+
+  export const $toString: $ToStringFunction<skos_ConceptScheme> = (value) =>
+    JSON.stringify([
+      skos_BaseResource.$toString(value),
+      skos_ConceptSchemeDifferentia.$toString(value),
+    ]);
+
+  export const create: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_ConceptScheme.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_ConceptScheme.Discriminated> = (parameters) =>
+    skos_BaseResource
+      .create(parameters)
+      .chain((member0) =>
+        skos_ConceptSchemeDifferentia.create(parameters).map((member1) => ({
+          ...member0,
+          ...member1,
+          termType: "skos_ConceptScheme" as const,
+        })),
+      )
+      .map((object) =>
+        $monkeyPatchObject(object, { $toString: skos_ConceptScheme.$toString }),
+      );
+
+  export type CreateParameters<
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  > = skos_BaseResource.CreateParameters<$DefaultNamespaceT> &
+    skos_ConceptSchemeDifferentia.CreateParameters<$DefaultNamespaceT>;
+
+  export const createUnsafe: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_ConceptScheme.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_ConceptScheme.Discriminated = (parameters) =>
+    create(parameters).unsafeCoerce();
+
+  export type Discriminated = skos_ConceptScheme & {
+    readonly termType: "skos_ConceptScheme";
+  };
+
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_ConceptScheme.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_ConceptScheme";
+  }
+
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_ConceptScheme> = (
+    value: unknown,
+  ): value is skos_ConceptScheme.Discriminated =>
+    skos_BaseResource.is(value) && skos_ConceptSchemeDifferentia.is(value);
+
+  export const schema = {
+    kind: "ObjectIntersection",
+    members: [
+      skos_BaseResource.schema,
+      skos_ConceptSchemeDifferentia.schema,
+    ] as const,
+    shaclTypes: [
+      dataFactory.namedNode(
+        "http://www.w3.org/2004/02/skos/core#ConceptScheme",
+      ),
+    ],
+  } as const;
+
+  export type Schema = typeof schema;
+
+  export const toRdfResource: $ToRdfResourceFunction<
+    skos_ConceptScheme.Identifier,
+    skos_ConceptScheme
+  > = $wrap_ToRdfResourceFunction<
+    skos_ConceptScheme.Identifier,
+    skos_ConceptScheme
+  >(skos_ConceptScheme._toRdfResource);
+
+  export const toRdfResourceValues: $ToRdfResourceValuesFunction<
+    skos_ConceptScheme,
+    NamedNode
+  > = (value, options) => [
+    skos_ConceptScheme.toRdfResource(value, {
+      graph: options.graph,
+      resourceSet: options.resourceSet,
+    }).identifier,
+  ];
+}
+
+type skos_ConceptDifferentia = {
+  readonly $identifier: () => skos_ConceptDifferentia.Identifier;
+
+  readonly broader: readonly (NamedNode | skos_Concept.Discriminated)[];
+};
+
+namespace skos_ConceptDifferentia {
+  export const _toRdfResource: $_ToRdfResourceFunction<
+    skos_ConceptDifferentia.Identifier,
+    skos_ConceptDifferentia
+  > = (parameters) => {
+    if (!parameters.ignoreRdfType) {
+      parameters.resource.add(
+        $rdf_type,
+        skos_ConceptDifferentia.schema.shaclTypes,
+        parameters.graph,
+      );
+    }
+    parameters.resource.add(
+      skos_ConceptDifferentia.schema.properties.broader.path,
+      parameters.object.broader.flatMap((item) =>
+        ((value, _options): NamedNode[] => {
+          if (value["termType"] === "NamedNode") {
+            return [value];
+          }
+          if (value["termType"] === "skos_Concept") {
+            return skos_Concept.toRdfResourceValues(value, {
+              graph: _options.graph,
+              propertyPath: _options.propertyPath,
+              resource: _options.resource,
+              resourceSet: _options.resourceSet,
+            });
+          }
+
+          throw new Error("unable to serialize to RDF");
+        })(item, {
+          ignoreRdfType: parameters.ignoreRdfType,
+          graph: parameters.graph,
+          resource: parameters.resource,
+          resourceSet: parameters.resourceSet,
+          propertyPath: skos_ConceptDifferentia.schema.properties.broader.path,
+        }),
+      ),
+      parameters.graph,
+    );
+    return parameters.resource;
+  };
+
+  export const $toString: $ToStringFunction<
+    Pick<skos_ConceptDifferentia, "$identifier">
+  > = (_skosConceptDifferentia) =>
+    `skos_ConceptDifferentia(${JSON.stringify(skos_ConceptDifferentia.toStringRecord(_skosConceptDifferentia))})`;
+
+  export const create: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_ConceptDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_ConceptDifferentia.Discriminated> = (parameters) =>
+    $sequenceRecord({
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      termType: Right("skos_ConceptDifferentia" as const),
+      broader: $Set
+        .fromJsScalar(
+          <$DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder>(
+            value:
+              | NamedNode
+              | skos_Concept.Discriminated
+              | (keyof $DefaultNamespaceT & string),
+            options: { defaultNamespace: $DefaultNamespaceT | undefined },
+          ): Either<Error, NamedNode | skos_Concept.Discriminated> => {
+            switch (typeof value) {
+              case "object":
+                return Either.of(value);
+              case "string":
+                return $NamedNode.fromJs(value, options);
+              default:
+                value satisfies never;
+                throw new Error("should never reach this point");
+            }
+          },
+        )(parameters.broader, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_ConceptDifferentia.schema.properties.broader.type,
+            value,
+          ),
+        ),
+    }).map((object) =>
+      $monkeyPatchObject(object, {
+        $toString: skos_ConceptDifferentia.$toString,
+      }),
+    );
+
+  export type CreateParameters<
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  > = {
+    readonly $defaultNamespace?: $DefaultNamespaceT;
+    readonly $identifier:
+      | (() => skos_ConceptDifferentia.Identifier)
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
+    readonly broader?:
+      | NamedNode
+      | skos_Concept.Discriminated
+      | (keyof $DefaultNamespaceT & string)
+      | readonly (
+          | NamedNode
+          | skos_Concept.Discriminated
+          | (keyof $DefaultNamespaceT & string)
+        )[];
+  };
+
+  export const createUnsafe: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_ConceptDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_ConceptDifferentia.Discriminated = (parameters) =>
+    create(parameters).unsafeCoerce();
+
+  export type Discriminated = skos_ConceptDifferentia & {
+    readonly termType: "skos_ConceptDifferentia";
+  };
+
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_ConceptDifferentia.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_ConceptDifferentia";
+  }
+
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_ConceptDifferentia> = (
+    value: unknown,
+  ): value is skos_ConceptDifferentia =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "broader" in value &&
+    $Array.is(
+      ((value: unknown): value is NamedNode | skos_Concept.Discriminated =>
+        $NamedNode.is(value) ||
+        skos_Concept.is(value)) satisfies $TypeGuardFunction<
+        NamedNode | skos_Concept.Discriminated
+      >,
+    )(value["broader"]);
+
+  export const schema = {
+    kind: "Object",
+    properties: {
+      $identifier: {
+        kind: "Identifier",
+        type: { kind: "Iri" } as const,
+      } as const,
+      broader: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2004/02/skos/core#broader",
+        ),
+        get type() {
+          return {
+            get itemType() {
+              return {
+                kind: "DiscriminatedUnion",
+                labels: { name: ["broader"] },
+                members: {
+                  NamedNode: {
+                    discriminantValues: ["NamedNode"],
+                    type: { kind: "Iri" } as const,
+                  },
+                  skos_Concept: {
+                    discriminantValues: ["skos_Concept"],
+                    type: skos_Concept.schema,
+                  },
+                },
+              } as const;
+            },
+            kind: "Set",
+          } as const;
+        },
+      } as const,
+    },
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/2004/02/skos/core#Concept"),
+    ],
+  } as const;
+
+  export type Schema = typeof schema;
+
+  export const toRdfResource: $ToRdfResourceFunction<
+    skos_ConceptDifferentia.Identifier,
+    skos_ConceptDifferentia
+  > = $wrap_ToRdfResourceFunction<
+    skos_ConceptDifferentia.Identifier,
+    skos_ConceptDifferentia
+  >(skos_ConceptDifferentia._toRdfResource);
+
+  export const toRdfResourceValues: $ToRdfResourceValuesFunction<
+    skos_ConceptDifferentia,
+    NamedNode
+  > = (value, options) => [
+    skos_ConceptDifferentia.toRdfResource(value, {
+      graph: options.graph,
+      resourceSet: options.resourceSet,
+    }).identifier,
+  ];
+
+  export const toStringRecord: $ToStringRecordFunction<
+    Pick<skos_ConceptDifferentia, "$identifier">
+  > = (_skosConceptDifferentia) =>
+    $compactRecord({
+      $identifier: _skosConceptDifferentia.$identifier().toString(),
+    });
+}
+
+export type skos_Concept = skos_BaseResource & skos_ConceptDifferentia;
+
+export namespace skos_Concept {
+  export const _toRdfResource: $_ToRdfResourceFunction<
+    skos_Concept.Identifier,
+    skos_Concept
+  > = (parameters) => {
+    skos_BaseResource._toRdfResource(parameters);
+    skos_ConceptDifferentia._toRdfResource(parameters);
+  };
+
+  export const $toString: $ToStringFunction<skos_Concept> = (value) =>
+    JSON.stringify([
+      skos_BaseResource.$toString(value),
+      skos_ConceptDifferentia.$toString(value),
+    ]);
+
+  export const create: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_Concept.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_Concept.Discriminated> = (parameters) =>
+    skos_BaseResource
+      .create(parameters)
+      .chain((member0) =>
+        skos_ConceptDifferentia.create(parameters).map((member1) => ({
+          ...member0,
+          ...member1,
+          termType: "skos_Concept" as const,
+        })),
+      )
+      .map((object) =>
+        $monkeyPatchObject(object, { $toString: skos_Concept.$toString }),
+      );
+
+  export type CreateParameters<
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  > = skos_BaseResource.CreateParameters<$DefaultNamespaceT> &
+    skos_ConceptDifferentia.CreateParameters<$DefaultNamespaceT>;
+
+  export const createUnsafe: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_Concept.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_Concept.Discriminated = (parameters) =>
+    create(parameters).unsafeCoerce();
+
+  export type Discriminated = skos_Concept & {
+    readonly termType: "skos_Concept";
+  };
+
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_Concept.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_Concept";
+  }
+
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_Concept> = (
+    value: unknown,
+  ): value is skos_Concept.Discriminated =>
+    skos_BaseResource.is(value) && skos_ConceptDifferentia.is(value);
+
+  export const schema = {
+    kind: "ObjectIntersection",
+    members: [
+      skos_BaseResource.schema,
+      skos_ConceptDifferentia.schema,
+    ] as const,
     shaclTypes: [
       dataFactory.namedNode("http://www.w3.org/2004/02/skos/core#Concept"),
     ],
@@ -1978,11 +2380,264 @@ export namespace skos_Concept {
       resourceSet: options.resourceSet,
     }).identifier,
   ];
+}
+
+type skos_CollectionDifferentia = {
+  readonly $identifier: () => skos_CollectionDifferentia.Identifier;
+
+  readonly members: readonly NamedNode[];
+};
+
+namespace skos_CollectionDifferentia {
+  export const _toRdfResource: $_ToRdfResourceFunction<
+    skos_CollectionDifferentia.Identifier,
+    skos_CollectionDifferentia
+  > = (parameters) => {
+    if (!parameters.ignoreRdfType) {
+      parameters.resource.add(
+        $rdf_type,
+        skos_CollectionDifferentia.schema.shaclTypes,
+        parameters.graph,
+      );
+    }
+    parameters.resource.add(
+      skos_CollectionDifferentia.schema.properties.members.path,
+      parameters.object.members.flatMap((item) => [item]),
+      parameters.graph,
+    );
+    return parameters.resource;
+  };
+
+  export const $toString: $ToStringFunction<
+    Pick<skos_CollectionDifferentia, "$identifier">
+  > = (_skosCollectionDifferentia) =>
+    `skos_CollectionDifferentia(${JSON.stringify(
+      skos_CollectionDifferentia.toStringRecord(_skosCollectionDifferentia),
+    )})`;
+
+  export const create: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_CollectionDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_CollectionDifferentia.Discriminated> = (parameters) =>
+    $sequenceRecord({
+      $identifier: $NamedNode.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      termType: Right("skos_CollectionDifferentia" as const),
+      members: $Set
+        .fromJsScalar($NamedNode.fromJs)(parameters.members, {
+          defaultNamespace: parameters.$defaultNamespace,
+        })
+        .chain((value) =>
+          $Array.validate($identityValidationFunction)(
+            skos_CollectionDifferentia.schema.properties.members.type,
+            value,
+          ),
+        ),
+    }).map((object) =>
+      $monkeyPatchObject(object, {
+        $toString: skos_CollectionDifferentia.$toString,
+      }),
+    );
+
+  export type CreateParameters<
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  > = {
+    readonly $defaultNamespace?: $DefaultNamespaceT;
+    readonly $identifier:
+      | (() => skos_CollectionDifferentia.Identifier)
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode;
+    readonly members?:
+      | (keyof $DefaultNamespaceT & string)
+      | NamedNode
+      | readonly ((keyof $DefaultNamespaceT & string) | NamedNode)[];
+  };
+
+  export const createUnsafe: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_CollectionDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_CollectionDifferentia.Discriminated = (parameters) =>
+    create(parameters).unsafeCoerce();
+
+  export type Discriminated = skos_CollectionDifferentia & {
+    readonly termType: "skos_CollectionDifferentia";
+  };
+
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_CollectionDifferentia.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_CollectionDifferentia";
+  }
+
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_CollectionDifferentia> = (
+    value: unknown,
+  ): value is skos_CollectionDifferentia =>
+    typeof value === "object" &&
+    value !== null &&
+    "$identifier" in value &&
+    typeof value["$identifier"] === "function" &&
+    $NamedNode.is(value["$identifier"]()) &&
+    "members" in value &&
+    $Array.is($NamedNode.is)(value["members"]);
+
+  export const schema = {
+    kind: "Object",
+    properties: {
+      $identifier: {
+        kind: "Identifier",
+        type: { kind: "Iri" } as const,
+      } as const,
+      members: {
+        kind: "Shacl",
+        path: dataFactory.namedNode(
+          "http://www.w3.org/2004/02/skos/core#member",
+        ),
+        type: { itemType: { kind: "Iri" } as const, kind: "Set" } as const,
+      } as const,
+    },
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/2004/02/skos/core#Collection"),
+    ],
+  } as const;
+
+  export type Schema = typeof schema;
+
+  export const toRdfResource: $ToRdfResourceFunction<
+    skos_CollectionDifferentia.Identifier,
+    skos_CollectionDifferentia
+  > = $wrap_ToRdfResourceFunction<
+    skos_CollectionDifferentia.Identifier,
+    skos_CollectionDifferentia
+  >(skos_CollectionDifferentia._toRdfResource);
+
+  export const toRdfResourceValues: $ToRdfResourceValuesFunction<
+    skos_CollectionDifferentia,
+    NamedNode
+  > = (value, options) => [
+    skos_CollectionDifferentia.toRdfResource(value, {
+      graph: options.graph,
+      resourceSet: options.resourceSet,
+    }).identifier,
+  ];
 
   export const toStringRecord: $ToStringRecordFunction<
-    Pick<skos_Concept, "$identifier">
-  > = (_skosConcept) =>
-    $compactRecord({ $identifier: _skosConcept.$identifier().toString() });
+    Pick<skos_CollectionDifferentia, "$identifier">
+  > = (_skosCollectionDifferentia) =>
+    $compactRecord({
+      $identifier: _skosCollectionDifferentia.$identifier().toString(),
+    });
+}
+
+export type skos_Collection = skos_BaseResource & skos_CollectionDifferentia;
+
+export namespace skos_Collection {
+  export const _toRdfResource: $_ToRdfResourceFunction<
+    skos_Collection.Identifier,
+    skos_Collection
+  > = (parameters) => {
+    skos_BaseResource._toRdfResource(parameters);
+    skos_CollectionDifferentia._toRdfResource(parameters);
+  };
+
+  export const $toString: $ToStringFunction<skos_Collection> = (value) =>
+    JSON.stringify([
+      skos_BaseResource.$toString(value),
+      skos_CollectionDifferentia.$toString(value),
+    ]);
+
+  export const create: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_Collection.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, skos_Collection.Discriminated> = (parameters) =>
+    skos_BaseResource
+      .create(parameters)
+      .chain((member0) =>
+        skos_CollectionDifferentia.create(parameters).map((member1) => ({
+          ...member0,
+          ...member1,
+          termType: "skos_Collection" as const,
+        })),
+      )
+      .map((object) =>
+        $monkeyPatchObject(object, { $toString: skos_Collection.$toString }),
+      );
+
+  export type CreateParameters<
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  > = skos_BaseResource.CreateParameters<$DefaultNamespaceT> &
+    skos_CollectionDifferentia.CreateParameters<$DefaultNamespaceT>;
+
+  export const createUnsafe: <
+    $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
+  >(
+    parameters: skos_Collection.CreateParameters<$DefaultNamespaceT>,
+  ) => skos_Collection.Discriminated = (parameters) =>
+    create(parameters).unsafeCoerce();
+
+  export type Discriminated = skos_Collection & {
+    readonly termType: "skos_Collection";
+  };
+
+  export namespace Discriminated {
+    export const is: $TypeGuardFunction<Discriminated> = (
+      value,
+    ): value is Discriminated =>
+      skos_Collection.is(value) &&
+      "termType" in value &&
+      value["termType"] === "skos_Collection";
+  }
+
+  export type Identifier = NamedNode;
+  export namespace Identifier {
+    export const parse = $NamedNode.parse;
+  }
+
+  export const is: $TypeGuardFunction<skos_Collection> = (
+    value: unknown,
+  ): value is skos_Collection.Discriminated =>
+    skos_BaseResource.is(value) && skos_CollectionDifferentia.is(value);
+
+  export const schema = {
+    kind: "ObjectIntersection",
+    members: [
+      skos_BaseResource.schema,
+      skos_CollectionDifferentia.schema,
+    ] as const,
+    shaclTypes: [
+      dataFactory.namedNode("http://www.w3.org/2004/02/skos/core#Collection"),
+    ],
+  } as const;
+
+  export type Schema = typeof schema;
+
+  export const toRdfResource: $ToRdfResourceFunction<
+    skos_Collection.Identifier,
+    skos_Collection
+  > = $wrap_ToRdfResourceFunction<skos_Collection.Identifier, skos_Collection>(
+    skos_Collection._toRdfResource,
+  );
+
+  export const toRdfResourceValues: $ToRdfResourceValuesFunction<
+    skos_Collection,
+    NamedNode
+  > = (value, options) => [
+    skos_Collection.toRdfResource(value, {
+      graph: options.graph,
+      resourceSet: options.resourceSet,
+    }).identifier,
+  ];
 }
 
 /**
@@ -2412,8 +3067,8 @@ export namespace shaclmate_OperationOutputHttpBinding {
   ) => $compactRecord({});
 }
 
-export type ShaclmateOperationOutputSpecificProperties = {
-  readonly $identifier: () => ShaclmateOperationOutputSpecificProperties.Identifier;
+export type ShaclmateOperationOutputDifferentia = {
+  readonly $identifier: () => ShaclmateOperationOutputDifferentia.Identifier;
 
   /**
    * HTTP binding for the operation output.
@@ -2421,14 +3076,13 @@ export type ShaclmateOperationOutputSpecificProperties = {
   readonly httpBinding: Maybe<shaclmate_OperationOutputHttpBinding>;
 };
 
-export namespace ShaclmateOperationOutputSpecificProperties {
+export namespace ShaclmateOperationOutputDifferentia {
   export const _toRdfResource: $_ToRdfResourceFunction<
-    ShaclmateOperationOutputSpecificProperties.Identifier,
-    ShaclmateOperationOutputSpecificProperties
+    ShaclmateOperationOutputDifferentia.Identifier,
+    ShaclmateOperationOutputDifferentia
   > = (parameters) => {
     parameters.resource.add(
-      ShaclmateOperationOutputSpecificProperties.schema.properties.httpBinding
-        .path,
+      ShaclmateOperationOutputDifferentia.schema.properties.httpBinding.path,
       parameters.object.httpBinding.toList().flatMap((value) =>
         shaclmate_OperationOutputHttpBinding.toRdfResourceValues(value, {
           ignoreRdfType: parameters.ignoreRdfType,
@@ -2436,8 +3090,8 @@ export namespace ShaclmateOperationOutputSpecificProperties {
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
           propertyPath:
-            ShaclmateOperationOutputSpecificProperties.schema.properties
-              .httpBinding.path,
+            ShaclmateOperationOutputDifferentia.schema.properties.httpBinding
+              .path,
         }),
       ),
       parameters.graph,
@@ -2446,48 +3100,49 @@ export namespace ShaclmateOperationOutputSpecificProperties {
   };
 
   export const $toString: $ToStringFunction<
-    Pick<ShaclmateOperationOutputSpecificProperties, "$identifier">
-  > = (_shaclmateOperationOutputSpecificProperties) =>
-    `ShaclmateOperationOutputSpecificProperties(${JSON.stringify(
-      ShaclmateOperationOutputSpecificProperties.toStringRecord(
-        _shaclmateOperationOutputSpecificProperties,
+    Pick<ShaclmateOperationOutputDifferentia, "$identifier">
+  > = (_shaclmateOperationOutputDifferentia) =>
+    `ShaclmateOperationOutputDifferentia(${JSON.stringify(
+      ShaclmateOperationOutputDifferentia.toStringRecord(
+        _shaclmateOperationOutputDifferentia,
       ),
     )})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationOutputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, ShaclmateOperationOutputSpecificProperties.Discriminated> =
-    (parameters = {}) =>
-      $sequenceRecord({
-        $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
+    parameters?: ShaclmateOperationOutputDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, ShaclmateOperationOutputDifferentia.Discriminated> = (
+    parameters = {},
+  ) =>
+    $sequenceRecord({
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      termType: Right("ShaclmateOperationOutputDifferentia" as const),
+      httpBinding: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.httpBinding, {
           defaultNamespace: parameters.$defaultNamespace,
-        }),
-        termType: Right("ShaclmateOperationOutputSpecificProperties" as const),
-        httpBinding: $Maybe
-          .fromJs($identityFromJsFunction)(parameters.httpBinding, {
-            defaultNamespace: parameters.$defaultNamespace,
-          })
-          .chain((value) =>
-            $Maybe.validate($identityValidationFunction)(
-              ShaclmateOperationOutputSpecificProperties.schema.properties
-                .httpBinding.type,
-              value,
-            ),
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            ShaclmateOperationOutputDifferentia.schema.properties.httpBinding
+              .type,
+            value,
           ),
-      }).map((object) =>
-        $monkeyPatchObject(object, {
-          $toString: ShaclmateOperationOutputSpecificProperties.$toString,
-        }),
-      );
+        ),
+    }).map((object) =>
+      $monkeyPatchObject(object, {
+        $toString: ShaclmateOperationOutputDifferentia.$toString,
+      }),
+    );
 
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier?:
-      | (() => ShaclmateOperationOutputSpecificProperties.Identifier)
+      | (() => ShaclmateOperationOutputDifferentia.Identifier)
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
@@ -2499,22 +3154,21 @@ export namespace ShaclmateOperationOutputSpecificProperties {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationOutputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => ShaclmateOperationOutputSpecificProperties.Discriminated = (
-    parameters,
-  ) => create(parameters).unsafeCoerce();
+    parameters?: ShaclmateOperationOutputDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => ShaclmateOperationOutputDifferentia.Discriminated = (parameters) =>
+    create(parameters).unsafeCoerce();
 
-  export type Discriminated = ShaclmateOperationOutputSpecificProperties & {
-    readonly termType: "ShaclmateOperationOutputSpecificProperties";
+  export type Discriminated = ShaclmateOperationOutputDifferentia & {
+    readonly termType: "ShaclmateOperationOutputDifferentia";
   };
 
   export namespace Discriminated {
     export const is: $TypeGuardFunction<Discriminated> = (
       value,
     ): value is Discriminated =>
-      ShaclmateOperationOutputSpecificProperties.is(value) &&
+      ShaclmateOperationOutputDifferentia.is(value) &&
       "termType" in value &&
-      value["termType"] === "ShaclmateOperationOutputSpecificProperties";
+      value["termType"] === "ShaclmateOperationOutputDifferentia";
   }
 
   export type Identifier = $Identifier;
@@ -2522,9 +3176,9 @@ export namespace ShaclmateOperationOutputSpecificProperties {
     export const parse = $Identifier.parse;
   }
 
-  export const is: $TypeGuardFunction<
-    ShaclmateOperationOutputSpecificProperties
-  > = (value: unknown): value is ShaclmateOperationOutputSpecificProperties =>
+  export const is: $TypeGuardFunction<ShaclmateOperationOutputDifferentia> = (
+    value: unknown,
+  ): value is ShaclmateOperationOutputDifferentia =>
     typeof value === "object" &&
     value !== null &&
     "$identifier" in value &&
@@ -2560,35 +3214,35 @@ export namespace ShaclmateOperationOutputSpecificProperties {
   export type Schema = typeof schema;
 
   export const toRdfResource: $ToRdfResourceFunction<
-    ShaclmateOperationOutputSpecificProperties.Identifier,
-    ShaclmateOperationOutputSpecificProperties
+    ShaclmateOperationOutputDifferentia.Identifier,
+    ShaclmateOperationOutputDifferentia
   > = $wrap_ToRdfResourceFunction<
-    ShaclmateOperationOutputSpecificProperties.Identifier,
-    ShaclmateOperationOutputSpecificProperties
-  >(ShaclmateOperationOutputSpecificProperties._toRdfResource);
+    ShaclmateOperationOutputDifferentia.Identifier,
+    ShaclmateOperationOutputDifferentia
+  >(ShaclmateOperationOutputDifferentia._toRdfResource);
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
-    ShaclmateOperationOutputSpecificProperties,
+    ShaclmateOperationOutputDifferentia,
     BlankNode | NamedNode
   > = (value, options) => [
-    ShaclmateOperationOutputSpecificProperties.toRdfResource(value, {
+    ShaclmateOperationOutputDifferentia.toRdfResource(value, {
       graph: options.graph,
       resourceSet: options.resourceSet,
     }).identifier,
   ];
 
   export const toStringRecord: $ToStringRecordFunction<
-    Pick<ShaclmateOperationOutputSpecificProperties, "$identifier">
-  > = (_shaclmateOperationOutputSpecificProperties) =>
+    Pick<ShaclmateOperationOutputDifferentia, "$identifier">
+  > = (_shaclmateOperationOutputDifferentia) =>
     $compactRecord({
-      $identifier: _shaclmateOperationOutputSpecificProperties
+      $identifier: _shaclmateOperationOutputDifferentia
         .$identifier()
         .toString(),
     });
 }
 
-export type sh_PropertyShapeSpecificProperties = {
-  readonly $identifier: () => sh_PropertyShapeSpecificProperties.Identifier;
+export type sh_PropertyShapeDifferentia = {
+  readonly $identifier: () => sh_PropertyShapeDifferentia.Identifier;
 
   readonly defaultValue: Maybe<NamedNode | Literal>;
 
@@ -2634,25 +3288,25 @@ export type sh_PropertyShapeSpecificProperties = {
   readonly uniqueLang: Maybe<boolean>;
 };
 
-export namespace sh_PropertyShapeSpecificProperties {
+export namespace sh_PropertyShapeDifferentia {
   export const _toRdfResource: $_ToRdfResourceFunction<
-    sh_PropertyShapeSpecificProperties.Identifier,
-    sh_PropertyShapeSpecificProperties
+    sh_PropertyShapeDifferentia.Identifier,
+    sh_PropertyShapeDifferentia
   > = (parameters) => {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        sh_PropertyShapeSpecificProperties.schema.shaclTypes,
+        sh_PropertyShapeDifferentia.schema.shaclTypes,
         parameters.graph,
       );
     }
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.defaultValue.path,
+      sh_PropertyShapeDifferentia.schema.properties.defaultValue.path,
       parameters.object.defaultValue.toList(),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.description.path,
+      sh_PropertyShapeDifferentia.schema.properties.description.path,
       parameters.object.description.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
@@ -2660,31 +3314,30 @@ export namespace sh_PropertyShapeSpecificProperties {
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
           propertyPath:
-            sh_PropertyShapeSpecificProperties.schema.properties.description
-              .path,
+            sh_PropertyShapeDifferentia.schema.properties.description.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.disjoint.path,
+      sh_PropertyShapeDifferentia.schema.properties.disjoint.path,
       parameters.object.disjoint.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.display.path,
+      sh_PropertyShapeDifferentia.schema.properties.display.path,
       $strictEquals(parameters.object.display, false).isLeft()
         ? [$literalFactory.boolean(parameters.object.display, $xsd_boolean)]
         : [],
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.equals.path,
+      sh_PropertyShapeDifferentia.schema.properties.equals.path,
       parameters.object.equals.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.groups.path,
+      sh_PropertyShapeDifferentia.schema.properties.groups.path,
       parameters.object.groups.flatMap((item) =>
         ((value, _options): (NamedNode | BlankNode)[] => {
           if (value["termType"] === "NamedNode") {
@@ -2706,113 +3359,107 @@ export namespace sh_PropertyShapeSpecificProperties {
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
           propertyPath:
-            sh_PropertyShapeSpecificProperties.schema.properties.groups.path,
+            sh_PropertyShapeDifferentia.schema.properties.groups.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.jsonName.path,
+      sh_PropertyShapeDifferentia.schema.properties.jsonName.path,
       parameters.object.jsonName
         .toList()
         .flatMap((value) => [$literalFactory.string(value)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.lessThan.path,
+      sh_PropertyShapeDifferentia.schema.properties.lessThan.path,
       parameters.object.lessThan.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.lessThanOrEquals
-        .path,
+      sh_PropertyShapeDifferentia.schema.properties.lessThanOrEquals.path,
       parameters.object.lessThanOrEquals.flatMap((item) => [item]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.maxCount.path,
+      sh_PropertyShapeDifferentia.schema.properties.maxCount.path,
       parameters.object.maxCount
         .toList()
         .flatMap((value) => [$literalFactory.bigint(value, $xsd_integer)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.minCount.path,
+      sh_PropertyShapeDifferentia.schema.properties.minCount.path,
       parameters.object.minCount
         .toList()
         .flatMap((value) => [$literalFactory.bigint(value, $xsd_integer)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.name.path,
+      sh_PropertyShapeDifferentia.schema.properties.name.path,
       parameters.object.name.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath:
-            sh_PropertyShapeSpecificProperties.schema.properties.name.path,
+          propertyPath: sh_PropertyShapeDifferentia.schema.properties.name.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.order.path,
+      sh_PropertyShapeDifferentia.schema.properties.order.path,
       parameters.object.order
         .toList()
         .flatMap((value) => [$literalFactory.number(value, $xsd_double)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.path.path,
+      sh_PropertyShapeDifferentia.schema.properties.path.path,
       $PropertyPath.toRdfResourceValues(parameters.object.path, {
         ignoreRdfType: parameters.ignoreRdfType,
         graph: parameters.graph,
         resource: parameters.resource,
         resourceSet: parameters.resourceSet,
-        propertyPath:
-          sh_PropertyShapeSpecificProperties.schema.properties.path.path,
+        propertyPath: sh_PropertyShapeDifferentia.schema.properties.path.path,
       }),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.qualifiedMaxCount
-        .path,
+      sh_PropertyShapeDifferentia.schema.properties.qualifiedMaxCount.path,
       parameters.object.qualifiedMaxCount
         .toList()
         .flatMap((value) => [$literalFactory.bigint(value, $xsd_integer)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.qualifiedMinCount
-        .path,
+      sh_PropertyShapeDifferentia.schema.properties.qualifiedMinCount.path,
       parameters.object.qualifiedMinCount
         .toList()
         .flatMap((value) => [$literalFactory.bigint(value, $xsd_integer)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.qualifiedValueShape
-        .path,
+      sh_PropertyShapeDifferentia.schema.properties.qualifiedValueShape.path,
       parameters.object.qualifiedValueShape.toList(),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties
-        .qualifiedValueShapesDisjoint.path,
+      sh_PropertyShapeDifferentia.schema.properties.qualifiedValueShapesDisjoint
+        .path,
       parameters.object.qualifiedValueShapesDisjoint
         .toList()
         .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.resolve.path,
+      sh_PropertyShapeDifferentia.schema.properties.resolve.path,
       parameters.object.resolve.toList(),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_PropertyShapeSpecificProperties.schema.properties.uniqueLang.path,
+      sh_PropertyShapeDifferentia.schema.properties.uniqueLang.path,
       parameters.object.uniqueLang
         .toList()
         .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
@@ -2822,19 +3469,17 @@ export namespace sh_PropertyShapeSpecificProperties {
   };
 
   export const $toString: $ToStringFunction<
-    Pick<sh_PropertyShapeSpecificProperties, "$identifier" | "name" | "path">
-  > = (_shPropertyShapeSpecificProperties) =>
-    `sh_PropertyShapeSpecificProperties(${JSON.stringify(
-      sh_PropertyShapeSpecificProperties.toStringRecord(
-        _shPropertyShapeSpecificProperties,
-      ),
+    Pick<sh_PropertyShapeDifferentia, "$identifier" | "name" | "path">
+  > = (_shPropertyShapeDifferentia) =>
+    `sh_PropertyShapeDifferentia(${JSON.stringify(
+      sh_PropertyShapeDifferentia.toStringRecord(_shPropertyShapeDifferentia),
     )})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters: sh_PropertyShapeSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, sh_PropertyShapeSpecificProperties.Discriminated> = (
+    parameters: sh_PropertyShapeDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, sh_PropertyShapeDifferentia.Discriminated> = (
     parameters,
   ) => {
     type $DefaultNamespaceT = NonNullable<typeof parameters.$defaultNamespace>;
@@ -2842,15 +3487,14 @@ export namespace sh_PropertyShapeSpecificProperties {
       $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
-      termType: Right("sh_PropertyShapeSpecificProperties" as const),
+      termType: Right("sh_PropertyShapeDifferentia" as const),
       defaultValue: $Maybe
         .fromJs($identityFromJsFunction)(parameters.defaultValue, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.defaultValue
-              .type,
+            sh_PropertyShapeDifferentia.schema.properties.defaultValue.type,
             value,
           ),
         ),
@@ -2860,8 +3504,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.description
-              .type,
+            sh_PropertyShapeDifferentia.schema.properties.description.type,
             value,
           ),
         ),
@@ -2871,7 +3514,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.disjoint.type,
+            sh_PropertyShapeDifferentia.schema.properties.disjoint.type,
             value,
           ),
         ),
@@ -2885,7 +3528,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.equals.type,
+            sh_PropertyShapeDifferentia.schema.properties.equals.type,
             value,
           ),
         ),
@@ -2911,7 +3554,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         )(parameters.groups, { defaultNamespace: parameters.$defaultNamespace })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.groups.type,
+            sh_PropertyShapeDifferentia.schema.properties.groups.type,
             value,
           ),
         ),
@@ -2921,7 +3564,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.jsonName.type,
+            sh_PropertyShapeDifferentia.schema.properties.jsonName.type,
             value,
           ),
         ),
@@ -2931,7 +3574,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.lessThan.type,
+            sh_PropertyShapeDifferentia.schema.properties.lessThan.type,
             value,
           ),
         ),
@@ -2941,8 +3584,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties
-              .lessThanOrEquals.type,
+            sh_PropertyShapeDifferentia.schema.properties.lessThanOrEquals.type,
             value,
           ),
         ),
@@ -2952,7 +3594,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.maxCount.type,
+            sh_PropertyShapeDifferentia.schema.properties.maxCount.type,
             value,
           ),
         ),
@@ -2962,7 +3604,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.minCount.type,
+            sh_PropertyShapeDifferentia.schema.properties.minCount.type,
             value,
           ),
         ),
@@ -2972,7 +3614,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.name.type,
+            sh_PropertyShapeDifferentia.schema.properties.name.type,
             value,
           ),
         ),
@@ -2982,7 +3624,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.order.type,
+            sh_PropertyShapeDifferentia.schema.properties.order.type,
             value,
           ),
         ),
@@ -2993,8 +3635,8 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties
-              .qualifiedMaxCount.type,
+            sh_PropertyShapeDifferentia.schema.properties.qualifiedMaxCount
+              .type,
             value,
           ),
         ),
@@ -3004,8 +3646,8 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties
-              .qualifiedMinCount.type,
+            sh_PropertyShapeDifferentia.schema.properties.qualifiedMinCount
+              .type,
             value,
           ),
         ),
@@ -3015,8 +3657,8 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties
-              .qualifiedValueShape.type,
+            sh_PropertyShapeDifferentia.schema.properties.qualifiedValueShape
+              .type,
             value,
           ),
         ),
@@ -3029,7 +3671,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         )
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties
+            sh_PropertyShapeDifferentia.schema.properties
               .qualifiedValueShapesDisjoint.type,
             value,
           ),
@@ -3040,7 +3682,7 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.resolve.type,
+            sh_PropertyShapeDifferentia.schema.properties.resolve.type,
             value,
           ),
         ),
@@ -3050,14 +3692,13 @@ export namespace sh_PropertyShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_PropertyShapeSpecificProperties.schema.properties.uniqueLang
-              .type,
+            sh_PropertyShapeDifferentia.schema.properties.uniqueLang.type,
             value,
           ),
         ),
     }).map((object) =>
       $monkeyPatchObject(object, {
-        $toString: sh_PropertyShapeSpecificProperties.$toString,
+        $toString: sh_PropertyShapeDifferentia.$toString,
       }),
     );
   };
@@ -3067,7 +3708,7 @@ export namespace sh_PropertyShapeSpecificProperties {
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier?:
-      | (() => sh_PropertyShapeSpecificProperties.Identifier)
+      | (() => sh_PropertyShapeDifferentia.Identifier)
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
@@ -3124,21 +3765,21 @@ export namespace sh_PropertyShapeSpecificProperties {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters: sh_PropertyShapeSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => sh_PropertyShapeSpecificProperties.Discriminated = (parameters) =>
+    parameters: sh_PropertyShapeDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => sh_PropertyShapeDifferentia.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
-  export type Discriminated = sh_PropertyShapeSpecificProperties & {
-    readonly termType: "sh_PropertyShapeSpecificProperties";
+  export type Discriminated = sh_PropertyShapeDifferentia & {
+    readonly termType: "sh_PropertyShapeDifferentia";
   };
 
   export namespace Discriminated {
     export const is: $TypeGuardFunction<Discriminated> = (
       value,
     ): value is Discriminated =>
-      sh_PropertyShapeSpecificProperties.is(value) &&
+      sh_PropertyShapeDifferentia.is(value) &&
       "termType" in value &&
-      value["termType"] === "sh_PropertyShapeSpecificProperties";
+      value["termType"] === "sh_PropertyShapeDifferentia";
   }
 
   export type Identifier = $Identifier;
@@ -3146,9 +3787,9 @@ export namespace sh_PropertyShapeSpecificProperties {
     export const parse = $Identifier.parse;
   }
 
-  export const is: $TypeGuardFunction<sh_PropertyShapeSpecificProperties> = (
+  export const is: $TypeGuardFunction<sh_PropertyShapeDifferentia> = (
     value: unknown,
-  ): value is sh_PropertyShapeSpecificProperties =>
+  ): value is sh_PropertyShapeDifferentia =>
     typeof value === "object" &&
     value !== null &&
     "$identifier" in value &&
@@ -3410,37 +4051,37 @@ export namespace sh_PropertyShapeSpecificProperties {
   export type Schema = typeof schema;
 
   export const toRdfResource: $ToRdfResourceFunction<
-    sh_PropertyShapeSpecificProperties.Identifier,
-    sh_PropertyShapeSpecificProperties
+    sh_PropertyShapeDifferentia.Identifier,
+    sh_PropertyShapeDifferentia
   > = $wrap_ToRdfResourceFunction<
-    sh_PropertyShapeSpecificProperties.Identifier,
-    sh_PropertyShapeSpecificProperties
-  >(sh_PropertyShapeSpecificProperties._toRdfResource);
+    sh_PropertyShapeDifferentia.Identifier,
+    sh_PropertyShapeDifferentia
+  >(sh_PropertyShapeDifferentia._toRdfResource);
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
-    sh_PropertyShapeSpecificProperties,
+    sh_PropertyShapeDifferentia,
     BlankNode | NamedNode
   > = (value, options) => [
-    sh_PropertyShapeSpecificProperties.toRdfResource(value, {
+    sh_PropertyShapeDifferentia.toRdfResource(value, {
       graph: options.graph,
       resourceSet: options.resourceSet,
     }).identifier,
   ];
 
   export const toStringRecord: $ToStringRecordFunction<
-    Pick<sh_PropertyShapeSpecificProperties, "$identifier" | "name" | "path">
-  > = (_shPropertyShapeSpecificProperties) =>
+    Pick<sh_PropertyShapeDifferentia, "$identifier" | "name" | "path">
+  > = (_shPropertyShapeDifferentia) =>
     $compactRecord({
-      $identifier: _shPropertyShapeSpecificProperties.$identifier().toString(),
+      $identifier: _shPropertyShapeDifferentia.$identifier().toString(),
       name:
-        _shPropertyShapeSpecificProperties.name.length > 0
-          ? `[${_shPropertyShapeSpecificProperties.name.map((item) => rdfx_LangStringOrString.$toString(item))}]`
+        _shPropertyShapeDifferentia.name.length > 0
+          ? `[${_shPropertyShapeDifferentia.name.map((item) => rdfx_LangStringOrString.$toString(item))}]`
           : undefined,
-      path: $PropertyPath.$toString(_shPropertyShapeSpecificProperties.path),
+      path: $PropertyPath.$toString(_shPropertyShapeDifferentia.path),
     });
 }
 
-export type sh_BaseShape = {
+type sh_BaseShape = {
   readonly $identifier: () => sh_BaseShape.Identifier;
 
   readonly altLabels: readonly rdfx_LangStringOrString[];
@@ -3530,20 +4171,20 @@ export type sh_BaseShape = {
   readonly xone: Maybe<readonly (NamedNode | sh_Shape)[]>;
 };
 
-export namespace sh_BaseShape {
+namespace sh_BaseShape {
   export const _toRdfResource: $_ToRdfResourceFunction<
     sh_BaseShape.Identifier,
     sh_BaseShape
   > = (parameters) => {
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.altLabels.path,
+      skos_BaseResource.schema.properties.altLabels.path,
       parameters.object.altLabels.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.altLabels.path,
+          propertyPath: skos_BaseResource.schema.properties.altLabels.path,
         }),
       ),
       parameters.graph,
@@ -3660,14 +4301,14 @@ export namespace sh_BaseShape {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.hiddenLabels.path,
+      skos_BaseResource.schema.properties.hiddenLabels.path,
       parameters.object.hiddenLabels.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.hiddenLabels.path,
+          propertyPath: skos_BaseResource.schema.properties.hiddenLabels.path,
         }),
       ),
       parameters.graph,
@@ -3991,14 +4632,14 @@ export namespace sh_BaseShape {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.prefLabel.path,
+      skos_BaseResource.schema.properties.prefLabel.path,
       parameters.object.prefLabel.flatMap((item) =>
         rdfx_LangStringOrString.toRdfResourceValues(item, {
           ignoreRdfType: parameters.ignoreRdfType,
           graph: parameters.graph,
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
-          propertyPath: skos_ConceptScheme.schema.properties.prefLabel.path,
+          propertyPath: skos_BaseResource.schema.properties.prefLabel.path,
         }),
       ),
       parameters.graph,
@@ -4041,7 +4682,7 @@ export namespace sh_BaseShape {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.type.path,
+      skos_BaseResource.schema.properties.type.path,
       parameters.object.type.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -4147,7 +4788,7 @@ export namespace sh_BaseShape {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.altLabels.type,
+            skos_BaseResource.schema.properties.altLabels.type,
             value,
           ),
         ),
@@ -4242,7 +4883,7 @@ export namespace sh_BaseShape {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.hiddenLabels.type,
+            skos_BaseResource.schema.properties.hiddenLabels.type,
             value,
           ),
         ),
@@ -4482,7 +5123,7 @@ export namespace sh_BaseShape {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.prefLabel.type,
+            skos_BaseResource.schema.properties.prefLabel.type,
             value,
           ),
         ),
@@ -4565,7 +5206,7 @@ export namespace sh_BaseShape {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.type.type,
+            skos_BaseResource.schema.properties.type.type,
             value,
           ),
         ),
@@ -5389,8 +6030,7 @@ export namespace sh_BaseShape {
     });
 }
 
-export type sh_PropertyShape = sh_BaseShape &
-  sh_PropertyShapeSpecificProperties;
+export type sh_PropertyShape = sh_BaseShape & sh_PropertyShapeDifferentia;
 
 export namespace sh_PropertyShape {
   export const _toRdfResource: $_ToRdfResourceFunction<
@@ -5398,13 +6038,13 @@ export namespace sh_PropertyShape {
     sh_PropertyShape
   > = (parameters) => {
     sh_BaseShape._toRdfResource(parameters);
-    sh_PropertyShapeSpecificProperties._toRdfResource(parameters);
+    sh_PropertyShapeDifferentia._toRdfResource(parameters);
   };
 
   export const $toString: $ToStringFunction<sh_PropertyShape> = (value) =>
     JSON.stringify([
       sh_BaseShape.$toString(value),
-      sh_PropertyShapeSpecificProperties.$toString(value),
+      sh_PropertyShapeDifferentia.$toString(value),
     ]);
 
   export const create: <
@@ -5415,13 +6055,11 @@ export namespace sh_PropertyShape {
     sh_BaseShape
       .create(parameters)
       .chain((member0) =>
-        sh_PropertyShapeSpecificProperties
-          .create(parameters)
-          .map((member1) => ({
-            ...member0,
-            ...member1,
-            termType: "sh_PropertyShape" as const,
-          })),
+        sh_PropertyShapeDifferentia.create(parameters).map((member1) => ({
+          ...member0,
+          ...member1,
+          termType: "sh_PropertyShape" as const,
+        })),
       )
       .map((object) =>
         $monkeyPatchObject(object, { $toString: sh_PropertyShape.$toString }),
@@ -5430,7 +6068,7 @@ export namespace sh_PropertyShape {
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = sh_BaseShape.CreateParameters<$DefaultNamespaceT> &
-    sh_PropertyShapeSpecificProperties.CreateParameters<$DefaultNamespaceT>;
+    sh_PropertyShapeDifferentia.CreateParameters<$DefaultNamespaceT>;
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
@@ -5460,14 +6098,11 @@ export namespace sh_PropertyShape {
   export const is: $TypeGuardFunction<sh_PropertyShape> = (
     value: unknown,
   ): value is sh_PropertyShape.Discriminated =>
-    sh_BaseShape.is(value) && sh_PropertyShapeSpecificProperties.is(value);
+    sh_BaseShape.is(value) && sh_PropertyShapeDifferentia.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
-    members: [
-      sh_BaseShape.schema,
-      sh_PropertyShapeSpecificProperties.schema,
-    ] as const,
+    members: [sh_BaseShape.schema, sh_PropertyShapeDifferentia.schema] as const,
     shaclTypes: [
       dataFactory.namedNode("http://www.w3.org/ns/shacl#PropertyShape"),
     ],
@@ -5498,7 +6133,7 @@ export namespace sh_PropertyShape {
  * Result associated with an operation.
  */
 export type shaclmate_OperationOutput = sh_PropertyShape &
-  ShaclmateOperationOutputSpecificProperties;
+  ShaclmateOperationOutputDifferentia;
 
 export namespace shaclmate_OperationOutput {
   export const _toRdfResource: $_ToRdfResourceFunction<
@@ -5506,7 +6141,7 @@ export namespace shaclmate_OperationOutput {
     shaclmate_OperationOutput
   > = (parameters) => {
     sh_PropertyShape._toRdfResource(parameters);
-    ShaclmateOperationOutputSpecificProperties._toRdfResource(parameters);
+    ShaclmateOperationOutputDifferentia._toRdfResource(parameters);
   };
 
   export const $toString: $ToStringFunction<shaclmate_OperationOutput> = (
@@ -5514,7 +6149,7 @@ export namespace shaclmate_OperationOutput {
   ) =>
     JSON.stringify([
       sh_PropertyShape.$toString(value),
-      ShaclmateOperationOutputSpecificProperties.$toString(value),
+      ShaclmateOperationOutputDifferentia.$toString(value),
     ]);
 
   export const create: <
@@ -5525,7 +6160,7 @@ export namespace shaclmate_OperationOutput {
     sh_PropertyShape
       .create(parameters)
       .chain((member0) =>
-        ShaclmateOperationOutputSpecificProperties.create(parameters).map(
+        ShaclmateOperationOutputDifferentia.create(parameters).map(
           (member1) => ({
             ...member0,
             ...member1,
@@ -5542,7 +6177,7 @@ export namespace shaclmate_OperationOutput {
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = sh_PropertyShape.CreateParameters<$DefaultNamespaceT> &
-    ShaclmateOperationOutputSpecificProperties.CreateParameters<$DefaultNamespaceT>;
+    ShaclmateOperationOutputDifferentia.CreateParameters<$DefaultNamespaceT>;
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
@@ -5572,14 +6207,13 @@ export namespace shaclmate_OperationOutput {
   export const is: $TypeGuardFunction<shaclmate_OperationOutput> = (
     value: unknown,
   ): value is shaclmate_OperationOutput.Discriminated =>
-    sh_PropertyShape.is(value) &&
-    ShaclmateOperationOutputSpecificProperties.is(value);
+    sh_PropertyShape.is(value) && ShaclmateOperationOutputDifferentia.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
     members: [
       sh_PropertyShape.schema,
-      ShaclmateOperationOutputSpecificProperties.schema,
+      ShaclmateOperationOutputDifferentia.schema,
     ] as const,
     shaclTypes: [
       dataFactory.namedNode("http://www.w3.org/ns/shacl#PropertyShape"),
@@ -5775,8 +6409,8 @@ export namespace shaclmate_OperationInputHttpBinding {
   ) => $compactRecord({});
 }
 
-export type ShaclmateOperationInputSpecificProperties = {
-  readonly $identifier: () => ShaclmateOperationInputSpecificProperties.Identifier;
+export type ShaclmateOperationInputDifferentia = {
+  readonly $identifier: () => ShaclmateOperationInputDifferentia.Identifier;
 
   /**
    * HTTP binding for the operation input.
@@ -5784,14 +6418,13 @@ export type ShaclmateOperationInputSpecificProperties = {
   readonly httpBinding: Maybe<shaclmate_OperationInputHttpBinding>;
 };
 
-export namespace ShaclmateOperationInputSpecificProperties {
+export namespace ShaclmateOperationInputDifferentia {
   export const _toRdfResource: $_ToRdfResourceFunction<
-    ShaclmateOperationInputSpecificProperties.Identifier,
-    ShaclmateOperationInputSpecificProperties
+    ShaclmateOperationInputDifferentia.Identifier,
+    ShaclmateOperationInputDifferentia
   > = (parameters) => {
     parameters.resource.add(
-      ShaclmateOperationInputSpecificProperties.schema.properties.httpBinding
-        .path,
+      ShaclmateOperationInputDifferentia.schema.properties.httpBinding.path,
       parameters.object.httpBinding.toList().flatMap((value) =>
         shaclmate_OperationInputHttpBinding.toRdfResourceValues(value, {
           ignoreRdfType: parameters.ignoreRdfType,
@@ -5799,8 +6432,8 @@ export namespace ShaclmateOperationInputSpecificProperties {
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
           propertyPath:
-            ShaclmateOperationInputSpecificProperties.schema.properties
-              .httpBinding.path,
+            ShaclmateOperationInputDifferentia.schema.properties.httpBinding
+              .path,
         }),
       ),
       parameters.graph,
@@ -5809,48 +6442,49 @@ export namespace ShaclmateOperationInputSpecificProperties {
   };
 
   export const $toString: $ToStringFunction<
-    Pick<ShaclmateOperationInputSpecificProperties, "$identifier">
-  > = (_shaclmateOperationInputSpecificProperties) =>
-    `ShaclmateOperationInputSpecificProperties(${JSON.stringify(
-      ShaclmateOperationInputSpecificProperties.toStringRecord(
-        _shaclmateOperationInputSpecificProperties,
+    Pick<ShaclmateOperationInputDifferentia, "$identifier">
+  > = (_shaclmateOperationInputDifferentia) =>
+    `ShaclmateOperationInputDifferentia(${JSON.stringify(
+      ShaclmateOperationInputDifferentia.toStringRecord(
+        _shaclmateOperationInputDifferentia,
       ),
     )})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationInputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, ShaclmateOperationInputSpecificProperties.Discriminated> =
-    (parameters = {}) =>
-      $sequenceRecord({
-        $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
+    parameters?: ShaclmateOperationInputDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, ShaclmateOperationInputDifferentia.Discriminated> = (
+    parameters = {},
+  ) =>
+    $sequenceRecord({
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      termType: Right("ShaclmateOperationInputDifferentia" as const),
+      httpBinding: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.httpBinding, {
           defaultNamespace: parameters.$defaultNamespace,
-        }),
-        termType: Right("ShaclmateOperationInputSpecificProperties" as const),
-        httpBinding: $Maybe
-          .fromJs($identityFromJsFunction)(parameters.httpBinding, {
-            defaultNamespace: parameters.$defaultNamespace,
-          })
-          .chain((value) =>
-            $Maybe.validate($identityValidationFunction)(
-              ShaclmateOperationInputSpecificProperties.schema.properties
-                .httpBinding.type,
-              value,
-            ),
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            ShaclmateOperationInputDifferentia.schema.properties.httpBinding
+              .type,
+            value,
           ),
-      }).map((object) =>
-        $monkeyPatchObject(object, {
-          $toString: ShaclmateOperationInputSpecificProperties.$toString,
-        }),
-      );
+        ),
+    }).map((object) =>
+      $monkeyPatchObject(object, {
+        $toString: ShaclmateOperationInputDifferentia.$toString,
+      }),
+    );
 
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier?:
-      | (() => ShaclmateOperationInputSpecificProperties.Identifier)
+      | (() => ShaclmateOperationInputDifferentia.Identifier)
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
@@ -5862,21 +6496,21 @@ export namespace ShaclmateOperationInputSpecificProperties {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationInputSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => ShaclmateOperationInputSpecificProperties.Discriminated = (parameters) =>
+    parameters?: ShaclmateOperationInputDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => ShaclmateOperationInputDifferentia.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
-  export type Discriminated = ShaclmateOperationInputSpecificProperties & {
-    readonly termType: "ShaclmateOperationInputSpecificProperties";
+  export type Discriminated = ShaclmateOperationInputDifferentia & {
+    readonly termType: "ShaclmateOperationInputDifferentia";
   };
 
   export namespace Discriminated {
     export const is: $TypeGuardFunction<Discriminated> = (
       value,
     ): value is Discriminated =>
-      ShaclmateOperationInputSpecificProperties.is(value) &&
+      ShaclmateOperationInputDifferentia.is(value) &&
       "termType" in value &&
-      value["termType"] === "ShaclmateOperationInputSpecificProperties";
+      value["termType"] === "ShaclmateOperationInputDifferentia";
   }
 
   export type Identifier = $Identifier;
@@ -5884,9 +6518,9 @@ export namespace ShaclmateOperationInputSpecificProperties {
     export const parse = $Identifier.parse;
   }
 
-  export const is: $TypeGuardFunction<
-    ShaclmateOperationInputSpecificProperties
-  > = (value: unknown): value is ShaclmateOperationInputSpecificProperties =>
+  export const is: $TypeGuardFunction<ShaclmateOperationInputDifferentia> = (
+    value: unknown,
+  ): value is ShaclmateOperationInputDifferentia =>
     typeof value === "object" &&
     value !== null &&
     "$identifier" in value &&
@@ -5922,35 +6556,33 @@ export namespace ShaclmateOperationInputSpecificProperties {
   export type Schema = typeof schema;
 
   export const toRdfResource: $ToRdfResourceFunction<
-    ShaclmateOperationInputSpecificProperties.Identifier,
-    ShaclmateOperationInputSpecificProperties
+    ShaclmateOperationInputDifferentia.Identifier,
+    ShaclmateOperationInputDifferentia
   > = $wrap_ToRdfResourceFunction<
-    ShaclmateOperationInputSpecificProperties.Identifier,
-    ShaclmateOperationInputSpecificProperties
-  >(ShaclmateOperationInputSpecificProperties._toRdfResource);
+    ShaclmateOperationInputDifferentia.Identifier,
+    ShaclmateOperationInputDifferentia
+  >(ShaclmateOperationInputDifferentia._toRdfResource);
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
-    ShaclmateOperationInputSpecificProperties,
+    ShaclmateOperationInputDifferentia,
     BlankNode | NamedNode
   > = (value, options) => [
-    ShaclmateOperationInputSpecificProperties.toRdfResource(value, {
+    ShaclmateOperationInputDifferentia.toRdfResource(value, {
       graph: options.graph,
       resourceSet: options.resourceSet,
     }).identifier,
   ];
 
   export const toStringRecord: $ToStringRecordFunction<
-    Pick<ShaclmateOperationInputSpecificProperties, "$identifier">
-  > = (_shaclmateOperationInputSpecificProperties) =>
+    Pick<ShaclmateOperationInputDifferentia, "$identifier">
+  > = (_shaclmateOperationInputDifferentia) =>
     $compactRecord({
-      $identifier: _shaclmateOperationInputSpecificProperties
-        .$identifier()
-        .toString(),
+      $identifier: _shaclmateOperationInputDifferentia.$identifier().toString(),
     });
 }
 
-export type sh_NodeShapeSpecificProperties = {
-  readonly $identifier: () => sh_NodeShapeSpecificProperties.Identifier;
+export type sh_NodeShapeDifferentia = {
+  readonly $identifier: () => sh_NodeShapeDifferentia.Identifier;
 
   readonly closed: Maybe<boolean>;
 
@@ -5965,41 +6597,41 @@ export type sh_NodeShapeSpecificProperties = {
   readonly tsImports: readonly string[];
 };
 
-export namespace sh_NodeShapeSpecificProperties {
+export namespace sh_NodeShapeDifferentia {
   export const _toRdfResource: $_ToRdfResourceFunction<
-    sh_NodeShapeSpecificProperties.Identifier,
-    sh_NodeShapeSpecificProperties
+    sh_NodeShapeDifferentia.Identifier,
+    sh_NodeShapeDifferentia
   > = (parameters) => {
     if (!parameters.ignoreRdfType) {
       parameters.resource.add(
         $rdf_type,
-        sh_NodeShapeSpecificProperties.schema.shaclTypes,
+        sh_NodeShapeDifferentia.schema.shaclTypes,
         parameters.graph,
       );
     }
     parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.closed.path,
+      sh_NodeShapeDifferentia.schema.properties.closed.path,
       parameters.object.closed
         .toList()
         .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.discriminantValue.path,
+      sh_NodeShapeDifferentia.schema.properties.discriminantValue.path,
       parameters.object.discriminantValue
         .toList()
         .flatMap((value) => [$literalFactory.string(value)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.extern.path,
+      sh_NodeShapeDifferentia.schema.properties.extern.path,
       parameters.object.extern
         .toList()
         .flatMap((value) => [$literalFactory.boolean(value, $xsd_boolean)]),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.ignoredProperties.path,
+      sh_NodeShapeDifferentia.schema.properties.ignoredProperties.path,
       parameters.object.ignoredProperties.toList().flatMap((value) => [
         value.length > 0
           ? value.reduce(
@@ -6054,7 +6686,7 @@ export namespace sh_NodeShapeSpecificProperties {
       parameters.graph,
     );
     parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.properties.path,
+      sh_NodeShapeDifferentia.schema.properties.properties.path,
       parameters.object.properties.flatMap((item) =>
         ((value, _options): (NamedNode | BlankNode)[] => {
           if (value["termType"] === "NamedNode") {
@@ -6076,13 +6708,13 @@ export namespace sh_NodeShapeSpecificProperties {
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
           propertyPath:
-            sh_NodeShapeSpecificProperties.schema.properties.properties.path,
+            sh_NodeShapeDifferentia.schema.properties.properties.path,
         }),
       ),
       parameters.graph,
     );
     parameters.resource.add(
-      sh_NodeShapeSpecificProperties.schema.properties.tsImports.path,
+      sh_NodeShapeDifferentia.schema.properties.tsImports.path,
       parameters.object.tsImports.flatMap((item) => [
         $literalFactory.string(item),
       ]),
@@ -6092,33 +6724,29 @@ export namespace sh_NodeShapeSpecificProperties {
   };
 
   export const $toString: $ToStringFunction<
-    Pick<sh_NodeShapeSpecificProperties, "$identifier">
-  > = (_shNodeShapeSpecificProperties) =>
-    `sh_NodeShapeSpecificProperties(${JSON.stringify(
-      sh_NodeShapeSpecificProperties.toStringRecord(
-        _shNodeShapeSpecificProperties,
-      ),
-    )})`;
+    Pick<sh_NodeShapeDifferentia, "$identifier">
+  > = (_shNodeShapeDifferentia) =>
+    `sh_NodeShapeDifferentia(${JSON.stringify(sh_NodeShapeDifferentia.toStringRecord(_shNodeShapeDifferentia))})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: sh_NodeShapeSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, sh_NodeShapeSpecificProperties.Discriminated> = (
+    parameters?: sh_NodeShapeDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, sh_NodeShapeDifferentia.Discriminated> = (
     parameters = {},
   ) =>
     $sequenceRecord({
       $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
         defaultNamespace: parameters.$defaultNamespace,
       }),
-      termType: Right("sh_NodeShapeSpecificProperties" as const),
+      termType: Right("sh_NodeShapeDifferentia" as const),
       closed: $Maybe
         .fromJs($identityFromJsFunction)(parameters.closed, {
           defaultNamespace: parameters.$defaultNamespace,
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_NodeShapeSpecificProperties.schema.properties.closed.type,
+            sh_NodeShapeDifferentia.schema.properties.closed.type,
             value,
           ),
         ),
@@ -6128,8 +6756,7 @@ export namespace sh_NodeShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_NodeShapeSpecificProperties.schema.properties.discriminantValue
-              .type,
+            sh_NodeShapeDifferentia.schema.properties.discriminantValue.type,
             value,
           ),
         ),
@@ -6139,7 +6766,7 @@ export namespace sh_NodeShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($identityValidationFunction)(
-            sh_NodeShapeSpecificProperties.schema.properties.extern.type,
+            sh_NodeShapeDifferentia.schema.properties.extern.type,
             value,
           ),
         ),
@@ -6149,8 +6776,7 @@ export namespace sh_NodeShapeSpecificProperties {
         })
         .chain((value) =>
           $Maybe.validate($Array.validate($identityValidationFunction))(
-            sh_NodeShapeSpecificProperties.schema.properties.ignoredProperties
-              .type,
+            sh_NodeShapeDifferentia.schema.properties.ignoredProperties.type,
             value,
           ),
         ),
@@ -6178,7 +6804,7 @@ export namespace sh_NodeShapeSpecificProperties {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_NodeShapeSpecificProperties.schema.properties.properties.type,
+            sh_NodeShapeDifferentia.schema.properties.properties.type,
             value,
           ),
         ),
@@ -6188,13 +6814,13 @@ export namespace sh_NodeShapeSpecificProperties {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            sh_NodeShapeSpecificProperties.schema.properties.tsImports.type,
+            sh_NodeShapeDifferentia.schema.properties.tsImports.type,
             value,
           ),
         ),
     }).map((object) =>
       $monkeyPatchObject(object, {
-        $toString: sh_NodeShapeSpecificProperties.$toString,
+        $toString: sh_NodeShapeDifferentia.$toString,
       }),
     );
 
@@ -6203,7 +6829,7 @@ export namespace sh_NodeShapeSpecificProperties {
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier?:
-      | (() => sh_NodeShapeSpecificProperties.Identifier)
+      | (() => sh_NodeShapeDifferentia.Identifier)
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
@@ -6228,21 +6854,21 @@ export namespace sh_NodeShapeSpecificProperties {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: sh_NodeShapeSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => sh_NodeShapeSpecificProperties.Discriminated = (parameters) =>
+    parameters?: sh_NodeShapeDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => sh_NodeShapeDifferentia.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
-  export type Discriminated = sh_NodeShapeSpecificProperties & {
-    readonly termType: "sh_NodeShapeSpecificProperties";
+  export type Discriminated = sh_NodeShapeDifferentia & {
+    readonly termType: "sh_NodeShapeDifferentia";
   };
 
   export namespace Discriminated {
     export const is: $TypeGuardFunction<Discriminated> = (
       value,
     ): value is Discriminated =>
-      sh_NodeShapeSpecificProperties.is(value) &&
+      sh_NodeShapeDifferentia.is(value) &&
       "termType" in value &&
-      value["termType"] === "sh_NodeShapeSpecificProperties";
+      value["termType"] === "sh_NodeShapeDifferentia";
   }
 
   export type Identifier = $Identifier;
@@ -6250,9 +6876,9 @@ export namespace sh_NodeShapeSpecificProperties {
     export const parse = $Identifier.parse;
   }
 
-  export const is: $TypeGuardFunction<sh_NodeShapeSpecificProperties> = (
+  export const is: $TypeGuardFunction<sh_NodeShapeDifferentia> = (
     value: unknown,
-  ): value is sh_NodeShapeSpecificProperties =>
+  ): value is sh_NodeShapeDifferentia =>
     typeof value === "object" &&
     value !== null &&
     "$identifier" in value &&
@@ -6367,32 +6993,32 @@ export namespace sh_NodeShapeSpecificProperties {
   export type Schema = typeof schema;
 
   export const toRdfResource: $ToRdfResourceFunction<
-    sh_NodeShapeSpecificProperties.Identifier,
-    sh_NodeShapeSpecificProperties
+    sh_NodeShapeDifferentia.Identifier,
+    sh_NodeShapeDifferentia
   > = $wrap_ToRdfResourceFunction<
-    sh_NodeShapeSpecificProperties.Identifier,
-    sh_NodeShapeSpecificProperties
-  >(sh_NodeShapeSpecificProperties._toRdfResource);
+    sh_NodeShapeDifferentia.Identifier,
+    sh_NodeShapeDifferentia
+  >(sh_NodeShapeDifferentia._toRdfResource);
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
-    sh_NodeShapeSpecificProperties,
+    sh_NodeShapeDifferentia,
     BlankNode | NamedNode
   > = (value, options) => [
-    sh_NodeShapeSpecificProperties.toRdfResource(value, {
+    sh_NodeShapeDifferentia.toRdfResource(value, {
       graph: options.graph,
       resourceSet: options.resourceSet,
     }).identifier,
   ];
 
   export const toStringRecord: $ToStringRecordFunction<
-    Pick<sh_NodeShapeSpecificProperties, "$identifier">
-  > = (_shNodeShapeSpecificProperties) =>
+    Pick<sh_NodeShapeDifferentia, "$identifier">
+  > = (_shNodeShapeDifferentia) =>
     $compactRecord({
-      $identifier: _shNodeShapeSpecificProperties.$identifier().toString(),
+      $identifier: _shNodeShapeDifferentia.$identifier().toString(),
     });
 }
 
-export type sh_NodeShape = sh_BaseShape & sh_NodeShapeSpecificProperties;
+export type sh_NodeShape = sh_BaseShape & sh_NodeShapeDifferentia;
 
 export namespace sh_NodeShape {
   export const _toRdfResource: $_ToRdfResourceFunction<
@@ -6400,13 +7026,13 @@ export namespace sh_NodeShape {
     sh_NodeShape
   > = (parameters) => {
     sh_BaseShape._toRdfResource(parameters);
-    sh_NodeShapeSpecificProperties._toRdfResource(parameters);
+    sh_NodeShapeDifferentia._toRdfResource(parameters);
   };
 
   export const $toString: $ToStringFunction<sh_NodeShape> = (value) =>
     JSON.stringify([
       sh_BaseShape.$toString(value),
-      sh_NodeShapeSpecificProperties.$toString(value),
+      sh_NodeShapeDifferentia.$toString(value),
     ]);
 
   export const create: <
@@ -6417,7 +7043,7 @@ export namespace sh_NodeShape {
     sh_BaseShape
       .create(parameters)
       .chain((member0) =>
-        sh_NodeShapeSpecificProperties.create(parameters).map((member1) => ({
+        sh_NodeShapeDifferentia.create(parameters).map((member1) => ({
           ...member0,
           ...member1,
           termType: "sh_NodeShape" as const,
@@ -6430,7 +7056,7 @@ export namespace sh_NodeShape {
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = sh_BaseShape.CreateParameters<$DefaultNamespaceT> &
-    sh_NodeShapeSpecificProperties.CreateParameters<$DefaultNamespaceT>;
+    sh_NodeShapeDifferentia.CreateParameters<$DefaultNamespaceT>;
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
@@ -6460,14 +7086,11 @@ export namespace sh_NodeShape {
   export const is: $TypeGuardFunction<sh_NodeShape> = (
     value: unknown,
   ): value is sh_NodeShape.Discriminated =>
-    sh_BaseShape.is(value) && sh_NodeShapeSpecificProperties.is(value);
+    sh_BaseShape.is(value) && sh_NodeShapeDifferentia.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
-    members: [
-      sh_BaseShape.schema,
-      sh_NodeShapeSpecificProperties.schema,
-    ] as const,
+    members: [sh_BaseShape.schema, sh_NodeShapeDifferentia.schema] as const,
     shaclTypes: [dataFactory.namedNode("http://www.w3.org/ns/shacl#NodeShape")],
   } as const;
 
@@ -6495,7 +7118,7 @@ export namespace sh_NodeShape {
  * Parameter associated with an operation.
  */
 export type shaclmate_OperationInput = sh_NodeShape &
-  ShaclmateOperationInputSpecificProperties;
+  ShaclmateOperationInputDifferentia;
 
 export namespace shaclmate_OperationInput {
   export const _toRdfResource: $_ToRdfResourceFunction<
@@ -6503,7 +7126,7 @@ export namespace shaclmate_OperationInput {
     shaclmate_OperationInput
   > = (parameters) => {
     sh_NodeShape._toRdfResource(parameters);
-    ShaclmateOperationInputSpecificProperties._toRdfResource(parameters);
+    ShaclmateOperationInputDifferentia._toRdfResource(parameters);
   };
 
   export const $toString: $ToStringFunction<shaclmate_OperationInput> = (
@@ -6511,7 +7134,7 @@ export namespace shaclmate_OperationInput {
   ) =>
     JSON.stringify([
       sh_NodeShape.$toString(value),
-      ShaclmateOperationInputSpecificProperties.$toString(value),
+      ShaclmateOperationInputDifferentia.$toString(value),
     ]);
 
   export const create: <
@@ -6522,7 +7145,7 @@ export namespace shaclmate_OperationInput {
     sh_NodeShape
       .create(parameters)
       .chain((member0) =>
-        ShaclmateOperationInputSpecificProperties.create(parameters).map(
+        ShaclmateOperationInputDifferentia.create(parameters).map(
           (member1) => ({
             ...member0,
             ...member1,
@@ -6539,7 +7162,7 @@ export namespace shaclmate_OperationInput {
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = sh_NodeShape.CreateParameters<$DefaultNamespaceT> &
-    ShaclmateOperationInputSpecificProperties.CreateParameters<$DefaultNamespaceT>;
+    ShaclmateOperationInputDifferentia.CreateParameters<$DefaultNamespaceT>;
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
@@ -6569,14 +7192,13 @@ export namespace shaclmate_OperationInput {
   export const is: $TypeGuardFunction<shaclmate_OperationInput> = (
     value: unknown,
   ): value is shaclmate_OperationInput.Discriminated =>
-    sh_NodeShape.is(value) &&
-    ShaclmateOperationInputSpecificProperties.is(value);
+    sh_NodeShape.is(value) && ShaclmateOperationInputDifferentia.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
     members: [
       sh_NodeShape.schema,
-      ShaclmateOperationInputSpecificProperties.schema,
+      ShaclmateOperationInputDifferentia.schema,
     ] as const,
     shaclTypes: [dataFactory.namedNode("http://www.w3.org/ns/shacl#NodeShape")],
   } as const;
@@ -6946,8 +7568,8 @@ export namespace shaclmate_OperationErrorHttpBinding {
   ) => $compactRecord({});
 }
 
-export type ShaclmateOperationErrorSpecificProperties = {
-  readonly $identifier: () => ShaclmateOperationErrorSpecificProperties.Identifier;
+export type ShaclmateOperationErrorDifferentia = {
+  readonly $identifier: () => ShaclmateOperationErrorDifferentia.Identifier;
 
   /**
    * HTTP binding for the operation error.
@@ -6955,14 +7577,13 @@ export type ShaclmateOperationErrorSpecificProperties = {
   readonly httpBinding: Maybe<shaclmate_OperationErrorHttpBinding>;
 };
 
-export namespace ShaclmateOperationErrorSpecificProperties {
+export namespace ShaclmateOperationErrorDifferentia {
   export const _toRdfResource: $_ToRdfResourceFunction<
-    ShaclmateOperationErrorSpecificProperties.Identifier,
-    ShaclmateOperationErrorSpecificProperties
+    ShaclmateOperationErrorDifferentia.Identifier,
+    ShaclmateOperationErrorDifferentia
   > = (parameters) => {
     parameters.resource.add(
-      ShaclmateOperationErrorSpecificProperties.schema.properties.httpBinding
-        .path,
+      ShaclmateOperationErrorDifferentia.schema.properties.httpBinding.path,
       parameters.object.httpBinding.toList().flatMap((value) =>
         shaclmate_OperationErrorHttpBinding.toRdfResourceValues(value, {
           ignoreRdfType: parameters.ignoreRdfType,
@@ -6970,8 +7591,8 @@ export namespace ShaclmateOperationErrorSpecificProperties {
           resource: parameters.resource,
           resourceSet: parameters.resourceSet,
           propertyPath:
-            ShaclmateOperationErrorSpecificProperties.schema.properties
-              .httpBinding.path,
+            ShaclmateOperationErrorDifferentia.schema.properties.httpBinding
+              .path,
         }),
       ),
       parameters.graph,
@@ -6980,48 +7601,49 @@ export namespace ShaclmateOperationErrorSpecificProperties {
   };
 
   export const $toString: $ToStringFunction<
-    Pick<ShaclmateOperationErrorSpecificProperties, "$identifier">
-  > = (_shaclmateOperationErrorSpecificProperties) =>
-    `ShaclmateOperationErrorSpecificProperties(${JSON.stringify(
-      ShaclmateOperationErrorSpecificProperties.toStringRecord(
-        _shaclmateOperationErrorSpecificProperties,
+    Pick<ShaclmateOperationErrorDifferentia, "$identifier">
+  > = (_shaclmateOperationErrorDifferentia) =>
+    `ShaclmateOperationErrorDifferentia(${JSON.stringify(
+      ShaclmateOperationErrorDifferentia.toStringRecord(
+        _shaclmateOperationErrorDifferentia,
       ),
     )})`;
 
   export const create: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationErrorSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => Either<Error, ShaclmateOperationErrorSpecificProperties.Discriminated> =
-    (parameters = {}) =>
-      $sequenceRecord({
-        $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
+    parameters?: ShaclmateOperationErrorDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => Either<Error, ShaclmateOperationErrorDifferentia.Discriminated> = (
+    parameters = {},
+  ) =>
+    $sequenceRecord({
+      $identifier: $Identifier.Thunk.fromJs(parameters.$identifier, {
+        defaultNamespace: parameters.$defaultNamespace,
+      }),
+      termType: Right("ShaclmateOperationErrorDifferentia" as const),
+      httpBinding: $Maybe
+        .fromJs($identityFromJsFunction)(parameters.httpBinding, {
           defaultNamespace: parameters.$defaultNamespace,
-        }),
-        termType: Right("ShaclmateOperationErrorSpecificProperties" as const),
-        httpBinding: $Maybe
-          .fromJs($identityFromJsFunction)(parameters.httpBinding, {
-            defaultNamespace: parameters.$defaultNamespace,
-          })
-          .chain((value) =>
-            $Maybe.validate($identityValidationFunction)(
-              ShaclmateOperationErrorSpecificProperties.schema.properties
-                .httpBinding.type,
-              value,
-            ),
+        })
+        .chain((value) =>
+          $Maybe.validate($identityValidationFunction)(
+            ShaclmateOperationErrorDifferentia.schema.properties.httpBinding
+              .type,
+            value,
           ),
-      }).map((object) =>
-        $monkeyPatchObject(object, {
-          $toString: ShaclmateOperationErrorSpecificProperties.$toString,
-        }),
-      );
+        ),
+    }).map((object) =>
+      $monkeyPatchObject(object, {
+        $toString: ShaclmateOperationErrorDifferentia.$toString,
+      }),
+    );
 
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = {
     readonly $defaultNamespace?: $DefaultNamespaceT;
     readonly $identifier?:
-      | (() => ShaclmateOperationErrorSpecificProperties.Identifier)
+      | (() => ShaclmateOperationErrorDifferentia.Identifier)
       | BlankNode
       | NamedNode
       | (keyof $DefaultNamespaceT & string);
@@ -7033,21 +7655,21 @@ export namespace ShaclmateOperationErrorSpecificProperties {
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   >(
-    parameters?: ShaclmateOperationErrorSpecificProperties.CreateParameters<$DefaultNamespaceT>,
-  ) => ShaclmateOperationErrorSpecificProperties.Discriminated = (parameters) =>
+    parameters?: ShaclmateOperationErrorDifferentia.CreateParameters<$DefaultNamespaceT>,
+  ) => ShaclmateOperationErrorDifferentia.Discriminated = (parameters) =>
     create(parameters).unsafeCoerce();
 
-  export type Discriminated = ShaclmateOperationErrorSpecificProperties & {
-    readonly termType: "ShaclmateOperationErrorSpecificProperties";
+  export type Discriminated = ShaclmateOperationErrorDifferentia & {
+    readonly termType: "ShaclmateOperationErrorDifferentia";
   };
 
   export namespace Discriminated {
     export const is: $TypeGuardFunction<Discriminated> = (
       value,
     ): value is Discriminated =>
-      ShaclmateOperationErrorSpecificProperties.is(value) &&
+      ShaclmateOperationErrorDifferentia.is(value) &&
       "termType" in value &&
-      value["termType"] === "ShaclmateOperationErrorSpecificProperties";
+      value["termType"] === "ShaclmateOperationErrorDifferentia";
   }
 
   export type Identifier = $Identifier;
@@ -7055,9 +7677,9 @@ export namespace ShaclmateOperationErrorSpecificProperties {
     export const parse = $Identifier.parse;
   }
 
-  export const is: $TypeGuardFunction<
-    ShaclmateOperationErrorSpecificProperties
-  > = (value: unknown): value is ShaclmateOperationErrorSpecificProperties =>
+  export const is: $TypeGuardFunction<ShaclmateOperationErrorDifferentia> = (
+    value: unknown,
+  ): value is ShaclmateOperationErrorDifferentia =>
     typeof value === "object" &&
     value !== null &&
     "$identifier" in value &&
@@ -7093,30 +7715,28 @@ export namespace ShaclmateOperationErrorSpecificProperties {
   export type Schema = typeof schema;
 
   export const toRdfResource: $ToRdfResourceFunction<
-    ShaclmateOperationErrorSpecificProperties.Identifier,
-    ShaclmateOperationErrorSpecificProperties
+    ShaclmateOperationErrorDifferentia.Identifier,
+    ShaclmateOperationErrorDifferentia
   > = $wrap_ToRdfResourceFunction<
-    ShaclmateOperationErrorSpecificProperties.Identifier,
-    ShaclmateOperationErrorSpecificProperties
-  >(ShaclmateOperationErrorSpecificProperties._toRdfResource);
+    ShaclmateOperationErrorDifferentia.Identifier,
+    ShaclmateOperationErrorDifferentia
+  >(ShaclmateOperationErrorDifferentia._toRdfResource);
 
   export const toRdfResourceValues: $ToRdfResourceValuesFunction<
-    ShaclmateOperationErrorSpecificProperties,
+    ShaclmateOperationErrorDifferentia,
     BlankNode | NamedNode
   > = (value, options) => [
-    ShaclmateOperationErrorSpecificProperties.toRdfResource(value, {
+    ShaclmateOperationErrorDifferentia.toRdfResource(value, {
       graph: options.graph,
       resourceSet: options.resourceSet,
     }).identifier,
   ];
 
   export const toStringRecord: $ToStringRecordFunction<
-    Pick<ShaclmateOperationErrorSpecificProperties, "$identifier">
-  > = (_shaclmateOperationErrorSpecificProperties) =>
+    Pick<ShaclmateOperationErrorDifferentia, "$identifier">
+  > = (_shaclmateOperationErrorDifferentia) =>
     $compactRecord({
-      $identifier: _shaclmateOperationErrorSpecificProperties
-        .$identifier()
-        .toString(),
+      $identifier: _shaclmateOperationErrorDifferentia.$identifier().toString(),
     });
 }
 
@@ -7124,7 +7744,7 @@ export namespace ShaclmateOperationErrorSpecificProperties {
  * Error type associated with an operation. Must be a struct type (i.e., have at least one sh:property).
  */
 export type shaclmate_OperationError = sh_NodeShape &
-  ShaclmateOperationErrorSpecificProperties;
+  ShaclmateOperationErrorDifferentia;
 
 export namespace shaclmate_OperationError {
   export const _toRdfResource: $_ToRdfResourceFunction<
@@ -7132,7 +7752,7 @@ export namespace shaclmate_OperationError {
     shaclmate_OperationError
   > = (parameters) => {
     sh_NodeShape._toRdfResource(parameters);
-    ShaclmateOperationErrorSpecificProperties._toRdfResource(parameters);
+    ShaclmateOperationErrorDifferentia._toRdfResource(parameters);
   };
 
   export const $toString: $ToStringFunction<shaclmate_OperationError> = (
@@ -7140,7 +7760,7 @@ export namespace shaclmate_OperationError {
   ) =>
     JSON.stringify([
       sh_NodeShape.$toString(value),
-      ShaclmateOperationErrorSpecificProperties.$toString(value),
+      ShaclmateOperationErrorDifferentia.$toString(value),
     ]);
 
   export const create: <
@@ -7151,7 +7771,7 @@ export namespace shaclmate_OperationError {
     sh_NodeShape
       .create(parameters)
       .chain((member0) =>
-        ShaclmateOperationErrorSpecificProperties.create(parameters).map(
+        ShaclmateOperationErrorDifferentia.create(parameters).map(
           (member1) => ({
             ...member0,
             ...member1,
@@ -7168,7 +7788,7 @@ export namespace shaclmate_OperationError {
   export type CreateParameters<
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
   > = sh_NodeShape.CreateParameters<$DefaultNamespaceT> &
-    ShaclmateOperationErrorSpecificProperties.CreateParameters<$DefaultNamespaceT>;
+    ShaclmateOperationErrorDifferentia.CreateParameters<$DefaultNamespaceT>;
 
   export const createUnsafe: <
     $DefaultNamespaceT extends NamespaceBuilder = NamespaceBuilder,
@@ -7198,14 +7818,13 @@ export namespace shaclmate_OperationError {
   export const is: $TypeGuardFunction<shaclmate_OperationError> = (
     value: unknown,
   ): value is shaclmate_OperationError.Discriminated =>
-    sh_NodeShape.is(value) &&
-    ShaclmateOperationErrorSpecificProperties.is(value);
+    sh_NodeShape.is(value) && ShaclmateOperationErrorDifferentia.is(value);
 
   export const schema = {
     kind: "ObjectIntersection",
     members: [
       sh_NodeShape.schema,
-      ShaclmateOperationErrorSpecificProperties.schema,
+      ShaclmateOperationErrorDifferentia.schema,
     ] as const,
     shaclTypes: [dataFactory.namedNode("http://www.w3.org/ns/shacl#NodeShape")],
   } as const;
@@ -8052,7 +8671,7 @@ export namespace rdfs_Class {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_Concept.schema.properties.seeAlso.path,
+      skos_BaseResource.schema.properties.seeAlso.path,
       parameters.object.seeAlso.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -8062,7 +8681,7 @@ export namespace rdfs_Class {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.type.path,
+      skos_BaseResource.schema.properties.type.path,
       parameters.object.type.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -8120,7 +8739,7 @@ export namespace rdfs_Class {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_Concept.schema.properties.seeAlso.type,
+            skos_BaseResource.schema.properties.seeAlso.type,
             value,
           ),
         ),
@@ -8140,7 +8759,7 @@ export namespace rdfs_Class {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.type.type,
+            skos_BaseResource.schema.properties.type.type,
             value,
           ),
         ),
@@ -8368,7 +8987,7 @@ export namespace rdf_Statement {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_Concept.schema.properties.seeAlso.path,
+      skos_BaseResource.schema.properties.seeAlso.path,
       parameters.object.seeAlso.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -8378,7 +8997,7 @@ export namespace rdf_Statement {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.type.path,
+      skos_BaseResource.schema.properties.type.path,
       parameters.object.type.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -8440,7 +9059,7 @@ export namespace rdf_Statement {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_Concept.schema.properties.seeAlso.type,
+            skos_BaseResource.schema.properties.seeAlso.type,
             value,
           ),
         ),
@@ -8451,7 +9070,7 @@ export namespace rdf_Statement {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.type.type,
+            skos_BaseResource.schema.properties.type.type,
             value,
           ),
         ),
@@ -8701,7 +9320,7 @@ export namespace rdf_Property {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_Concept.schema.properties.seeAlso.path,
+      skos_BaseResource.schema.properties.seeAlso.path,
       parameters.object.seeAlso.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -8711,7 +9330,7 @@ export namespace rdf_Property {
       parameters.graph,
     );
     parameters.resource.add(
-      skos_ConceptScheme.schema.properties.type.path,
+      skos_BaseResource.schema.properties.type.path,
       parameters.object.type.flatMap((item) => [item]),
       parameters.graph,
     );
@@ -8789,7 +9408,7 @@ export namespace rdf_Property {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_Concept.schema.properties.seeAlso.type,
+            skos_BaseResource.schema.properties.seeAlso.type,
             value,
           ),
         ),
@@ -8809,7 +9428,7 @@ export namespace rdf_Property {
         })
         .chain((value) =>
           $Array.validate($identityValidationFunction)(
-            skos_ConceptScheme.schema.properties.type.type,
+            skos_BaseResource.schema.properties.type.type,
             value,
           ),
         ),
@@ -9239,25 +9858,32 @@ export type $Object =
   | rdf_Statement.Discriminated
   | rdfs_Class.Discriminated
   | sh_BaseShape.Discriminated
-  | sh_NodeShapeSpecificProperties.Discriminated
+  | sh_NodeShapeDifferentia.Discriminated
   | sh_PropertyGroup.Discriminated
-  | sh_PropertyShapeSpecificProperties.Discriminated
+  | sh_PropertyShapeDifferentia.Discriminated
   | shaclmate_Operation.Discriminated
   | shaclmate_OperationErrorHttpBinding.Discriminated
   | shaclmate_OperationHttpBinding.Discriminated
   | shaclmate_OperationInputHttpBinding.Discriminated
   | shaclmate_OperationOutputHttpBinding.Discriminated
   | shaclmate_Service.Discriminated
-  | ShaclmateOperationErrorSpecificProperties.Discriminated
-  | ShaclmateOperationInputSpecificProperties.Discriminated
-  | ShaclmateOperationOutputSpecificProperties.Discriminated
-  | skos_Concept.Discriminated
-  | skos_ConceptScheme.Discriminated
+  | ShaclmateOperationErrorDifferentia.Discriminated
+  | ShaclmateOperationInputDifferentia.Discriminated
+  | ShaclmateOperationOutputDifferentia.Discriminated
+  | skos_BaseResource.Discriminated
+  | skos_CollectionDifferentia.Discriminated
+  | skos_ConceptDifferentia.Discriminated
+  | skos_ConceptSchemeDifferentia.Discriminated
+  | skos_OrderedCollectionDifferentia.Discriminated
   | sh_NodeShape.Discriminated
   | sh_PropertyShape.Discriminated
   | shaclmate_OperationError.Discriminated
   | shaclmate_OperationInput.Discriminated
-  | shaclmate_OperationOutput.Discriminated;
+  | shaclmate_OperationOutput.Discriminated
+  | skos_Collection.Discriminated
+  | skos_Concept.Discriminated
+  | skos_ConceptScheme.Discriminated
+  | skos_OrderedCollection.Discriminated;
 
 export namespace $Object {
   export function isowl_Ontology(
@@ -9290,10 +9916,10 @@ export namespace $Object {
     return object.termType === "sh_BaseShape";
   }
 
-  export function issh_NodeShapeSpecificProperties(
+  export function issh_NodeShapeDifferentia(
     object: $Object,
-  ): object is sh_NodeShapeSpecificProperties.Discriminated {
-    return object.termType === "sh_NodeShapeSpecificProperties";
+  ): object is sh_NodeShapeDifferentia.Discriminated {
+    return object.termType === "sh_NodeShapeDifferentia";
   }
 
   export function issh_PropertyGroup(
@@ -9302,10 +9928,10 @@ export namespace $Object {
     return object.termType === "sh_PropertyGroup";
   }
 
-  export function issh_PropertyShapeSpecificProperties(
+  export function issh_PropertyShapeDifferentia(
     object: $Object,
-  ): object is sh_PropertyShapeSpecificProperties.Discriminated {
-    return object.termType === "sh_PropertyShapeSpecificProperties";
+  ): object is sh_PropertyShapeDifferentia.Discriminated {
+    return object.termType === "sh_PropertyShapeDifferentia";
   }
 
   export function isshaclmate_Operation(
@@ -9344,34 +9970,52 @@ export namespace $Object {
     return object.termType === "shaclmate_Service";
   }
 
-  export function isShaclmateOperationErrorSpecificProperties(
+  export function isShaclmateOperationErrorDifferentia(
     object: $Object,
-  ): object is ShaclmateOperationErrorSpecificProperties.Discriminated {
-    return object.termType === "ShaclmateOperationErrorSpecificProperties";
+  ): object is ShaclmateOperationErrorDifferentia.Discriminated {
+    return object.termType === "ShaclmateOperationErrorDifferentia";
   }
 
-  export function isShaclmateOperationInputSpecificProperties(
+  export function isShaclmateOperationInputDifferentia(
     object: $Object,
-  ): object is ShaclmateOperationInputSpecificProperties.Discriminated {
-    return object.termType === "ShaclmateOperationInputSpecificProperties";
+  ): object is ShaclmateOperationInputDifferentia.Discriminated {
+    return object.termType === "ShaclmateOperationInputDifferentia";
   }
 
-  export function isShaclmateOperationOutputSpecificProperties(
+  export function isShaclmateOperationOutputDifferentia(
     object: $Object,
-  ): object is ShaclmateOperationOutputSpecificProperties.Discriminated {
-    return object.termType === "ShaclmateOperationOutputSpecificProperties";
+  ): object is ShaclmateOperationOutputDifferentia.Discriminated {
+    return object.termType === "ShaclmateOperationOutputDifferentia";
   }
 
-  export function isskos_Concept(
+  export function isskos_BaseResource(
     object: $Object,
-  ): object is skos_Concept.Discriminated {
-    return object.termType === "skos_Concept";
+  ): object is skos_BaseResource.Discriminated {
+    return object.termType === "skos_BaseResource";
   }
 
-  export function isskos_ConceptScheme(
+  export function isskos_CollectionDifferentia(
     object: $Object,
-  ): object is skos_ConceptScheme.Discriminated {
-    return object.termType === "skos_ConceptScheme";
+  ): object is skos_CollectionDifferentia.Discriminated {
+    return object.termType === "skos_CollectionDifferentia";
+  }
+
+  export function isskos_ConceptDifferentia(
+    object: $Object,
+  ): object is skos_ConceptDifferentia.Discriminated {
+    return object.termType === "skos_ConceptDifferentia";
+  }
+
+  export function isskos_ConceptSchemeDifferentia(
+    object: $Object,
+  ): object is skos_ConceptSchemeDifferentia.Discriminated {
+    return object.termType === "skos_ConceptSchemeDifferentia";
+  }
+
+  export function isskos_OrderedCollectionDifferentia(
+    object: $Object,
+  ): object is skos_OrderedCollectionDifferentia.Discriminated {
+    return object.termType === "skos_OrderedCollectionDifferentia";
   }
 
   export function issh_Shape(object: $Object): object is sh_Shape {
@@ -9414,6 +10058,30 @@ export namespace $Object {
     return object.termType === "shaclmate_OperationOutput";
   }
 
+  export function isskos_Collection(
+    object: $Object,
+  ): object is skos_Collection.Discriminated {
+    return object.termType === "skos_Collection";
+  }
+
+  export function isskos_Concept(
+    object: $Object,
+  ): object is skos_Concept.Discriminated {
+    return object.termType === "skos_Concept";
+  }
+
+  export function isskos_ConceptScheme(
+    object: $Object,
+  ): object is skos_ConceptScheme.Discriminated {
+    return object.termType === "skos_ConceptScheme";
+  }
+
+  export function isskos_OrderedCollection(
+    object: $Object,
+  ): object is skos_OrderedCollection.Discriminated {
+    return object.termType === "skos_OrderedCollection";
+  }
+
   export const toRdfResource: $ToRdfResourceFunction<
     Resource.Identifier,
     $Object
@@ -9429,15 +10097,12 @@ export namespace $Object {
         return rdfs_Class.toRdfResource(object, options);
       case "sh_BaseShape":
         return sh_BaseShape.toRdfResource(object, options);
-      case "sh_NodeShapeSpecificProperties":
-        return sh_NodeShapeSpecificProperties.toRdfResource(object, options);
+      case "sh_NodeShapeDifferentia":
+        return sh_NodeShapeDifferentia.toRdfResource(object, options);
       case "sh_PropertyGroup":
         return sh_PropertyGroup.toRdfResource(object, options);
-      case "sh_PropertyShapeSpecificProperties":
-        return sh_PropertyShapeSpecificProperties.toRdfResource(
-          object,
-          options,
-        );
+      case "sh_PropertyShapeDifferentia":
+        return sh_PropertyShapeDifferentia.toRdfResource(object, options);
       case "shaclmate_Operation":
         return shaclmate_Operation.toRdfResource(object, options);
       case "shaclmate_OperationErrorHttpBinding":
@@ -9459,25 +10124,31 @@ export namespace $Object {
         );
       case "shaclmate_Service":
         return shaclmate_Service.toRdfResource(object, options);
-      case "ShaclmateOperationErrorSpecificProperties":
-        return ShaclmateOperationErrorSpecificProperties.toRdfResource(
+      case "ShaclmateOperationErrorDifferentia":
+        return ShaclmateOperationErrorDifferentia.toRdfResource(
           object,
           options,
         );
-      case "ShaclmateOperationInputSpecificProperties":
-        return ShaclmateOperationInputSpecificProperties.toRdfResource(
+      case "ShaclmateOperationInputDifferentia":
+        return ShaclmateOperationInputDifferentia.toRdfResource(
           object,
           options,
         );
-      case "ShaclmateOperationOutputSpecificProperties":
-        return ShaclmateOperationOutputSpecificProperties.toRdfResource(
+      case "ShaclmateOperationOutputDifferentia":
+        return ShaclmateOperationOutputDifferentia.toRdfResource(
           object,
           options,
         );
-      case "skos_Concept":
-        return skos_Concept.toRdfResource(object, options);
-      case "skos_ConceptScheme":
-        return skos_ConceptScheme.toRdfResource(object, options);
+      case "skos_BaseResource":
+        return skos_BaseResource.toRdfResource(object, options);
+      case "skos_CollectionDifferentia":
+        return skos_CollectionDifferentia.toRdfResource(object, options);
+      case "skos_ConceptDifferentia":
+        return skos_ConceptDifferentia.toRdfResource(object, options);
+      case "skos_ConceptSchemeDifferentia":
+        return skos_ConceptSchemeDifferentia.toRdfResource(object, options);
+      case "skos_OrderedCollectionDifferentia":
+        return skos_OrderedCollectionDifferentia.toRdfResource(object, options);
       case "sh_NodeShape":
         return sh_NodeShape.toRdfResource(object, options);
       case "sh_PropertyShape":
@@ -9488,6 +10159,14 @@ export namespace $Object {
         return shaclmate_OperationInput.toRdfResource(object, options);
       case "shaclmate_OperationOutput":
         return shaclmate_OperationOutput.toRdfResource(object, options);
+      case "skos_Collection":
+        return skos_Collection.toRdfResource(object, options);
+      case "skos_Concept":
+        return skos_Concept.toRdfResource(object, options);
+      case "skos_ConceptScheme":
+        return skos_ConceptScheme.toRdfResource(object, options);
+      case "skos_OrderedCollection":
+        return skos_OrderedCollection.toRdfResource(object, options);
       default:
         object satisfies never;
         throw new Error("should never reach this point");
@@ -9506,12 +10185,12 @@ export namespace $Object {
         return rdfs_Class.$toString(object);
       case "sh_BaseShape":
         return sh_BaseShape.$toString(object);
-      case "sh_NodeShapeSpecificProperties":
-        return sh_NodeShapeSpecificProperties.$toString(object);
+      case "sh_NodeShapeDifferentia":
+        return sh_NodeShapeDifferentia.$toString(object);
       case "sh_PropertyGroup":
         return sh_PropertyGroup.$toString(object);
-      case "sh_PropertyShapeSpecificProperties":
-        return sh_PropertyShapeSpecificProperties.$toString(object);
+      case "sh_PropertyShapeDifferentia":
+        return sh_PropertyShapeDifferentia.$toString(object);
       case "shaclmate_Operation":
         return shaclmate_Operation.$toString(object);
       case "shaclmate_OperationErrorHttpBinding":
@@ -9524,16 +10203,22 @@ export namespace $Object {
         return shaclmate_OperationOutputHttpBinding.$toString(object);
       case "shaclmate_Service":
         return shaclmate_Service.$toString(object);
-      case "ShaclmateOperationErrorSpecificProperties":
-        return ShaclmateOperationErrorSpecificProperties.$toString(object);
-      case "ShaclmateOperationInputSpecificProperties":
-        return ShaclmateOperationInputSpecificProperties.$toString(object);
-      case "ShaclmateOperationOutputSpecificProperties":
-        return ShaclmateOperationOutputSpecificProperties.$toString(object);
-      case "skos_Concept":
-        return skos_Concept.$toString(object);
-      case "skos_ConceptScheme":
-        return skos_ConceptScheme.$toString(object);
+      case "ShaclmateOperationErrorDifferentia":
+        return ShaclmateOperationErrorDifferentia.$toString(object);
+      case "ShaclmateOperationInputDifferentia":
+        return ShaclmateOperationInputDifferentia.$toString(object);
+      case "ShaclmateOperationOutputDifferentia":
+        return ShaclmateOperationOutputDifferentia.$toString(object);
+      case "skos_BaseResource":
+        return skos_BaseResource.$toString(object);
+      case "skos_CollectionDifferentia":
+        return skos_CollectionDifferentia.$toString(object);
+      case "skos_ConceptDifferentia":
+        return skos_ConceptDifferentia.$toString(object);
+      case "skos_ConceptSchemeDifferentia":
+        return skos_ConceptSchemeDifferentia.$toString(object);
+      case "skos_OrderedCollectionDifferentia":
+        return skos_OrderedCollectionDifferentia.$toString(object);
       case "sh_NodeShape":
         return sh_NodeShape.$toString(object);
       case "sh_PropertyShape":
@@ -9544,6 +10229,14 @@ export namespace $Object {
         return shaclmate_OperationInput.$toString(object);
       case "shaclmate_OperationOutput":
         return shaclmate_OperationOutput.$toString(object);
+      case "skos_Collection":
+        return skos_Collection.$toString(object);
+      case "skos_Concept":
+        return skos_Concept.$toString(object);
+      case "skos_ConceptScheme":
+        return skos_ConceptScheme.$toString(object);
+      case "skos_OrderedCollection":
+        return skos_OrderedCollection.$toString(object);
       default:
         object satisfies never;
         throw new Error("should never reach this point");
