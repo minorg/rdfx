@@ -11,6 +11,7 @@ rdfx:SkosBaseResource
 
 rdfx:SkosCollection
     a sh:NodeShape ;
+    shaclmate:name "skos_Collection" ;
     sh:and (
         rdfx:SkosBaseResource
         rdfx:SkosCollectionDifferentia
@@ -19,7 +20,8 @@ rdfx:SkosCollection
 rdfx:SkosCollectionDifferentia
     a sh:NodeShape ;
     sh:class skos:Collection ;
-    shaclmate:name "skos_Collection" ;
+    shaclmate:export false ;
+    shaclmate:name "skos_CollectionDifferentia" ;
     sh:property rdfx:SkosCollection-member .
 
 rdfx:SkosCollection-member
@@ -44,7 +46,9 @@ rdfx:SkosConcept
     sh:and ( rdfx:SkosBaseResource rdfx:SkosConceptDifferentia ) .
 
 rdfx:SkosConceptDifferentia
+    a sh:NodeShape ;
     sh:class skos:Concept ;
+    shaclmate:export false ;
     shaclmate:name "skos_ConceptDifferentia" ;
     sh:nodeKind sh:IRI ;
     sh:property rdfx:SkosConcept-broader .
@@ -70,6 +74,9 @@ rdfx:SkosConceptScheme
     ) .
 
 rdfx:SkosConceptSchemeDifferentia
+    a sh:NodeShape ;
+    shaclmate:export false ;
+    shaclmate:name "skos_ConceptSchemeDifferentia" ;
     sh:class skos:ConceptScheme ;
     sh:nodeKind sh:IRI ;
     sh:property rdfx:SkosConceptScheme-concepts, rdfx:SkosConceptScheme-topConcepts, rdfx:owlVersionInfo .
@@ -104,6 +111,14 @@ rdfx:SkosConceptScheme-topConcepts
 
 rdfx:SkosOrderedCollection
     a sh:NodeShape ;
+    shaclmate:name "skos_OrderedCollection" ;
+    sh:and ( rdfx:SkosBaseResource rdfx:SkosOrderedCollectionDifferentia ) .
+
+rdfx:SkosOrderedCollectionDifferentia
+    a sh:NodeShape ;
+    sh:class skos:OrderedCollection ;
+    shaclmate:export false ;
+    shaclmate:name "skos_OrderedCollectionDifferentia" ;
     sh:property rdfx:SkosOrderedCollection-memberList .
 
 rdfx:SkosOrderedCollection-memberList
