@@ -1,3 +1,4 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rdfx: <http://purl.org/rdfx/builder/ontology#> .
 @prefix schema: <http://schema.org/> .
@@ -42,8 +43,8 @@ rdfx:ShaclmateOperation-input
 rdfx:ShaclmateOperation-name
     shaclmate:display true ;
     a sh:PropertyShape ;
-    sh:description "Identifier-safe name of the operation, incorporated into generated code." ;
     sh:datatype xsd:string ;
+    sh:description "Identifier-safe name of the operation, incorporated into generated code." ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path shaclmate:name .
@@ -70,6 +71,10 @@ rdfx:ShaclmateOperationError-httpBinding
     sh:node rdfx:ShaclmateOperationErrorHttpBinding ;
     sh:path shaclmate:httpBinding .
 
+rdfx:ShaclmateOperationErrorDifferentia
+    a sh:NodeShape ;
+    sh:property rdfx:ShaclmateOperationError-httpBinding .
+
 rdfx:ShaclmateOperationErrorHttpBinding
     shaclmate:name "shaclmate_OperationErrorHttpBinding" ;
     a sh:NodeShape ;
@@ -85,10 +90,6 @@ rdfx:ShaclmateOperationErrorHttpBinding-statusCode
     sh:name "statusCode" ;
     sh:node shaclmate:HttpErrorStatusCode ;
     sh:path shaclmate:httpStatusCode .
-
-rdfx:ShaclmateOperationErrorDifferentia
-    a sh:NodeShape ;
-    sh:property rdfx:ShaclmateOperationError-httpBinding .
 
 rdfx:ShaclmateOperationHttpBinding
     shaclmate:name "shaclmate_OperationHttpBinding" ;
@@ -113,8 +114,8 @@ rdfx:ShaclmateOperationHttpBinding-statusCode
 
 rdfx:ShaclmateOperationHttpBinding-urlTemplate
     a sh:PropertyShape ;
-    sh:description "RFC 6570 URI template for the HTTP request. Variables in the template must correspond to properties of the parameter. Any other properties of the parameter are serialized into the HTTP requets body following the given/inferred content type." ;
     sh:datatype xsd:string ;
+    sh:description "RFC 6570 URI template for the HTTP request. Variables in the template must correspond to properties of the parameter. Any other properties of the parameter are serialized into the HTTP requets body following the given/inferred content type." ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path schema:urlTemplate .
@@ -133,6 +134,10 @@ rdfx:ShaclmateOperationInput-httpBinding
     sh:maxCount 1 ;
     sh:node rdfx:ShaclmateOperationInputHttpBinding ;
     sh:path shaclmate:httpBinding .
+
+rdfx:ShaclmateOperationInputDifferentia
+    a sh:NodeShape ;
+    sh:property rdfx:ShaclmateOperationInput-httpBinding .
 
 rdfx:ShaclmateOperationInputHttpBinding
     shaclmate:name "shaclmate_OperationInputHttpBinding" ;
@@ -154,10 +159,6 @@ rdfx:ShaclmateOperationInputHttpBindingContentType
     sh:in ("application/json"
     ) .
 
-rdfx:ShaclmateOperationInputDifferentia
-    a sh:NodeShape ;
-    sh:property rdfx:ShaclmateOperationInput-httpBinding .
-
 rdfx:ShaclmateOperationOutput
     shaclmate:name "shaclmate_OperationOutput" ;
     a sh:NodeShape ;
@@ -172,6 +173,10 @@ rdfx:ShaclmateOperationOutput-httpBinding
     sh:maxCount 1 ;
     sh:node rdfx:ShaclmateOperationOutputHttpBinding ;
     sh:path shaclmate:httpBinding .
+
+rdfx:ShaclmateOperationOutputDifferentia
+    a sh:NodeShape ;
+    sh:property rdfx:ShaclmateOperationOutput-httpBinding .
 
 rdfx:ShaclmateOperationOutputHttpBinding
     shaclmate:name "shaclmate_OperationOutputHttpBinding" ;
@@ -193,10 +198,6 @@ rdfx:ShaclmateOperationOutputHttpBindingContentType
     sh:in ("application/json"
     ) .
 
-rdfx:ShaclmateOperationOutputDifferentia
-    a sh:NodeShape ;
-    sh:property rdfx:ShaclmateOperationOutput-httpBinding .
-
 rdfx:ShaclmateService
     shaclmate:name "shaclmate_Service" ;
     a sh:NodeShape ;
@@ -208,8 +209,8 @@ rdfx:ShaclmateService
 rdfx:ShaclmateService-name
     shaclmate:display true ;
     a sh:PropertyShape ;
-    sh:description "Identifier-safe name of the service" ;
     sh:datatype xsd:string ;
+    sh:description "Identifier-safe name of the service" ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path shaclmate:name .

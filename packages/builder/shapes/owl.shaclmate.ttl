@@ -1,3 +1,4 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfx: <http://purl.org/rdfx/builder/ontology#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -23,3 +24,4 @@ rdfx:owlVersionInfo
     sh:maxCount 1 ;
     sh:minLength 1 ;
     sh:path owl:versionInfo .
+

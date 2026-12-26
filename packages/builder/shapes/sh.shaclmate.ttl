@@ -141,9 +141,9 @@ rdfx:ShPropertyShape-disjoint
 
 rdfx:ShPropertyShape-display
     a sh:PropertyShape ;
-    sh:description "Whether to include this property in a toString()-type display, defaults to false" ;
     sh:datatype xsd:boolean ;
     sh:defaultValue false ;
+    sh:description "Whether to include this property in a toString()-type display, defaults to false" ;
     sh:maxCount 1 ;
     sh:path shaclmate:display .
 
@@ -308,9 +308,9 @@ rdfx:ShShape-hasValue
 
 rdfx:ShShape-ignore
     a sh:PropertyShape ;
-    sh:description "Whether to ignore this shape in code generation, defaults to false" ;
     sh:datatype xsd:boolean ;
     sh:defaultValue false ;
+    sh:description "Whether to ignore this shape in code generation, defaults to false" ;
     sh:maxCount 1 ;
     sh:path shaclmate:ignore .
 
