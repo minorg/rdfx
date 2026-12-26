@@ -29,6 +29,7 @@ rdfx:SkosCollectionDifferentia
     shaclmate:name "skos_CollectionDifferentia" ;
     a sh:NodeShape ;
     sh:class skos:Collection ;
+    sh:nodeKind sh:IRI ;
     sh:property rdfx:SkosCollection-member .
 
 rdfx:SkosConcept
@@ -119,6 +120,7 @@ rdfx:SkosOrderedCollectionDifferentia
     shaclmate:name "skos_OrderedCollectionDifferentia" ;
     a sh:NodeShape ;
     sh:class skos:OrderedCollection ;
+    sh:nodeKind sh:IRI ;
     sh:property rdfx:SkosOrderedCollection-memberList .
 
 rdfx:SkosOrderedCollectionMemberList
